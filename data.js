@@ -1075,3 +1075,26 @@ EVENTS.push({
       effect:(run,g)=> { g.gold(35); } }
   ]
 });
+
+/* =========================================================
+   الجولة الخامسة — آثار وحدث
+   ========================================================= */
+R({ id:"daggerCharm", name:"تميمة الخناجر", glyph:"🗡️", rarity:"uncommon",
+  desc:"كل 3 بطاقات تلعبها، ألحق 2 ضرر لكل الأعداء.",
+  counterAttack:2 });
+R({ id:"sacredDust", name:"غبار مقدّس", glyph:"✨", rarity:"rare",
+  desc:"في نهاية كل دور، ألحق 2 ضرر لكل الأعداء، وفي بداية كل دور استعد 1 نقطة حياة.",
+  turnEndDamage:2, turnStartHeal:1 });
+
+EVENTS.push({
+  id:"sunsetMarket", title:"سوق الغروب", glyph:"🏮",
+  text:"خيامٌ صغيرة تُنصب مع غروب الشمس وتُطوى قبل الفجر. بائعٌ أعمى يمدّ يده نحوك: «كل شيء هنا يُشترى، حتى الوقت».",
+  choices:[
+    { label:"بِع بطاقة من مهملك", hint:"أزل بطاقة واكسب 25 ذهباً",
+      effect:(run,g)=> { g.gold(25); if (g.removeCardPrompt) g.removeCardPrompt(); } },
+    { label:"اشترِ جرعة", hint:"25 ذهباً مقابل جرعة عشوائية",
+      effect:(run,g)=> { if (g.spendGold && !g.spendGold(25)) return; g.gainRandomPotion(); } },
+    { label:"اجلس تحت القناديل", hint:"استعد 12 نقطة حياة",
+      effect:(run,g)=> { g.heal(12); } }
+  ]
+});
