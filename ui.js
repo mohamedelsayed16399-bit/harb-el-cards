@@ -122,6 +122,7 @@ const UI = {
     if (name === "home") this.updateHome();
     if (name === "map") this.renderMap();
     if (name === "stats") this.renderStats();
+    if (name === "bestiary") this.renderBestiary();
   },
 
   handleAction(action, el, ev){
@@ -132,6 +133,7 @@ const UI = {
       case "daily-run": this.startDaily(); break;
       case "go-home": Sfx.play("click"); this.show("home"); break;
       case "open-stats": this.renderStats(); this.show("stats"); break;
+      case "open-bestiary": Sfx.play("click"); this.renderBestiary(); this.show("bestiary"); break;
       case "open-settings": this.openSettings(); break;
       case "open-help": this.openHelp(); break;
       case "open-menu": this.openMenu(); break;
@@ -1331,7 +1333,74 @@ Object.assign(UI, {
       '<div class="stats-section-title">حسب المقاتل</div>' + heroRows +
       '<div class="stats-section-title">آخر الرحلات</div>' + historyRows +
       '<div class="stats-section-title">تحدي اليوم</div>' + dailyRows +
+      '<button class="btn btn-ghost btn-wide" data-action="open-bestiary" style="margin-top:10px">📖 أرشيف الأعداء (' +
+        G.bestiarySeen().length + '/' + Object.keys(ENEMIES).length + ')</button>' +
       '<button class="btn btn-ghost btn-wide" data-action="reset-meta" style="margin-top:10px">مسح الإحصائيات</button>';
+  }
+});
+
+/* ---------------- أرشيف الأعداء ---------------- */
+Object.assign(UI, {
+  TIER_NAMES: { normal: "عادي", elite: "نخبة", boss: "زعيم" },
+
+  moveEffectText(it){
+    const p = [];
+    if (it.dmg) p.push("⚔️ " + it.dmg + (it.times > 1 ? " ×" + it.times : ""));
+    if (it.block) p.push("🛡️ " + it.block);
+    if (it.allyBlock) p.push("🛡️👥 " + it.allyBlock);
+    if (it.str) p.push("💪 " + it.str);
+    if (it.dex) p.push("🌀 " + it.dex);
+    if (it.heal) p.push("❤️ " + it.heal);
+    if (it.summon) p.push("👥");
+    if (it.poison) p.push("☠️ " + it.poison);
+    if (it.weak) p.push("💧 " + it.weak);
+    if (it.vuln) p.push("🎯 " + it.vuln);
+    if (it.curse) p.push("📜");
+    return p.join("  ");
+  },
+
+  renderBestiary(){
+    const body = this.$("bestiary-body");
+    const countEl = this.$("bestiary-count");
+    if (!body) return;
+    const seen = {};
+    G.bestiarySeen().forEach(id => { seen[id] = true; });
+    const all = Object.keys(ENEMIES);
+    if (countEl){
+      countEl.textContent = "سُجّل " + G.bestiarySeen().length + " من " + all.length + " عدواً — يُسجَّل كل عدو بعد أول مواجهة له.";
+    }
+    const acts = [1, 2, 3];
+    const tierRank = { normal: 0, elite: 1, boss: 2 };
+    body.innerHTML = acts.map(act => {
+      const ids = all.filter(id => (ENEMIES[id].act || 1) === act)
+        .sort((a, b) => (tierRank[ENEMIES[a].tier] - tierRank[ENEMIES[b].tier]) || (ENEMIES[a].hp[0] - ENEMIES[b].hp[0]));
+      if (!ids.length) return "";
+      const got = ids.filter(id => seen[id]).length;
+      const cards = ids.map(id => {
+        const d = ENEMIES[id];
+        const known = !!seen[id];
+        const tier = this.TIER_NAMES[d.tier] || "";
+        const moves = known ? Object.keys(d.moves).map(mid => {
+          const mv = d.moves[mid];
+          return '<div class="bmove"><span class="bmove-name">' + mv.name + '</span>' +
+            '<span class="bmove-fx">' + this.moveEffectText(mv) + '</span></div>';
+        }).join("") : '';
+        return '<div class="bmon' + (known ? "" : " is-locked") + (d.tier === "boss" ? " is-boss" : d.tier === "elite" ? " is-elite" : "") + '">' +
+          '<div class="bmon-top">' +
+            '<span class="bmon-glyph">' + (known ? d.glyph : "❔") + '</span>' +
+            '<span class="bmon-head">' +
+              '<span class="bmon-name">' + (known ? d.name : "عدو لم تُقابله") + '</span>' +
+              '<span class="bmon-meta">' + (known ? tier + " · ❤️ <bdi dir=\"ltr\">" + d.hp[0] + " - " + d.hp[1] + '</bdi>' : "؟؟؟") + '</span>' +
+            '</span>' +
+            (known ? '<span class="bmon-seen" title="عدد المواجهات">×' + (G.meta.bestiary[id] || 1) + '</span>' : '') +
+          '</div>' +
+          (moves ? '<div class="bmon-moves">' + moves + '</div>' : '') +
+        '</div>';
+      }).join("");
+      return '<div class="stats-section-title">الفصل ' + act + ' — ' + (ACT_NAMES[act] || "") +
+        ' <span class="bestiary-act-count">' + got + '/' + ids.length + '</span></div>' +
+        '<div class="bestiary-grid">' + cards + '</div>';
+    }).join("");
   }
 });
 
