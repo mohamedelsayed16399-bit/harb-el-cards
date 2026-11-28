@@ -142,6 +142,7 @@ const UI = {
       case "end-turn": this.endTurn(); break;
       case "leave-shop": this.leaveShop(); break;
       case "pick-hero": this.heroPick = el.getAttribute("data-hero"); this.renderHeroSelect(); Sfx.play("click"); break;
+      case "pick-diff": G.setDifficulty(el.getAttribute("data-diff")); this.renderHeroSelect(); Sfx.play("click"); break;
       case "close-modal": this.closeModal(); break;
       case "abandon-run": this.confirmAbandon(); break;
       case "save-quit": this.saveAndQuit(); break;
@@ -205,6 +206,20 @@ const UI = {
     }).join("");
     const btn = this.$("btn-start-run");
     if (btn) btn.textContent = "ابدأ بـ" + (HEROES[this.heroPick] ? HEROES[this.heroPick].name : "");
+    const diffRow = this.$("diff-row");
+    if (diffRow){
+      const cur = (G.meta && G.meta.difficulty) || "normal";
+      diffRow.innerHTML = Object.keys(DIFFICULTIES).map(id => {
+        const d = DIFFICULTIES[id];
+        const on = id === cur;
+        return '<button class="diff-btn' + (on ? " is-picked" : "") + '" data-action="pick-diff" data-diff="' + id + '"' +
+          ' style="--dc:' + d.color + '" title="' + d.desc + '">' +
+          '<span class="diff-glyph">' + d.glyph + '</span><span class="diff-name">' + d.name + '</span>' +
+        '</button>';
+      }).join("");
+      const hint = this.$("diff-hint");
+      if (hint) hint.textContent = (DIFFICULTIES[cur] || DIFFICULTIES.normal).desc;
+    }
   },
 
   startRun(){
@@ -252,7 +267,8 @@ const UI = {
         '<span class="hud-chip hp">❤️ ' + run.hp + '/' + run.maxHp + '</span>' +
         '<span class="hud-chip gold">🪙 ' + run.gold + '</span>' +
         '<span class="hud-chip">' + hero.glyph + ' ' + hero.name + '</span>' +
-        (run.cycle > 1 ? '<span class="hud-chip" style="color:#c9a7ff">♾️ دورة ' + run.cycle + '</span>' : '');
+        (run.cycle > 1 ? '<span class="hud-chip" style="color:#c9a7ff">♾️ دورة ' + run.cycle + '</span>' : '') +
+        (function(){ const d = DIFFICULTIES[run.difficulty]; return d && d.id !== "normal" ? '<span class="hud-chip" style="color:' + d.color + '">' + d.glyph + ' ' + d.name + '</span>' : ''; })();
     }
     const floorsEl = this.$("map-floors");
     if (!floorsEl) return;
@@ -709,6 +725,11 @@ Object.assign(UI, {
         if (f.type === "dmg"){
           el.classList.add("hit-flash");
           setTimeout(() => el.classList.remove("hit-flash"), 260);
+          if (f.uid === "player"){
+            const scr = this.$("screen-combat");
+            if (scr){ scr.classList.add("shake"); setTimeout(() => scr.classList.remove("shake"), 300); }
+            this.vibrate(18);
+          }
         }
       });
     });
@@ -1076,7 +1097,8 @@ Object.assign(UI, {
       '<div class="end-glyph">' + (win ? "🏆" : "💀") + '</div>' +
       '<div class="end-title ' + (win ? "win" : "lose") + '">' + (win ? "انتصار" : "سقطت في الرمال") + '</div>' +
       '<div class="end-sub">' + hero.name + ' · ' + (ACT_NAMES[s.act] || "") + ' · طابق ' + (s.floor + 1) +
-        (s.endless ? " · دورة " + s.cycle : "") + (s.daily ? " · تحدي اليوم" : "") + '</div>' +
+        (s.endless ? " · دورة " + s.cycle : "") + (s.daily ? " · تحدي اليوم" : "") +
+        (s.difficulty && DIFFICULTIES[s.difficulty] && s.difficulty !== "normal" ? " · " + DIFFICULTIES[s.difficulty].name : "") + '</div>' +
       '<div class="end-stats">' +
         '<div class="end-stat"><div class="k">النتيجة</div><div class="v">' + fmt(s.score || 0) + '</div></div>' +
         '<div class="end-stat"><div class="k">القتلات</div><div class="v">' + (s.kills || 0) + '</div></div>' +
