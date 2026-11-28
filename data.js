@@ -1133,3 +1133,68 @@ E({ id:"sandAssassin", name:"سفّاح الرمال", glyph:"🥷", hp:[72,80],
 
 ENCOUNTERS[2].elite.push(["tombGuardian"]);
 ENCOUNTERS[3].elite.push(["sandAssassin"]);
+
+/* =========================================================
+   الجولة الثالثة — إضافات (بطاقات، آثار، أحداث، وضع لا نهائي)
+   ========================================================= */
+
+/* ---------------- بطاقات جديدة ---------------- */
+C({ id:"shieldBash", name:"ضربة الدرع", type:"attack", cost:1, rarity:"common", hero:"warrior", target:"enemy", glyph:"🛡",
+  text:(l,g)=>{const bonus = g && g.combat ? Math.floor((g.combat.player.block||0)/2) : 0; return "ألحق <b>" + (4+(l?3:0)+bonus) + "</b> ضرراً + نصف درعك.";},
+  play:(g,t,l)=>{ g.atk(t, 4+(l?3:0) + Math.floor((g.combat.player.block||0)/2)); } });
+
+C({ id:"piercingShot", name:"سهم نافذ", type:"attack", cost:2, rarity:"uncommon", hero:"archer", target:"enemy", glyph:"🎯",
+  text:(l)=> "ألحق <b>" + (12+(l?4:0)) + "</b> ضرراً <span class='kw'>يتجاهل الدرع</span>.",
+  play:(g,t,l)=>{ g.pierce(t, 12+(l?4:0)); } });
+
+C({ id:"venomCloud", name:"سحابة السم", type:"skill", cost:2, rarity:"uncommon", hero:"mage", target:"none", glyph:"☁️",
+  text:(l)=> "طبّق <span class='kw'>سم</span> " + (3+(l?2:0)) + " و<span class='kw'>وهن</span> 1 على كل الأعداء.",
+  play:(g,t,l)=>{ g.statusAll("poison", 3+(l?2:0)); g.statusAll("weak", 1); } });
+
+C({ id:"shadowStep", name:"خطوة الظل", type:"skill", cost:0, rarity:"common", hero:"rogue", target:"none", glyph:"👣", exhaust:true,
+  text:(l,g)=> "اكسب " + bv(g,4+(l?3:0)) + " درعاً واسحب بطاقة.",
+  play:(g,t,l)=>{ g.block(4+(l?3:0)); g.draw(1); } });
+
+C({ id:"sandVeil", name:"حجاب الرمل", type:"skill", cost:1, rarity:"common", hero:"any", target:"none", glyph:"🌫",
+  text:(l,g)=> "اكسب " + bv(g,9+(l?4:0)) + " درعاً.",
+  play:(g,t,l)=>{ g.block(9+(l?4:0)); } });
+
+C({ id:"oasisDream", name:"حلم الواحة", type:"skill", cost:2, rarity:"rare", hero:"any", target:"none", glyph:"💭", exhaust:true,
+  text:(l)=> "استعد <b>" + (7+(l?4:0)) + "</b> نقطة حياة واسحب بطاقتين.",
+  play:(g,t,l)=>{ g.heal(7+(l?4:0)); g.draw(2); } });
+
+/* ---------------- آثار جديدة ---------------- */
+R({ id:"sunDial", name:"مزولة الشمس", glyph:"🌞", rarity:"uncommon",
+  desc:"استعد نقطتي حياة في بداية كل دور.",
+  turnStartHeal:2 });
+R({ id:"warHorn", name:"قرن الحرب", glyph:"📯", rarity:"uncommon",
+  desc:"ابدأ كل معركة بقوة 2.",
+  combatStart:(g)=> g.status("player","str",2) });
+R({ id:"goldenScarab", name:"الجعران الذهبي", glyph:"🪙", rarity:"rare",
+  desc:"بطاقة إضافية في كل غنيمة.",
+  rewardCards:1 });
+
+/* ---------------- أحداث جديدة ---------------- */
+EVENTS.push({
+  id:"forgottenWell", title:"بئر مهجور", glyph:"🕳",
+  text:"حبلٌ بالٍ يتدلى في بئر قديم، والماء في قاعه أسود لا يعكس شيئاً. شيءٌ لامع يلمع في القاع.",
+  choices:[
+    { label:"انزل إلى القاع", hint:"افقد 7 نقاط حياة واكسب أثراً", cost:0,
+      effect:(run,g)=> { run.hp = Math.max(1, run.hp - 7); const id = g.pickRelic(); if (id) g.gainRelic(id); } },
+    { label:"املأ قربتك واشرب", hint:"استعد 13 نقطة حياة", cost:0,
+      effect:(run,g)=> { g.heal(13); } },
+    { label:"ارمِ عملة في البئر", hint:"افقد 25 ذهباً واكسب جرعة", cost:25,
+      effect:(run,g)=> { g.gainRandomPotion(); } }
+  ] });
+
+EVENTS.push({
+  id:"sageShrine", title:"مقام الحكيم", glyph:"🕌",
+  text:"مقامٌ صغير منحوت في الصخر، نقشٌ قديم على بابه: «من أعطى الصحراء، أعطته». المارة يتركون هنا قرابينهم.",
+  choices:[
+    { label:"قدّم قرباناً من ذهبك", hint:"افقد 30 ذهباً وزد حياتك القصوى 8", cost:30,
+      effect:(run,g)=> { run.maxHp += 8; run.hp += 8; } },
+    { label:"اقرأ النقوش حتى الفجر", hint:"استعد 10 نقاط حياة", cost:0,
+      effect:(run,g)=> { g.heal(10); } },
+    { label:"خذ الحجر الكريم من المذبح", hint:"افقد 6 نقاط حياة واكسب جرعة و20 ذهباً", cost:0,
+      effect:(run,g)=> { run.hp = Math.max(1, run.hp - 6); g.gainRandomPotion(); g.gold(20); } }
+  ] });
