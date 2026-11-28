@@ -166,6 +166,7 @@ const UI = {
       case "toggle-sound": this.toggleSetting("sound", el); break;
       case "toggle-vibrate": this.toggleSetting("vibrate", el); break;
       case "toggle-fast": this.toggleSetting("fast", el); break;
+      case "toggle-advisor": this.toggleSetting("advisor", el); break;
       case "reset-meta": this.confirmReset(); break;
       case "reset-hints": G.meta.hints = {}; G.saveMeta(); this.closeModal(); this.toast("ستظهر التلميحات من جديد"); break;
       case "copy-seed": this.copySeed(); break;
@@ -483,6 +484,8 @@ const UI = {
         '<div class="switch' + (s.vibrate ? " is-on" : "") + '" data-action="toggle-vibrate"></div></div>' +
       '<div class="setting-row"><div><div class="setting-label">القتال السريع</div><div class="setting-desc">تقصير حركة دور الأعداء</div></div>' +
         '<div class="switch' + (s.fast ? " is-on" : "") + '" data-action="toggle-fast"></div></div>' +
+      '<div class="setting-row"><div><div class="setting-label">مستشار المجموعة</div><div class="setting-desc">ترشيح بطاقة واحدة في شاشة المكافأة مع السبب</div></div>' +
+        '<div class="switch' + (s.advisor !== false ? " is-on" : "") + '" data-action="toggle-advisor"></div></div>' +
       '<button class="btn btn-ghost btn-wide" data-action="reset-hints" style="margin-top:10px">أعد تلميحات اللعب</button>' +
       '<div class="kv"><span class="k">الإصدار</span><span>1.0.0</span></div>' +
       '<div class="kv"><span class="k">البذرة</span><span style="font-family:monospace">' + (G.run ? G.run.seed : "—") + '</span></div>';
@@ -923,6 +926,72 @@ Object.assign(UI, {
   },
 
   /* ---------------- المكافآت ---------------- */
+  deckProfile(){
+    const deck = (G.run && G.run.deck) || [];
+    const p = { n: deck.length, attack: 0, skill: 0, power: 0, curse: 0, block: 0, dmg: 0, poison: 0, str: 0, draw: 0, energy: 0, costSum: 0 };
+    deck.forEach(card => {
+      const d = cardDef(card);
+      if (!d) return;
+      if (p[d.type] !== undefined) p[d.type]++;
+      p.costSum += (d.cost || 0);
+      const src = String(d.play || "");
+      if (/\.block\(/.test(src)) p.block++;
+      if (/\.atk(All)?\(/.test(src)) p.dmg++;
+      if (/poison/.test(src)) p.poison++;
+      if (/strength|"str"/.test(src)) p.str++;
+      if (/\.draw\(/.test(src)) p.draw++;
+      if (/\.energy\(/.test(src)) p.energy++;
+    });
+    p.avgCost = p.n ? p.costSum / p.n : 0;
+    return p;
+  },
+
+  cardFeatures(id){
+    const d = CARDS[id];
+    if (!d) return null;
+    const src = String(d.play || "");
+    return {
+      id: id, type: d.type, cost: d.cost || 0,
+      block: /\.block\(/.test(src),
+      dmg: /\.atk(All)?\(/.test(src),
+      heal: /\.heal\(/.test(src),
+      poison: /poison/.test(src),
+      str: /strength|"str"/.test(src),
+      draw: /\.draw\(/.test(src),
+      energy: /\.energy\(/.test(src)
+    };
+  },
+
+  /* يرشّح بطاقة واحدة من مكافأة المعركة بناءً على شكل المجموعة الحالية، ويصمت حين لا تكون النصيحة واضحة */
+  advisorFor(cards){
+    if (!G.run || !G.settings || G.settings.advisor === false) return null;
+    const p = this.deckProfile();
+    if (!p.n) return null;
+    const blockShare = p.block / p.n, atkShare = p.dmg / p.n;
+    const scored = cards.map((id, i) => {
+      const f = this.cardFeatures(id);
+      if (!f || f.type === "curse") return { i: i, score: -99, why: "" };
+      const hits = [];
+      if (f.block && p.n >= 6 && blockShare < 0.32) hits.push([3, "درعك قليل، وهذه ترفعه"]);
+      if (f.dmg && atkShare < 0.4) hits.push([2, "هجومك أقل من نصف مجموعتك"]);
+      if (p.n <= 10 && f.cost <= 1 && f.type !== "power") hits.push([1, "مجموعتك صغيرة، وبطاقة رخيصة تُلعَب كل دور"]);
+      if (f.poison && p.poison >= 3) hits.push([4, "تزيد السموم التي بنيتها"]);
+      if (f.str && p.str >= 2) hits.push([3, "تضاعف القوة المتراكمة عندك"]);
+      if (f.energy) hits.push([2, "طاقة إضافية تعني دوراً أطول"]);
+      if (f.draw && p.n >= 14) hits.push([1, "تسحب أسرع في مجموعة كبيرة"]);
+      if (f.type === "power" && p.n >= 12) hits.push([1, "قوة تُدفع مرة وتعمل كل دور"]);
+      if (f.cost >= 2 && p.avgCost >= 1.5) hits.push([-1, ""]);
+      hits.sort((a, b) => b[0] - a[0]);
+      const score = hits.reduce((t, h) => t + h[0], 0);
+      return { i: i, score: score, why: hits.length ? hits[0][1] : "" };
+    });
+    const ranked = scored.slice().sort((a, b) => b.score - a.score);
+    const best = ranked[0], second = ranked[1];
+    if (!best || best.score < 3 || !best.why) return null;
+    if (second && second.score >= best.score) return null;
+    return { idx: best.i, name: CARDS[cards[best.i]].name, why: best.why };
+  },
+
   renderReward(){
     const rw = this.rewards;
     if (!rw || !G.run) return;
@@ -950,9 +1019,13 @@ Object.assign(UI, {
       rows.push('<p class="reward-note">🧪 جرعة: ' + p.name + ' — ' + p.desc + '</p>');
     }
     rows.push('<p class="reward-note">اختر بطاقة تنضم إلى مجموعتك</p>');
-    rows.push('<div class="reward-row">' + rw.cards.map((id, i) =>
-      '<div class="reward-card-wrap" data-action="reward-take" data-idx="' + i + '">' + this.cardEl({ id: id, up: 0 }, { big: true }) + '</div>'
+    const adv = this.advisorFor(rw.cards);
+    rows.push('<div class="reward-row' + (adv ? " has-advisor" : "") + '">' + rw.cards.map((id, i) =>
+      '<div class="reward-card-wrap' + (adv && adv.idx === i ? " is-advised" : "") + '" data-action="reward-take" data-idx="' + i + '">' +
+        (adv && adv.idx === i ? '<span class="advisor-badge">🧭 مرشَّح</span>' : "") +
+        this.cardEl({ id: id, up: 0 }, { big: true }) + '</div>'
     ).join("") + '</div>');
+    if (adv) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> «' + adv.name + '» — ' + adv.why + '.</div>');
     body.innerHTML = rows.join("");
     const bottom = this.$("reward-bottom");
     if (bottom){
