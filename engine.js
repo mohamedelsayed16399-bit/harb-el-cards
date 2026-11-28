@@ -269,6 +269,12 @@ const G = {
     const cycle = run.cycle || 1;
     const scale = 1 + 0.3 * (cycle - 1);
     const enemies = ids.map((id, i) => this.makeEnemy(id, i, scale, cycle));
+    // تلطيف مواجهات الجماعة: عدوّان أو ثلاثة في مواجهة واحدة يخفّفان قليلاً
+    const crowd = ids.length >= 3 ? { hp: 0.72, dmg: 0.78 } : ids.length === 2 ? { hp: 0.82, dmg: 0.85 } : { hp: 1, dmg: 1 };
+    enemies.forEach(e => {
+      e.dmgMul = crowd.dmg;
+      if (crowd.hp < 1){ const h = Math.max(1, Math.round(e.maxHp * crowd.hp)); e.maxHp = h; e.hp = h; }
+    });
     const c = {
       kind: kind || "normal",
       enemies: enemies,
@@ -330,6 +336,7 @@ const G = {
       turn: 0,
       intent: null,
       alive: true,
+      summoned: 0,
       strBonus: cycle - 1
     };
   },
@@ -365,7 +372,7 @@ const G = {
   enemyAtkValue(e, base){
     let d = base + (e.statuses.str || 0) + (e.strBonus || 0);
     if (e.statuses.weak > 0) d = Math.floor(d * 0.75);
-    d = d * this.diff().enemyDmgMul;
+    d = d * this.diff().enemyDmgMul * (e.dmgMul || 1);
     return Math.max(0, Math.round(d));
   },
 
@@ -690,6 +697,7 @@ Object.assign(G, {
     if (it.summon){
       const scale = 1 + 0.3 * ((this.run.cycle || 1) - 1);
       const ne = this.makeEnemy(it.summon, c.enemies.length, scale, this.run.cycle || 1);
+      ne.dmgMul = c.enemies.length >= 3 ? 0.78 : 0.85;
       c.enemies.push(ne);
       this.enemyQueue.push(ne);
       this.rollIntent(ne);
