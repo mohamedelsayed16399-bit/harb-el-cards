@@ -1105,6 +1105,14 @@ Object.assign(G, {
     if (run.daily && run.dailyKey){
       const prev = meta.daily[run.dailyKey];
       if (!prev || run.score > prev) meta.daily[run.dailyKey] = run.score;
+      const today = todayKey();
+      if (meta.lastDailyKey !== today){
+        const y = new Date();
+        y.setDate(y.getDate() - 1);
+        const yKey = todayKey(y);
+        meta.dailyStreak = (meta.lastDailyKey === yKey) ? (meta.dailyStreak || 0) + 1 : 1;
+        meta.lastDailyKey = today;
+      }
     }
     meta.lastRun = {
       win: !!win,
