@@ -294,6 +294,9 @@ const G = {
     c.draw = this.rng.shuffle(run.deck.map(card => ({ id: card.id, up: card.up || 0, uid: "c" + Math.random().toString(36).slice(2, 9) })));
     // آثار بداية المعركة
     run.relics.forEach(rid => { const r = RELICS[rid]; if (r && r.combatStart) r.combatStart(this); });
+    if (run.pactBlock) this.block(run.pactBlock);
+    if (run.pactStr) this.status("player", "str", run.pactStr);
+    if (run.pactDex) this.status("player", "dex", run.pactDex);
     this.rollAllIntents();
     this.startPlayerTurn(true);
     this.saveRun();
@@ -507,7 +510,7 @@ Object.assign(G, {
   gold(n){
     const run = this.run;
     if (!run) return;
-    const mult = (1 + this.relicSum("goldMod")) * this.diff().goldMul;
+    const mult = (1 + this.relicSum("goldMod") + (run.pactGold || 0)) * this.diff().goldMul;
     const amount = Math.round(n * mult);
     run.gold += amount;
     run.stats.goldEarned += amount;
@@ -606,7 +609,7 @@ Object.assign(G, {
     c.cardsPlayedThisTurn = 0;
     c.attackCardsThisTurn = 0;
     c.powers.forEach(pw => { if (pw.turnStart) { try { pw.turnStart(this); } catch(e){} } });
-    const extra = this.relicSum("turnStartDraw");
+    const extra = this.relicSum("turnStartDraw") + (this.run.pactDraw || 0);
     this.draw(5 + extra);
     this.log("دورك " + c.turn);
     this.saveRun();
@@ -1011,8 +1014,43 @@ Object.assign(G, {
     this.saveRun();
   },
 
+  applyPact(id){
+    const pact = PACTS.filter(p => p.id === id)[0];
+    if (!pact || !this.run) return false;
+    this.run.pacts = this.run.pacts || [];
+    if (this.run.pacts.indexOf(id) >= 0) return false;
+    this.run.pacts.push(id);
+    try { pact.apply(this.run, this); } catch(e){ console.error("pact error", id, e); }
+    this.saveRun();
+    return true;
+  },
+
+  checkAchievements(){
+    const run = this.run;
+    const meta = this.meta;
+    if (!run || !meta) return [];
+    meta.achievements = meta.achievements || {};
+    const unlocked = [];
+    ACHIEVEMENTS.forEach(a => {
+      if (meta.achievements[a.id]) return;
+      let ok = false;
+      try { ok = !!a.check(run, meta); } catch(e){ ok = false; }
+      if (ok){
+        meta.achievements[a.id] = Date.now();
+        unlocked.push(a);
+      }
+    });
+    if (unlocked.length){
+      this.saveMeta();
+      if (typeof UI !== "undefined" && UI.achievementUnlocked) unlocked.forEach(a => UI.achievementUnlocked(a));
+    }
+    return unlocked;
+  },
+
   finishAct(){
     const run = this.run;
+    run.actsCleared = (run.actsCleared || 0) + 1;
+    this.checkAchievements();
     const heal = Math.max(10, Math.round(run.maxHp * 0.25));
     this.heal(heal);
     if (run.act < 3){
@@ -1082,6 +1120,8 @@ Object.assign(G, {
       seed: run.seed,
       at: Date.now()
     };
+    this.saveMeta();
+    this.checkAchievements();
     this.saveMeta();
     this.lastRunSummary = meta.lastRun;
     this.clearSave();
