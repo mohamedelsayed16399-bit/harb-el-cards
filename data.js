@@ -440,7 +440,7 @@ E({ id:"scorpionQueen", name:"ملكة العقارب", glyph:"🦂", hp:[60,66]
   },
   ai:(e,t,r)=> { if(e.turn%3===0) return "venomSpray"; return r()<0.6?"tail":"brood"; } });
 
-E({ id:"gateKeeper", name:"حارس البوابة", glyph:"👹", hp:[92,98], tier:"boss", act:1,
+E({ id:"gateKeeper", name:"حارس البوابة", glyph:"👹", hp:[84,90], tier:"boss", act:1,
   moves:{
     slam:{ name:"هرسة الأرض", dmg:16 },
     fortify:{ name:"تحصين", block:16 },
@@ -483,11 +483,11 @@ E({ id:"twinGuard", name:"حارس التوأم", glyph:"🛡️", hp:[48,54], t
   moves:{ strike:{ name:"ضربة رمح", dmg:11 }, wall:{ name:"جدار الدروع", block:11, allyBlock:5 }, brace:{ name:"تشكيل", dex:2, block:6 } },
   ai:(e,t,r)=> { if(e.turn%3===2) return "wall"; return r()<0.6?"strike":"brace"; } });
 
-E({ id:"nileSerpent", name:"أفعى النيل", glyph:"🐍", hp:[150,160], tier:"boss", act:2,
+E({ id:"nileSerpent", name:"أفعى النيل", glyph:"🐍", hp:[138,148], tier:"boss", act:2,
   moves:{
-    constrict:{ name:"عصر", dmg:18 },
+    constrict:{ name:"عصر", dmg:16 },
     venom:{ name:"نفث السم", poison:8, dmg:5 },
-    coil:{ name:"التفاف", block:20, dex:2 },
+    coil:{ name:"التفاف", block:15, dex:2 },
     wave:{ name:"موجة", dmg:10, weak:2 }
   },
   ai:(e,t,r)=> {
@@ -522,12 +522,12 @@ E({ id:"eclipsePriest", name:"كاهن الكسوف", glyph:"🌑", hp:[88,96], 
   moves:{ eclipse:{ name:"كسوف", vuln:3, weak:2 }, voidBolt:{ name:"سهم العدم", dmg:17 }, drainLife:{ name:"امتصاص", dmg:11, heal:11 } },
   ai:(e,t,r)=> { if(e.turn%4===0) return "eclipse"; const p=r(); return p<0.55?"voidBolt":"drainLife"; } });
 
-E({ id:"sandLord", name:"سيد الرمال", glyph:"👑", hp:[225,240], tier:"boss", act:3,
+E({ id:"sandLord", name:"سيد الرمال", glyph:"👑", hp:[192,204], tier:"boss", act:3,
   moves:{
     sweep:{ name:"كنس مزدوج", dmg:12, times:2 },
     sandstorm:{ name:"عاصفة كبرى", dmg:9, weak:2, vuln:1 },
-    armor:{ name:"درع الرمال", block:24 },
-    crush:{ name:"سحق", dmg:26 },
+    armor:{ name:"درع الرمال", block:18 },
+    crush:{ name:"سحق", dmg:22 },
     summon:{ name:"استدعاء", summon:"sandKnight", block:8 },
     rage:{ name:"غضب الصحراء", str:4, block:10 }
   },
@@ -903,7 +903,7 @@ const PACTS = [
 ];
 
 /* ---------------- زعماء جدد ---------------- */
-E({ id:"sandTitan", name:"العملاق الرملي", glyph:"🗿", hp:[104,112], tier:"boss", act:1,
+E({ id:"sandTitan", name:"العملاق الرملي", glyph:"🗿", hp:[108,118], tier:"boss", act:1,
   moves:{
     crush:{ name:"سحق", dmg:18 },
     sandArmor:{ name:"درع الرمل", block:20, str:1 },
@@ -917,10 +917,10 @@ E({ id:"sandTitan", name:"العملاق الرملي", glyph:"🗿", hp:[104,11
     return p < 0.55 ? "crush" : "quake";
   } });
 
-E({ id:"drownedPharaoh", name:"الفرعون الغريق", glyph:"🧟‍♂️", hp:[118,126], tier:"boss", act:2,
+E({ id:"drownedPharaoh", name:"الفرعون الغريق", glyph:"🧟‍♂️", hp:[148,158], tier:"boss", act:2,
   moves:{
-    flood:{ name:"طوفان", dmg:12, weak:1 },
-    curse:{ name:"لعنة الغرق", dmg:8, curse:"curseSloth" },
+    flood:{ name:"طوفان", dmg:14, weak:1 },
+    curse:{ name:"لعنة الغرق", dmg:10, curse:"curseSloth" },
     renew:{ name:"تجدد", heal:14, block:10 },
     wrath:{ name:"غضب الفراعنة", dmg:10, str:3 }
   },
@@ -931,11 +931,11 @@ E({ id:"drownedPharaoh", name:"الفرعون الغريق", glyph:"🧟‍♂�
     return p < 0.5 ? "flood" : "curse";
   } });
 
-E({ id:"mirageSultan", name:"سلطان السراب", glyph:"🧞", hp:[140,150], tier:"boss", act:3,
+E({ id:"mirageSultan", name:"سلطان السراب", glyph:"🧞", hp:[138,148], tier:"boss", act:3,
   moves:{
-    blades:{ name:"شفرة السراب", dmg:9, times:2 },
-    illusions:{ name:"أوهام", block:18, dex:2 },
-    sandstorm:{ name:"عاصفة", dmg:14, weak:2 },
+    blades:{ name:"شفرة السراب", dmg:11, times:2 },
+    illusions:{ name:"أوهام", block:14, dex:2 },
+    sandstorm:{ name:"عاصفة", dmg:16, weak:2 },
     summonWisp:{ name:"استدعاء", summon:"sandWisp", block:8 }
   },
   ai:(e,t,r)=> {
