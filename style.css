@@ -597,16 +597,16 @@ b{font-weight:700}
 .menu-item.is-danger{color:#ff9b8f;border-color:rgba(224,83,72,.3)}
 
 /* ---------- توست + تأثيرات ---------- */
-#toast-root{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+#toast-root{position:fixed;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));bottom:auto;z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,420px)}
 .toast{
   background:rgba(24,19,36,.96);border:1px solid var(--line);color:var(--text);
   padding:10px 16px;border-radius:999px;font-size:.8rem;font-weight:600;
   box-shadow:0 8px 24px rgba(0,0,0,.55);animation:toastIn .25s ease both;
   max-width:86vw;text-align:center;
 }
-@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 .toast.is-out{animation:toastOut .3s ease forwards}
-@keyframes toastOut{to{opacity:0;transform:translateY(-6px)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px)}}
 
 #fx-root{position:fixed;inset:0;pointer-events:none;z-index:110;overflow:hidden}
 .dmg-float{
