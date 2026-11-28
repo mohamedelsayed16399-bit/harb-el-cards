@@ -40,6 +40,7 @@
         </button>
         <div class="home-actions-row">
           <button class="btn btn-ghost" data-action="open-stats">الإحصائيات</button>
+          <button class="btn btn-ghost" data-action="open-bestiary">الأرشيف</button>
           <button class="btn btn-ghost" data-action="open-settings">الإعدادات</button>
         </div>
       </div>
@@ -157,6 +158,16 @@
   </section>
 
   <!-- ===================== STATS ===================== -->
+  <section class="screen" id="screen-bestiary">
+    <header class="screen-top">
+      <button class="icon-btn" data-action="go-home" aria-label="رجوع">↩</button>
+      <h2 class="screen-title">أرشيف الأعداء</h2>
+      <span class="top-spacer"></span>
+    </header>
+    <p class="screen-hint" id="bestiary-count"></p>
+    <div class="bestiary-body" id="bestiary-body"></div>
+  </section>
+
   <section class="screen" id="screen-stats">
     <header class="screen-top">
       <button class="icon-btn" data-action="go-home" aria-label="رجوع">↩</button>
@@ -177,4 +188,4 @@
 <script src="ui.js"></script>
 <script src="main.js"></script>
 </body>
-                                                                                               </html>
+</html>
