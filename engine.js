@@ -67,6 +67,7 @@ const G = {
     if (!this.meta.heroes) this.meta.heroes = {};
     if (!this.meta.daily) this.meta.daily = {};
     if (!this.meta.bestiary || typeof this.meta.bestiary !== "object") this.meta.bestiary = {};
+    if (!this.meta.hints || typeof this.meta.hints !== "object") this.meta.hints = {};
     return this.meta;
   },
   saveMeta(){ try { localStorage.setItem(META_KEY, JSON.stringify(this.meta)); } catch(e){} },
@@ -1247,4 +1248,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-           }
+    }
