@@ -303,6 +303,7 @@ const G = {
     if (run.pactBlock) this.block(run.pactBlock);
     if (run.pactStr) this.status("player", "str", run.pactStr);
     if (run.pactDex) this.status("player", "dex", run.pactDex);
+    if (run.pactPoison) this.status("player", "poison", run.pactPoison);
     this.rollAllIntents();
     this.startPlayerTurn(true);
     this.saveRun();
@@ -1211,4 +1212,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-    }
+                                                      }
