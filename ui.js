@@ -1091,8 +1091,9 @@ Object.assign(UI, {
   openRandomEvent(){
     const run = G.run;
     run.seenEvents = run.seenEvents || [];
-    let pool = EVENTS.filter(e => run.seenEvents.indexOf(e.id) < 0);
-    if (!pool.length){ pool = EVENTS; run.seenEvents = []; }
+    const actOk = e => (e.act || 1) <= (run.act || 1);
+    let pool = EVENTS.filter(e => run.seenEvents.indexOf(e.id) < 0 && actOk(e));
+    if (!pool.length){ pool = EVENTS.filter(actOk); run.seenEvents = []; }
     const ev = G.rng.pick(pool);
     run.seenEvents.push(ev.id);
     this.event = ev;
