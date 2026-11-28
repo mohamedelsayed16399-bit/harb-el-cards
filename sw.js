@@ -1,5 +1,5 @@
 /* حرب البطاقات — عمل بلا إنترنت */
-const CACHE = "harb-el-cards-v1";
+const CACHE = "harb-el-cards-v3";
 const ASSETS = [
   "./",
   "index.html",
@@ -23,16 +23,30 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+/* الصفحة: من الشبكة أولاً حتى تصل التحديثات، والملفات: من الكاش مع تحديث في الخلفية */
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  const isPage = e.request.mode === "navigate";
+
+  if (isPage){
+    e.respondWith(
+      fetch(e.request).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => { try { c.put(e.request, copy); } catch(err){} });
+        return res;
+      }).catch(() => caches.match(e.request).then((cached) => cached || caches.match("index.html")))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(e.request).then((res) => {
+      const network = fetch(e.request).then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => { try { c.put(e.request, copy); } catch(err){} });
         return res;
       }).catch(() => cached);
+      return cached || network;
     })
   );
 });
