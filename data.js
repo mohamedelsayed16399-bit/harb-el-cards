@@ -1098,3 +1098,16 @@ EVENTS.push({
       effect:(run,g)=> { g.heal(12); } }
   ]
 });
+
+EVENTS.push({
+  id:"sandstormShelter", title:"ملجأ العاصفة", glyph:"🌪",
+  text:"العاصفة قادمة، والسور المهدّم هو الملجأ الوحيد. تحت الحجارة بابٌ صغير لا يزال مغلقاً، وخلفك ثلاثون متراً من الرمال المتحركة.",
+  choices:[
+    { label:"انتظر داخل الملجأ", hint:"استعد 8 نقاط حياة",
+      effect:(run,g)=> { g.heal(8); } },
+    { label:"اخرج قبل أن تُطمر", hint:"افقد 5 نقاط حياة واكسب 30 ذهباً",
+      effect:(run,g)=> { g.run.hp = Math.max(1, g.run.hp - 5); g.gold(30); } },
+    { label:"احفر تحت الباب", hint:"جرعة عشوائية و10 ذهباً",
+      effect:(run,g)=> { g.gainRandomPotion(); g.gold(10); } }
+  ]
+});
