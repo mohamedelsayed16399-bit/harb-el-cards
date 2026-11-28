@@ -115,6 +115,10 @@ const UI = {
   },
 
   show(name){
+    if (name !== "combat"){
+      const fx = this.$("fx-root");
+      if (fx) fx.innerHTML = "";
+    }
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("is-active"));
     const el = this.$("screen-" + name);
     if (el) el.classList.add("is-active");
@@ -163,6 +167,7 @@ const UI = {
       case "toggle-vibrate": this.toggleSetting("vibrate", el); break;
       case "toggle-fast": this.toggleSetting("fast", el); break;
       case "reset-meta": this.confirmReset(); break;
+      case "reset-hints": G.meta.hints = {}; G.saveMeta(); this.closeModal(); this.toast("ستظهر التلميحات من جديد"); break;
       case "copy-seed": this.copySeed(); break;
       case "share-result": this.shareResult(); break;
       case "new-run-after": this.afterRunAgain(); break;
@@ -478,6 +483,7 @@ const UI = {
         '<div class="switch' + (s.vibrate ? " is-on" : "") + '" data-action="toggle-vibrate"></div></div>' +
       '<div class="setting-row"><div><div class="setting-label">القتال السريع</div><div class="setting-desc">تقصير حركة دور الأعداء</div></div>' +
         '<div class="switch' + (s.fast ? " is-on" : "") + '" data-action="toggle-fast"></div></div>' +
+      '<button class="btn btn-ghost btn-wide" data-action="reset-hints" style="margin-top:10px">أعد تلميحات اللعب</button>' +
       '<div class="kv"><span class="k">الإصدار</span><span>1.0.0</span></div>' +
       '<div class="kv"><span class="k">البذرة</span><span style="font-family:monospace">' + (G.run ? G.run.seed : "—") + '</span></div>';
     this.modal("الإعدادات", body);
@@ -569,6 +575,32 @@ const UI = {
 };
 
 /* =========================================================
+   تلميحات أول مرة
+   ========================================================= */
+Object.assign(UI, {
+  HINTS: {
+    combat: "اضغط البطاقة ثم العدو. رقم ⚔️ فوق رأس العدو هو ضرره القادم، والرقم الأحمر أعلى الشاشة مجموعه بعد درعك.",
+    elite: "النخبة أقوى من عدو عادي وتعطي أثراً في النهاية. إن كانت حياتك منخفضة، الطريق الآخر أرحم.",
+    shop: "المتجر يبيع بطاقات وآثاراً وجرعات. الأثر يبقى للرحلة كلها، والبطاقة تُضاف لمجموعتك — اشترِ ما يخدم أسلوبك لا كل شيء.",
+    rest: "في المخيم خيار واحد فقط: استرح لتعود بحياة، أو طوّر بطاقة للأبد. التطوير أفضل حين تكون حياتك مرتفعة.",
+    pact: "العهد يبقى حتى نهاية الرحلة. بعض العهود بلا ثمن، وبعضها مقايضة — اقرأ السطر كاملاً قبل الاختيار.",
+    event: "الأحداث بلا معركة: لكل خيار ثمن أو مكافأة، ولا رجعة فيه.",
+    treasure: "الكنز مجاني: ذهب وأثر بلا قتال."
+  },
+
+  hint(key){
+    if (!G.meta) return "";
+    G.meta.hints = G.meta.hints || {};
+    if (G.meta.hints[key]) return "";
+    const text = this.HINTS[key];
+    if (!text) return "";
+    G.meta.hints[key] = Date.now();
+    G.saveMeta();
+    return '<div class="hint-line"><span class="hint-icon">💡</span><span>' + text + '</span></div>';
+  }
+});
+
+/* =========================================================
    القتال
    ========================================================= */
 Object.assign(UI, {
@@ -629,6 +661,11 @@ Object.assign(UI, {
     // العنوان
     const actEl = this.$("combat-act");
     if (actEl) actEl.textContent = "الفصل " + run.act + (run.cycle > 1 ? " · دورة " + run.cycle : "");
+    const hintEl = this.$("combat-hint");
+    if (hintEl){
+      const first = (c.kind === "elite") ? this.hint("elite") : "";
+      hintEl.innerHTML = first || this.hint("combat");
+    }
     const floorEl = this.$("combat-floor");
     if (floorEl) floorEl.textContent = (ACT_NAMES[run.act] || "") + " · طابق " + (run.floor + 1);
 
@@ -960,7 +997,7 @@ Object.assign(UI, {
     this.show("map");
     G.completeNode();
     const r = relic ? RELICS[relic] : null;
-    this.modal("كنز", '<div style="text-align:center;font-size:2.6rem">🎁</div>' +
+    this.modal("كنز", this.hint("treasure") + '<div style="text-align:center;font-size:2.6rem">🎁</div>' +
       '<div class="reward-gold">🪙 +' + gold + ' ذهب</div>' +
       (r ? '<div class="relic-item" style="margin:0 auto"><div class="relic-icon">' + r.glyph + '</div><div class="relic-name">' + r.name + '</div></div><p class="reward-note">' + r.desc + '</p>' : "") +
       (potion ? '<p class="reward-note">🧪 ' + POTIONS[potion].name + '</p>' : ""));
@@ -1001,7 +1038,7 @@ Object.assign(UI, {
         '<div class="relic-icon">' + p.glyph + '</div><div class="relic-name">' + p.name + '</div>' +
         '<div class="price-tag' + (item.sold ? " is-sold" : "") + '">🪙 ' + item.price + '</div></div>';
     }).join("");
-    body.innerHTML =
+    body.innerHTML = this.hint("shop") +
       '<div><div class="shop-section-title"><span>بطاقات</span><span>' + shop.cards.filter(c => !c.sold).length + ' متاحة</span></div><div class="shop-grid">' + cardHtml + '</div></div>' +
       (relicHtml ? '<div><div class="shop-section-title"><span>آثار</span></div><div class="shop-grid">' + relicHtml + '</div></div>' : "") +
       '<div><div class="shop-section-title"><span>جرعات</span></div><div class="shop-grid">' + potionHtml + '</div></div>' +
@@ -1031,7 +1068,7 @@ Object.assign(UI, {
     const body = this.$("rest-body");
     if (!body) return;
     const heal = Math.max(8, Math.round(G.run.maxHp * 0.3));
-    body.innerHTML =
+    body.innerHTML = this.hint("rest") +
       '<div class="rest-option" data-action="rest-heal">' +
         '<div class="rest-icon">🔥</div><div><div class="rest-title">استرح واستعد</div>' +
         '<div class="rest-desc">استعد ' + heal + ' نقطة حياة (30% من حياتك القصوى)</div></div></div>' +
@@ -1074,6 +1111,7 @@ Object.assign(UI, {
       '<div class="event-art">' + ev.glyph + '</div>' +
       '<div class="event-title">' + ev.title + '</div>' +
       '<div class="event-text">' + ev.text + '</div>' +
+      this.hint("event") +
       '<div class="event-choices">' + ev.choices.map((ch, i) => {
         const locked = ch.cost && gold < ch.cost;
         return '<button class="choice-btn' + (locked ? " is-locked" : "") + '" data-action="event-choice" data-idx="' + i + '">' +
@@ -1187,7 +1225,7 @@ Object.assign(UI, {
       const i = Math.floor(G.rng.next() * pool.length);
       picks.push(pool.splice(i, 1)[0]);
     }
-    const html = '<p class="reward-note">الزعيم سقط. اختر عهداً يبقى معك حتى نهاية الرحلة.</p>' +
+    const html = this.hint("pact") + '<p class="reward-note">الزعيم سقط. اختر عهداً يبقى معك حتى نهاية الرحلة.</p>' +
       '<div class="pact-list">' + picks.map(p =>
         '<button class="pact-card" data-action="pick-pact" data-pact="' + p.id + '">' +
           '<div class="pact-glyph">' + p.glyph + '</div>' +
