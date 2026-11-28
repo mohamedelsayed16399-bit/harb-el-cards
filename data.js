@@ -308,8 +308,8 @@ R({ id:"nightRing", name:"خاتم الليل", glyph:"💍", rarity:"basic",
   desc:"اسحب بطاقة إضافية في أول دور من كل معركة.",
   combatStart:(g)=> g.draw(1) });
 R({ id:"falconPendant", name:"قلادة الصقر", glyph:"🦅", rarity:"common",
-  desc:"ابدأ كل معركة بطاقة إضافية.",
-  combatStart:(g)=> g.energy(1) });
+  desc:"في الدور الأول من كل معركة، اكسب طاقة إضافية.",
+  startEnergy:1 });
 R({ id:"bloodAmulet", name:"تميمة الدم", glyph:"🩸", rarity:"common",
   desc:"عند قتل عدو، استعد 4 نقاط حياة.",
   enemyKilled:(g)=> g.heal(4) });
@@ -317,8 +317,8 @@ R({ id:"coinPurse", name:"كيس النقود", glyph:"👛", rarity:"common",
   desc:"اكسب 12 ذهباً إضافية بعد كل معركة.",
   combatEnd:(g)=> { g.run.gold += 12; } });
 R({ id:"whetstone", name:"مسنّ السيف", glyph:"🪨", rarity:"common",
-  desc:"في الدور الأول من كل معركة، ألحق 3 ضرر إضافي بكل هجمة.",
-  combatStart:(g)=> g.status("player","str",3) , once:true });
+  desc:"ابدأ كل معركة بقوة 2.",
+  combatStart:(g)=> g.status("player","str",2) });
 R({ id:"snakeRing", name:"خاتم الأفعى", glyph:"💚", rarity:"common",
   desc:"في بداية كل معركة، طبّق 1 سم على كل الأعداء واسحب بطاقة.",
   combatStart:(g)=> { g.aliveEnemies().forEach(e=>g.status(e,"poison",1)); g.draw(1); } });
