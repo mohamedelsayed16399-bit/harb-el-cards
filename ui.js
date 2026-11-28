@@ -123,6 +123,7 @@ const UI = {
     if (name === "map") this.renderMap();
     if (name === "stats") this.renderStats();
     if (name === "bestiary") this.renderBestiary();
+    if (name === "library") this.renderLibrary();
   },
 
   handleAction(action, el, ev){
@@ -134,6 +135,15 @@ const UI = {
       case "go-home": Sfx.play("click"); this.show("home"); break;
       case "open-stats": this.renderStats(); this.show("stats"); break;
       case "open-bestiary": Sfx.play("click"); this.renderBestiary(); this.show("bestiary"); break;
+      case "open-library": Sfx.play("click"); this.openLibrary(); break;
+      case "lib-tab": this.lib.tab = el.getAttribute("data-tab"); Sfx.play("click"); this.renderLibrary(); break;
+      case "lib-filter": {
+        const kind = el.getAttribute("data-kind");
+        this.lib[kind] = el.getAttribute("data-val");
+        Sfx.play("click");
+        this.renderLibrary();
+        break;
+      }
       case "open-settings": this.openSettings(); break;
       case "open-help": this.openHelp(); break;
       case "open-menu": this.openMenu(); break;
@@ -1333,9 +1343,113 @@ Object.assign(UI, {
       '<div class="stats-section-title">حسب المقاتل</div>' + heroRows +
       '<div class="stats-section-title">آخر الرحلات</div>' + historyRows +
       '<div class="stats-section-title">تحدي اليوم</div>' + dailyRows +
+      '<button class="btn btn-ghost btn-wide" data-action="open-library" style="margin-top:10px">📚 الموسوعة (' +
+        Object.keys(CARDS).length + ' بطاقة · ' + Object.keys(RELICS).length + ' أثراً)</button>' +
       '<button class="btn btn-ghost btn-wide" data-action="open-bestiary" style="margin-top:10px">📖 أرشيف الأعداء (' +
         G.bestiarySeen().length + '/' + Object.keys(ENEMIES).length + ')</button>' +
       '<button class="btn btn-ghost btn-wide" data-action="reset-meta" style="margin-top:10px">مسح الإحصائيات</button>';
+  }
+});
+
+/* ---------------- الموسوعة: البطاقات والآثار ---------------- */
+Object.assign(UI, {
+  lib: { tab: "cards", hero: "all", type: "all" },
+
+  openLibrary(tab){
+    if (tab) this.lib.tab = tab;
+    this.renderLibrary();
+    this.show("library");
+  },
+
+  libChip(label, active, attrs){
+    return '<button class="lib-chip' + (active ? " is-on" : "") + '" ' + attrs + '>' + label + '</button>';
+  },
+
+  renderLibrary(){
+    const tabsEl = this.$("lib-tabs");
+    const filtEl = this.$("lib-filters");
+    const bodyEl = this.$("lib-body");
+    const countEl = this.$("lib-count");
+    if (!bodyEl) return;
+    const tab = this.lib.tab === "relics" ? "relics" : "cards";
+
+    if (tabsEl){
+      tabsEl.innerHTML =
+        this.libChip("🃏 البطاقات (" + Object.keys(CARDS).length + ")", tab === "cards", 'data-action="lib-tab" data-tab="cards"') +
+        this.libChip("🏺 الآثار (" + Object.keys(RELICS).length + ")", tab === "relics", 'data-action="lib-tab" data-tab="relics"');
+    }
+
+    if (tab === "cards"){
+      const heroIds = ["all"].concat(Object.keys(HEROES));
+      const typeIds = ["all"].concat(Object.keys(TYPES));
+      if (filtEl){
+        filtEl.innerHTML =
+          '<div class="lib-filter-row">' + heroIds.map(id => {
+            const label = id === "all" ? "كل الأبطال" : (HEROES[id].glyph + " " + HEROES[id].name);
+            return this.libChip(label, this.lib.hero === id, 'data-action="lib-filter" data-kind="hero" data-val="' + id + '"');
+          }).join("") + '</div>' +
+          '<div class="lib-filter-row">' + typeIds.map(id => {
+            const label = id === "all" ? "كل الأنواع" : (TYPES[id].glyph + " " + TYPES[id].name);
+            return this.libChip(label, this.lib.type === id, 'data-action="lib-filter" data-kind="type" data-val="' + id + '"');
+          }).join("") + '</div>';
+      }
+      const ids = Object.keys(CARDS).filter(id => {
+        const d = CARDS[id];
+        if (this.lib.type !== "all" && d.type !== this.lib.type) return false;
+        if (this.lib.hero === "all") return true;
+        return !d.hero || d.hero === "any" || d.hero === this.lib.hero;
+      }).sort((a, b) => {
+        const A = CARDS[a], B = CARDS[b];
+        const rank = { attack: 0, skill: 1, power: 2, curse: 3 };
+        return ((rank[A.type] ?? 4) - (rank[B.type] ?? 4)) || (A.cost - B.cost) || a.localeCompare(b);
+      });
+      if (countEl) countEl.textContent = ids.length + " بطاقة" + (this.lib.hero !== "all" || this.lib.type !== "all" ? " بعد التصفية" : " — كل بطاقات اللعبة، والمطوَّرة تظهر تحتها.");
+      bodyEl.innerHTML = ids.map(id => {
+        const d = CARDS[id];
+        const upText = (() => { try { return d.text(1, null); } catch(e){ return ""; } })();
+        const baseText = (() => { try { return d.text(0, null); } catch(e){ return ""; } })();
+        const cost = d.costUp !== undefined ? d.cost + "→" + d.costUp : String(d.cost);
+        const rar = RARITIES[d.rarity] || { name: "", color: "#b9c3d4" };
+        const hero = d.hero && d.hero !== "any" && HEROES[d.hero] ? HEROES[d.hero].glyph : "";
+        return '<div class="lib-row type-' + d.type + '">' +
+          '<div class="lib-cost">' + (d.unplayable ? "✕" : cost) + '</div>' +
+          '<div class="lib-main">' +
+            '<div class="lib-name">' + (d.glyph ? d.glyph + " " : "") + d.name + (hero ? ' <span class="lib-hero">' + hero + '</span>' : '') + '</div>' +
+            '<div class="lib-text">' + baseText + '</div>' +
+            (upText && upText !== baseText ? '<div class="lib-up"><span class="lib-up-tag">مطوّرة</span> ' + upText + '</div>' : '') +
+          '</div>' +
+          '<div class="lib-side"><span class="lib-rar" style="color:' + rar.color + '">' + rar.name + '</span>' +
+            '<span class="lib-type">' + (TYPES[d.type] ? TYPES[d.type].glyph + " " + TYPES[d.type].name : "") + '</span></div>' +
+        '</div>';
+      }).join("");
+      return;
+    }
+
+    if (filtEl){
+      const rarityIds = ["all"].concat(Object.keys(RARITIES).filter(r => Object.keys(RELICS).some(id => RELICS[id].rarity === r)));
+      if (this.lib.rarity !== undefined && rarityIds.indexOf(this.lib.rarity) < 0) this.lib.rarity = "all";
+      filtEl.innerHTML = '<div class="lib-filter-row">' + rarityIds.map(id => {
+        const label = id === "all" ? "كل الندرات" : RARITIES[id].name;
+        return this.libChip(label, (this.lib.rarity || "all") === id, 'data-action="lib-filter" data-kind="rarity" data-val="' + id + '"');
+      }).join("") + '</div>';
+    }
+    const rar = this.lib.rarity || "all";
+    const rOrder = { basic: 0, common: 1, uncommon: 2, rare: 3, curse: 4 };
+    const rids = Object.keys(RELICS).filter(id => rar === "all" || RELICS[id].rarity === rar)
+      .sort((a, b) => ((rOrder[RELICS[a].rarity] ?? 9) - (rOrder[RELICS[b].rarity] ?? 9)) || a.localeCompare(b));
+    if (countEl) countEl.textContent = rids.length + " أثراً — تُجمع في الرحلات وتغيّر قواعد المعركة.";
+    bodyEl.innerHTML = rids.map(id => {
+      const r = RELICS[id];
+      const rr = RARITIES[r.rarity] || { name: "", color: "#b9c3d4" };
+      return '<div class="lib-row relic-row">' +
+        '<div class="lib-glyph">' + r.glyph + '</div>' +
+        '<div class="lib-main">' +
+          '<div class="lib-name">' + r.name + '</div>' +
+          '<div class="lib-text">' + r.desc + '</div>' +
+        '</div>' +
+        '<div class="lib-side"><span class="lib-rar" style="color:' + rr.color + '">' + rr.name + '</span></div>' +
+      '</div>';
+    }).join("");
   }
 });
 
