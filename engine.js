@@ -66,9 +66,23 @@ const G = {
     }
     if (!this.meta.heroes) this.meta.heroes = {};
     if (!this.meta.daily) this.meta.daily = {};
+    if (!this.meta.bestiary || typeof this.meta.bestiary !== "object") this.meta.bestiary = {};
     return this.meta;
   },
   saveMeta(){ try { localStorage.setItem(META_KEY, JSON.stringify(this.meta)); } catch(e){} },
+
+  /* أرشيف الأعداء: يُسجَّل العدو بعد أول مواجهة له */
+  noteEnemy(id){
+    if (!ENEMIES[id]) return false;
+    if (!this.meta) this.loadMeta();
+    if (!this.meta.bestiary || typeof this.meta.bestiary !== "object") this.meta.bestiary = {};
+    const isNew = !this.meta.bestiary[id];
+    this.meta.bestiary[id] = (this.meta.bestiary[id] || 0) + 1;
+    this.saveMeta();
+    if (isNew && this.run) { try { this.checkAchievements(); } catch(e){} }
+    return isNew;
+  },
+  bestiarySeen(){ return Object.keys((this.meta && this.meta.bestiary) || {}).filter(id => ENEMIES[id]); },
   loadSettings(){
     try { this.settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || null; } catch(e){ this.settings = null; }
     if (!this.settings) this.settings = { sound: true, vibrate: true, fast: false };
@@ -324,6 +338,7 @@ const G = {
 
   makeEnemy(id, idx, scale, cycle){
     const def = ENEMIES[id] || ENEMIES.duneRat;
+    try { this.noteEnemy(id); } catch(e){}
     const hp = Math.round(this.rng.int(def.hp[0], def.hp[1]) * scale * this.diff().enemyHpMul);
     return {
       uid: "e" + idx + "_" + id,
@@ -1212,4 +1227,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-                                                      }
+        }
