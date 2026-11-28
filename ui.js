@@ -1067,6 +1067,7 @@ Object.assign(UI, {
         (adv && adv.idx === i ? '<span class="advisor-badge">🧭 مرشَّح</span>' : "") +
         this.cardEl({ id: id, up: 0 }, { big: true }) + '</div>'
     ).join("") + '</div>');
+    if (rw.rerollNote) rows.push('<p class="reward-note">' + rw.rerollNote + '</p>');
     rows.push(this.hint("reroll"));
     if (adv && adv.skip) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> ' + adv.why + '.</div>');
     else if (adv) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> «' + adv.name + '» — ' + adv.why + '.</div>');
@@ -1099,7 +1100,7 @@ Object.assign(UI, {
     if (G.run.gold < price){ this.toast("الذهب لا يكفي لإعادة السحب"); return; }
     if (!G.rerollRewards(rw)) return;
     Sfx.play("card");
-    this.toast("سحب جديد — " + price + " ذهب", "gold");
+    rw.rerollNote = "🎲 سحب جديد مقابل " + price + " ذهب — بقي معك " + G.run.gold;
     this.renderReward();
   },
 
