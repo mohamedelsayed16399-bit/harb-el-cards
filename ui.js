@@ -1,0 +1,1160 @@
+/* =========================================================
+   حرب البطاقات — الواجهة
+   ========================================================= */
+"use strict";
+
+/* ---------------- الصوت ---------------- */
+const Sfx = {
+  ctx: null,
+  ensure(){
+    if (this.ctx) return this.ctx;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+    } catch(e){ this.ctx = null; }
+    return this.ctx;
+  },
+  tone(freq, dur, type, vol, delay){
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  },
+  noise(dur, vol){
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 1400;
+    src.buffer = buf;
+    gain.gain.value = vol || 0.16;
+    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.start();
+  },
+  play(name){
+    if (!G.settings || !G.settings.sound) return;
+    switch(name){
+      case "click": this.tone(520, 0.05, "triangle", 0.05); break;
+      case "card": this.tone(380, 0.08, "triangle", 0.06); this.tone(560, 0.06, "sine", 0.04, 0.03); break;
+      case "hit": this.noise(0.13, 0.2); this.tone(120, 0.1, "sine", 0.1); break;
+      case "block": this.tone(240, 0.14, "sine", 0.09); this.tone(160, 0.12, "triangle", 0.05, 0.02); break;
+      case "heal": this.tone(660, 0.12, "sine", 0.06); this.tone(880, 0.16, "sine", 0.05, 0.07); break;
+      case "coin": this.tone(988, 0.07, "triangle", 0.06); this.tone(1319, 0.12, "triangle", 0.05, 0.06); break;
+      case "win": [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, "triangle", 0.07, i * 0.1)); break;
+      case "lose": [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.4, "sine", 0.08, i * 0.13)); break;
+      case "draw": this.tone(700, 0.05, "sine", 0.035); break;
+      case "upgrade": this.tone(784, 0.1, "triangle", 0.06); this.tone(1175, 0.16, "triangle", 0.05, 0.08); break;
+    }
+  }
+};
+
+/* ---------------- الواجهة ---------------- */
+const UI = {
+  screen: "home",
+  selected: -1,
+  busy: false,
+  rewards: null,
+  event: null,
+  heroPick: "warrior",
+  modalOpen: false,
+
+  init(){
+    G.loadMeta();
+    G.loadSettings();
+    this.bindGlobal();
+    this.updateHome();
+    this.show("home");
+    document.addEventListener("pointerdown", () => Sfx.ensure(), { once: true });
+  },
+
+  $(id){ return document.getElementById(id); },
+
+  bindGlobal(){
+    document.addEventListener("click", (ev) => {
+      const actionEl = ev.target.closest("[data-action]");
+      if (actionEl){
+        this.handleAction(actionEl.getAttribute("data-action"), actionEl, ev);
+        return;
+      }
+      const handCard = ev.target.closest("[data-hand]");
+      if (handCard){ this.onCardTap(parseInt(handCard.getAttribute("data-hand"), 10)); return; }
+      const enemyEl = ev.target.closest("[data-uid]");
+      if (enemyEl && this.screen === "combat"){ this.onEnemyTap(enemyEl.getAttribute("data-uid")); return; }
+      const nodeEl = ev.target.closest("[data-node]");
+      if (nodeEl){ this.onNodeTap(nodeEl.getAttribute("data-node")); return; }
+    });
+    document.addEventListener("keydown", (ev) => this.onKey(ev));
+  },
+
+  onKey(ev){
+    if (this.modalOpen){ if (ev.key === "Escape") this.closeModal(); return; }
+    if (this.screen !== "combat" || this.busy) return;
+    if (ev.key === " " || ev.key === "Enter"){ ev.preventDefault(); this.endTurn(); return; }
+    if (ev.key === "Escape"){ this.selected = -1; this.renderCombat(); return; }
+    const n = parseInt(ev.key, 10);
+    if (!isNaN(n) && n >= 1 && n <= 9){
+      const idx = n - 1;
+      if (G.combat && G.combat.hand[idx]) this.onCardTap(idx);
+    }
+  },
+
+  show(name){
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("is-active"));
+    const el = this.$("screen-" + name);
+    if (el) el.classList.add("is-active");
+    this.screen = name;
+    if (name === "home") this.updateHome();
+    if (name === "map") this.renderMap();
+    if (name === "stats") this.renderStats();
+  },
+
+  handleAction(action, el, ev){
+    switch(action){
+      case "new-run": Sfx.play("click"); this.heroPick = "warrior"; this.renderHeroSelect(); this.show("hero"); break;
+      case "start-run": this.startRun(); break;
+      case "continue-run": this.resumeRun(); break;
+      case "daily-run": this.startDaily(); break;
+      case "go-home": Sfx.play("click"); this.show("home"); break;
+      case "open-stats": this.renderStats(); this.show("stats"); break;
+      case "open-settings": this.openSettings(); break;
+      case "open-help": this.openHelp(); break;
+      case "open-menu": this.openMenu(); break;
+      case "open-deck": this.openDeckView(); break;
+      case "view-draw": this.openPile("draw"); break;
+      case "view-discard": this.openPile("discard"); break;
+      case "view-exhaust": this.openPile("exhaust"); break;
+      case "end-turn": this.endTurn(); break;
+      case "leave-shop": this.leaveShop(); break;
+      case "pick-hero": this.heroPick = el.getAttribute("data-hero"); this.renderHeroSelect(); Sfx.play("click"); break;
+      case "close-modal": this.closeModal(); break;
+      case "abandon-run": this.confirmAbandon(); break;
+      case "save-quit": this.saveAndQuit(); break;
+      case "toggle-sound": this.toggleSetting("sound", el); break;
+      case "toggle-vibrate": this.toggleSetting("vibrate", el); break;
+      case "toggle-fast": this.toggleSetting("fast", el); break;
+      case "reset-meta": this.confirmReset(); break;
+      case "copy-seed": this.copySeed(); break;
+      case "new-run-after": this.afterRunAgain(); break;
+      case "endless-continue": this.continueEndless(); break;
+      case "rest-heal": G.restHeal(); this.afterRest(); break;
+      case "rest-upgrade": this.openRestUpgrade(); break;
+      case "reward-take": this.takeRewardCard(parseInt(el.getAttribute("data-idx"), 10)); break;
+      case "reward-skip": this.skipReward(); break;
+      case "buy-card": this.buyCard(parseInt(el.getAttribute("data-idx"), 10)); break;
+      case "buy-relic": this.buyRelic(parseInt(el.getAttribute("data-idx"), 10)); break;
+      case "buy-potion": this.buyPotion(parseInt(el.getAttribute("data-idx"), 10)); break;
+      case "buy-removal": this.buyRemoval(); break;
+      case "event-choice": this.eventChoice(parseInt(el.getAttribute("data-idx"), 10)); break;
+      case "use-potion": this.openPotionPicker(parseInt(el.getAttribute("data-idx"), 10)); break;
+      case "relic-info": this.showRelicInfo(el.getAttribute("data-relic")); break;
+      case "close-modal-backdrop": if (ev.target.classList.contains("modal-backdrop")) this.closeModal(); break;
+    }
+  },
+
+  /* ---------------- الرئيسية ---------------- */
+  updateHome(){
+    const saved = G.loadSavedRun();
+    const btn = this.$("btn-continue");
+    if (btn){
+      if (saved && !saved.over){
+        btn.hidden = false;
+        const hero = HEROES[saved.hero];
+        const where = saved.combat ? "في معركة" : "الفصل " + saved.act + " · الطابق " + (saved.floor + 1);
+        const sub = this.$("continue-sub");
+        if (sub) sub.textContent = (hero ? hero.name : "") + " · " + where;
+      } else {
+        btn.hidden = true;
+      }
+    }
+    const daily = this.$("daily-seed-label");
+    if (daily) daily.textContent = todayKey();
+  },
+
+  /* ---------------- اختيار المقاتل ---------------- */
+  renderHeroSelect(){
+    const wrap = this.$("hero-list");
+    if (!wrap) return;
+    wrap.innerHTML = Object.keys(HEROES).map(id => {
+      const h = HEROES[id];
+      const picked = id === this.heroPick;
+      return '<button class="hero-card' + (picked ? " is-picked" : "") + '" data-action="pick-hero" data-hero="' + id + '">' +
+        '<div class="hero-glyph" style="border-color:' + h.color + '55;color:' + h.color + '">' + h.glyph + '</div>' +
+        '<div class="hero-body">' +
+          '<div class="hero-name">' + h.name + '<span class="hero-tag">' + h.style + '</span></div>' +
+          '<div class="hero-desc">' + h.desc + '</div>' +
+          '<div class="hero-stats"><span>❤️ <b>' + h.hp + '</b> حياة</span><span>⚡ <b>' + h.energy + '</b> طاقة</span>' +
+          '<span>🂠 <b>' + h.deck.length + '</b> بطاقة</span></div>' +
+        '</div>' +
+      '</button>';
+    }).join("");
+    const btn = this.$("btn-start-run");
+    if (btn) btn.textContent = "ابدأ بـ" + (HEROES[this.heroPick] ? HEROES[this.heroPick].name : "");
+  },
+
+  startRun(){
+    G.newRun(this.heroPick);
+    Sfx.play("click");
+    this.show("map");
+    let seen = false;
+    try { seen = localStorage.getItem("hb_help_seen") === "1"; } catch(e){}
+    if (!seen){
+      try { localStorage.setItem("hb_help_seen", "1"); } catch(e){}
+      this.openHelp();
+    }
+  },
+
+  startDaily(){
+    const seed = "daily-" + todayKey();
+    G.newRun(this.heroPick || "warrior", seed, { daily: true });
+    Sfx.play("click");
+    this.show("map");
+    this.toast("تحدي اليوم — نفس البذرة لكل اللاعبين");
+  },
+
+  resumeRun(){
+    const saved = G.loadSavedRun();
+    if (!saved){ this.updateHome(); return; }
+    G.resumeRun(saved);
+    if (G.combat && !G.combat.ended){
+      this.show("combat");
+      this.renderCombat();
+    } else {
+      this.show("map");
+    }
+  },
+
+  /* ---------------- الخريطة ---------------- */
+  renderMap(){
+    const run = G.run;
+    if (!run){ this.show("home"); return; }
+    const hero = HEROES[run.hero];
+    const title = this.$("map-title");
+    if (title) title.textContent = "الفصل " + run.act + " · " + (ACT_NAMES[run.act] || "");
+    const hud = this.$("map-hud");
+    if (hud){
+      hud.innerHTML =
+        '<span class="hud-chip hp">❤️ ' + run.hp + '/' + run.maxHp + '</span>' +
+        '<span class="hud-chip gold">🪙 ' + run.gold + '</span>' +
+        '<span class="hud-chip">' + hero.glyph + ' ' + hero.name + '</span>' +
+        (run.cycle > 1 ? '<span class="hud-chip" style="color:#c9a7ff">♾️ دورة ' + run.cycle + '</span>' : '');
+    }
+    const floorsEl = this.$("map-floors");
+    if (!floorsEl) return;
+    const reachable = G.reachableNodes().map(n => n.id);
+    floorsEl.innerHTML = run.map.floors.map((row) => {
+      const nodes = row.map(n => {
+        const t = NODE_TYPES[n.type] || NODE_TYPES.combat;
+        const cls = ["map-node"];
+        if (n.type === "boss") cls.push("is-boss");
+        if (n.done) cls.push("is-done");
+        if (reachable.indexOf(n.id) >= 0) cls.push("is-reachable");
+        if (run.nodeId === n.id && !n.done) cls.push("is-current");
+        if (!n.done && reachable.indexOf(n.id) < 0 && run.nodeId) cls.push("is-locked");
+        return '<div class="' + cls.join(" ") + '" data-node="' + n.id + '" title="' + t.name + '">' + t.glyph + '</div>';
+      }).join("");
+      return '<div class="map-floor">' + nodes + '</div>';
+    }).join("");
+    const legend = this.$("map-legend");
+    if (legend){
+      legend.innerHTML = Object.keys(NODE_TYPES).map(k =>
+        '<span>' + NODE_TYPES[k].glyph + " " + NODE_TYPES[k].name + '</span>').join("");
+    }
+    requestAnimationFrame(() => this.drawMapLinks(reachable));
+    const scroll = this.$("map-scroll");
+    if (scroll) scroll.scrollTop = scroll.scrollHeight;
+  },
+
+  drawMapLinks(){
+    const svg = this.$("map-links");
+    const canvas = this.$("map-canvas");
+    if (!svg || !canvas || !G.run) return;
+    const cRect = canvas.getBoundingClientRect();
+    svg.setAttribute("viewBox", "0 0 " + cRect.width + " " + cRect.height);
+    const positions = {};
+    canvas.querySelectorAll(".map-node").forEach(el => {
+      const r = el.getBoundingClientRect();
+      positions[el.getAttribute("data-node")] = { x: r.left - cRect.left + r.width / 2, y: r.top - cRect.top + r.height / 2 };
+    });
+    const run = G.run;
+    const paths = [];
+    run.map.floors.forEach(row => {
+      row.forEach(node => {
+        const a = positions[node.id];
+        if (!a) return;
+        node.next.forEach(id => {
+          const b = positions[id];
+          if (!b) return;
+          const mid = (a.y + b.y) / 2;
+          const live = (run.nodeId === node.id) || (!run.nodeId && node.floor === 0);
+          const cls = node.done ? "done" : (live ? "live" : "");
+          paths.push('<path class="' + cls + '" d="M' + a.x + ' ' + a.y + ' C' + a.x + ' ' + mid + ' ' + b.x + ' ' + mid + ' ' + b.x + ' ' + b.y + '"/>');
+        });
+      });
+    });
+    svg.innerHTML = paths.join("");
+  },
+
+  onNodeTap(id){
+    if (!G.run || this.busy) return;
+    const reachable = G.reachableNodes().map(n => n.id);
+    if (reachable.indexOf(id) < 0) return;
+    const node = G.nodeById(id);
+    if (!node) return;
+    G.enterNode(id);
+    Sfx.play("click");
+    this.startNode(node);
+  },
+
+  startNode(node){
+    switch(node.type){
+      case "combat": G.startCombat("normal"); this.show("combat"); this.renderCombat(); break;
+      case "elite": G.startCombat("elite"); this.show("combat"); this.renderCombat(); break;
+      case "boss": G.startCombat("boss"); this.show("combat"); this.renderCombat(); break;
+      case "event": this.openRandomEvent(); break;
+      case "shop": G.buildShop(); this.renderShop(); this.show("shop"); break;
+      case "rest": this.renderRest(); this.show("rest"); break;
+      case "treasure": this.openTreasure(); break;
+      default: G.startCombat("normal"); this.show("combat"); this.renderCombat();
+    }
+  },
+
+  /* ---------------- أدوات واجهة ---------------- */
+  toast(msg, kind){
+    const root = this.$("toast-root");
+    if (!root) return;
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    if (kind === "gold") Sfx.play("coin");
+    if (kind === "heal") Sfx.play("heal");
+    if (kind === "relic" || kind === "upgrade") Sfx.play("upgrade");
+    root.appendChild(el);
+    setTimeout(() => { el.classList.add("is-out"); setTimeout(() => el.remove(), 320); }, 1500);
+  },
+
+  vibrate(ms){
+    if (G.settings && G.settings.vibrate && navigator.vibrate) { try { navigator.vibrate(ms || 12); } catch(e){} }
+  },
+
+  cardEl(card, opts){
+    opts = opts || {};
+    const def = cardDef(card);
+    const cost = def.unplayable ? "✕" : (card.up && def.costUp !== undefined ? def.costUp : def.cost);
+    const cls = ["card", "type-" + def.type];
+    if (opts.big) cls.push("card-big");
+    if (opts.extra) cls.push(opts.extra);
+    const attrs = [];
+    if (opts.hand !== undefined) attrs.push('data-hand="' + opts.hand + '"');
+    if (opts.action) attrs.push('data-action="' + opts.action + '"');
+    if (opts.idx !== undefined) attrs.push('data-idx="' + opts.idx + '"');
+    return '<div class="' + cls.join(" ") + '" ' + attrs.join(" ") + '>' +
+      '<div class="card-cost' + (cost === 0 ? " free" : "") + '">' + cost + '</div>' +
+      '<div class="card-art">' + def.glyph + '</div>' +
+      '<div class="card-name">' + def.name + (card.up ? "+" : "") + '</div>' +
+      '<div class="card-text">' + cardText(card, G.combat) + '</div>' +
+      '<div class="card-type-chip">' + (TYPES[def.type] ? TYPES[def.type].name : "") + '</div>' +
+      (card.up ? '<div class="card-up">مطوّرة</div>' : "") +
+    '</div>';
+  },
+
+  modal(title, bodyHtml){
+    this.closeModal();
+    const root = this.$("modal-root");
+    const wrap = document.createElement("div");
+    wrap.className = "modal-backdrop";
+    wrap.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' +
+      '<div class="modal-head"><div class="modal-title">' + title + '</div>' +
+      '<button class="modal-close" data-action="close-modal" aria-label="إغلاق">✕</button></div>' +
+      '<div class="modal-body">' + bodyHtml + '</div></div>';
+    wrap.addEventListener("click", (e) => { if (e.target === wrap) this.closeModal(); });
+    root.appendChild(wrap);
+    this.modalOpen = true;
+    return wrap;
+  },
+
+  closeModal(){
+    const root = this.$("modal-root");
+    if (root) root.innerHTML = "";
+    this.modalOpen = false;
+  },
+
+  openHelp(){
+    const body =
+      '<div class="kv"><span class="k">1</span><span>اضغط على البطاقة ثم على العدو لاستخدامها. اضغط البطاقة مرة أخرى لتلعبها إن لم تحتج هدفاً.</span></div>' +
+      '<div class="kv"><span class="k">2</span><span>كل بطاقة تستهلك طاقة. طاقتك تُعاد في بداية كل دور.</span></div>' +
+      '<div class="kv"><span class="k">3</span><span>الدرع يمتص الضرر ويختفي في بداية دورك التالي — اجمع درعاً قبل هجمات العدو الكبيرة.</span></div>' +
+      '<div class="kv"><span class="k">4</span><span>انظر إلى نيّة العدو فوق رأسه: رقم السيف = الضرر القادم، والدرع = كم سيتحصّن.</span></div>' +
+      '<div class="kv"><span class="k">5</span><span>في نهاية المعركة اختر بطاقة تنضم لمجموعتك، وفي المخيم طوّر بطاقة أو استرح.</span></div>' +
+      '<p class="reward-note">الفوز يحتاج ترتيب مجموعتك، لا الضغط السريع.</p>';
+    this.modal("كيف تلعب", body);
+  },
+
+  openSettings(){
+    const s = G.settings;
+    const body =
+      '<div class="setting-row"><div><div class="setting-label">الصوت</div><div class="setting-desc">مؤثرات صوتية قصيرة</div></div>' +
+        '<div class="switch' + (s.sound ? " is-on" : "") + '" data-action="toggle-sound"></div></div>' +
+      '<div class="setting-row"><div><div class="setting-label">الاهتزاز</div><div class="setting-desc">اهتزاز خفيف عند الضربات</div></div>' +
+        '<div class="switch' + (s.vibrate ? " is-on" : "") + '" data-action="toggle-vibrate"></div></div>' +
+      '<div class="setting-row"><div><div class="setting-label">القتال السريع</div><div class="setting-desc">تقصير حركة دور الأعداء</div></div>' +
+        '<div class="switch' + (s.fast ? " is-on" : "") + '" data-action="toggle-fast"></div></div>' +
+      '<div class="kv"><span class="k">الإصدار</span><span>1.0.0</span></div>' +
+      '<div class="kv"><span class="k">البذرة</span><span style="font-family:monospace">' + (G.run ? G.run.seed : "—") + '</span></div>';
+    this.modal("الإعدادات", body);
+  },
+
+  toggleSetting(key, el){
+    G.settings[key] = !G.settings[key];
+    G.saveSettings();
+    if (el) el.classList.toggle("is-on", !!G.settings[key]);
+    Sfx.play("click");
+    if (key === "sound" && G.settings.sound) Sfx.play("coin");
+  },
+
+  openMenu(){
+    const body =
+      '<div class="menu-list">' +
+        '<button class="menu-item" data-action="open-deck"><span class="mi-icon">🂠</span> مجموعتك (' + (G.run ? G.run.deck.length : 0) + ')</button>' +
+        '<button class="menu-item" data-action="open-help"><span class="mi-icon">❔</span> كيف تلعب</button>' +
+        '<button class="menu-item" data-action="open-settings"><span class="mi-icon">⚙️</span> الإعدادات</button>' +
+        '<button class="menu-item" data-action="save-quit"><span class="mi-icon">💾</span> حفظ والخروج للرئيسية</button>' +
+        '<button class="menu-item is-danger" data-action="abandon-run"><span class="mi-icon">🚪</span> التخلي عن الرحلة</button>' +
+      '</div>';
+    this.modal("القائمة", body);
+  },
+
+  saveAndQuit(){
+    G.saveRun();
+    this.closeModal();
+    this.show("home");
+    this.toast("حُفظت الرحلة");
+  },
+
+  confirmAbandon(){
+    const body = '<p class="reward-note">هل تريد التخلي عن هذه الرحلة؟ ستنتهي وتُحسب في إحصائياتك.</p>' +
+      '<div style="display:flex;gap:8px"><button class="btn btn-ghost" style="flex:1" data-action="close-modal">إلغاء</button>' +
+      '<button class="btn btn-primary" style="flex:1" data-action="confirm-abandon-real">نعم، تخلى</button></div>';
+    this.modal("تأكيد", body);
+    const btn = document.querySelector('[data-action="confirm-abandon-real"]');
+    if (btn) btn.onclick = () => { G.finishRun(false); this.closeModal(); this.renderEnd(G.lastRunSummary); };
+  },
+
+  confirmReset(){
+    const body = '<p class="reward-note">ستُمسح كل الإحصائيات المحفوظة على هذا الجهاز. لا يمكن التراجع.</p>' +
+      '<div style="display:flex;gap:8px"><button class="btn btn-ghost" style="flex:1" data-action="close-modal">إلغاء</button>' +
+      '<button class="btn btn-primary" style="flex:1" data-action="reset-meta-real">امسح</button></div>';
+    this.modal("مسح الإحصائيات", body);
+    const btn = document.querySelector('[data-action="reset-meta-real"]');
+    if (btn) btn.onclick = () => {
+      try { localStorage.removeItem(META_KEY); } catch(e){}
+      G.loadMeta();
+      this.closeModal();
+      this.renderStats();
+    };
+  },
+
+  openDeckView(){
+    if (!G.run){ this.toast("لا توجد رحلة جارية"); return; }
+    const order = { attack: 0, skill: 1, power: 2, curse: 3 };
+    const sorted = G.run.deck.slice().sort((a, b) => {
+      const da = cardDef(a), db = cardDef(b);
+      if (order[da.type] !== order[db.type]) return order[da.type] - order[db.type];
+      return da.cost - db.cost;
+    });
+    const body = '<div class="deck-grid">' + sorted.map(c => this.cardEl(c, {})).join("") + '</div>' +
+      '<div class="kv"><span class="k">عدد البطاقات</span><span>' + G.run.deck.length + '</span></div>';
+    this.modal("مجموعتك", body);
+  },
+
+  openPile(kind){
+    if (!G.combat) return;
+    const c = G.combat;
+    let cards = [], title = "";
+    if (kind === "draw"){ cards = c.draw.slice(); title = "مجموع السحب (" + c.draw.length + ")"; }
+    if (kind === "discard"){ cards = c.discard; title = "المهمل (" + c.discard.length + ")"; }
+    if (kind === "exhaust"){ cards = c.exhaust; title = "المستنفد (" + c.exhaust.length + ")"; }
+    const body = cards.length
+      ? '<div class="deck-grid">' + cards.map(cd => this.cardEl(cd, {})).join("") + '</div>'
+      : '<p class="reward-note">لا توجد بطاقات هنا.</p>';
+    this.modal(title, body);
+  },
+
+  showRelicInfo(id){
+    const r = RELICS[id];
+    if (!r) return;
+    this.modal(r.name, '<div style="text-align:center;font-size:2.4rem">' + r.glyph + '</div>' +
+      '<p class="reward-note">' + r.desc + '</p>' +
+      '<div class="kv"><span class="k">الندرة</span><span>' + (RARITIES[r.rarity] ? RARITIES[r.rarity].name : "") + '</span></div>');
+  }
+};
+
+/* =========================================================
+   القتال
+   ========================================================= */
+Object.assign(UI, {
+
+  intentHtml(e){
+    const it = e.intent;
+    if (!it) return '<div class="intent">❔</div>';
+    const parts = [];
+    if (it.dmg){
+      const d = G.enemyAtkValue(e, it.dmg);
+      const times = it.times || 1;
+      parts.push('<div class="intent attack">⚔️ ' + d + (times > 1 ? "×" + times : "") + '</div>');
+    }
+    if (it.block) parts.push('<div class="intent defend">🛡️ ' + it.block + '</div>');
+    if (it.str || it.dex || it.heal || it.summon) parts.push('<div class="intent buff">⬆️</div>');
+    if (it.weak || it.vuln || it.poison || it.curse) parts.push('<div class="intent debuff">⬇️</div>');
+    if (!parts.length) parts.push('<div class="intent">❔</div>');
+    return parts.join("");
+  },
+
+  statusChips(statuses){
+    const out = [];
+    STATUS_KEYS.forEach(k => {
+      const v = statuses[k] || 0;
+      if (v > 0){
+        const kw = KEYWORDS[k] || { name: k, icon: "" };
+        out.push('<span class="status-chip ' + k + '" title="' + kw.name + '">' + kw.icon + ' ' + v + '</span>');
+      }
+    });
+    return out.join("");
+  },
+
+  renderCombat(){
+    const c = G.combat;
+    if (!c || !G.run){ this.show("map"); return; }
+    const run = G.run;
+    // العنوان
+    const actEl = this.$("combat-act");
+    if (actEl) actEl.textContent = "الفصل " + run.act + (run.cycle > 1 ? " · دورة " + run.cycle : "");
+    const floorEl = this.$("combat-floor");
+    if (floorEl) floorEl.textContent = (ACT_NAMES[run.act] || "") + " · طابق " + (run.floor + 1);
+
+    // الآثار
+    const relics = this.$("relic-bar");
+    if (relics){
+      relics.innerHTML = run.relics.map(id => {
+        const r = RELICS[id];
+        return r ? '<div class="relic" data-action="relic-info" data-relic="' + id + '" title="' + r.name + '">' + r.glyph + '</div>' : "";
+      }).join("");
+    }
+
+    // الأعداء
+    const row = this.$("enemy-row");
+    if (row){
+      row.innerHTML = c.enemies.map(e => {
+        const hpPct = Math.max(0, Math.round(e.hp / e.maxHp * 100));
+        const cls = ["enemy"];
+        if (e.tier === "boss") cls.push("is-boss");
+        if (!e.alive) cls.push("is-dead");
+        if (this.selected >= 0 && c.hand[this.selected] && cardDef(c.hand[this.selected]).target === "enemy" && e.alive) cls.push("is-targetable");
+        return '<div class="' + cls.join(" ") + '" data-uid="' + e.uid + '">' +
+          (e.alive ? this.intentHtml(e) : '<div class="intent">☠️</div>') +
+          '<div class="enemy-frame">' + e.glyph + (e.block > 0 ? '<span class="block-badge">' + e.block + '</span>' : "") + '</div>' +
+          '<div class="enemy-name">' + e.name + '</div>' +
+          '<div class="hp-bar"><div class="fill" style="width:' + hpPct + '%"></div><div class="hp-text">' + e.hp + '/' + e.maxHp + '</div></div>' +
+          '<div class="status-row">' + this.statusChips(e.statuses) + '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    // اللاعب
+    const pRow = this.$("player-row");
+    if (pRow){
+      const hero = HEROES[run.hero];
+      const hpPct = Math.max(0, Math.round(run.hp / run.maxHp * 100));
+      const potions = run.potions.map((id, i) => {
+        if (!id) return '<div class="potion-slot is-empty" title="فارغ">·</div>';
+        const p = POTIONS[id];
+        return '<div class="potion-slot" data-action="use-potion" data-idx="' + i + '" title="' + p.name + '">' + p.glyph + '</div>';
+      }).join("");
+      pRow.innerHTML =
+        '<div class="potion-row">' + potions + '</div>' +
+        '<div class="player-figure">' +
+          '<div class="player-frame" style="border-color:' + hero.color + '77">' + hero.glyph +
+            (c.player.block > 0 ? '<span class="block-badge">' + c.player.block + '</span>' : "") +
+          '</div>' +
+        '</div>' +
+        '<div class="player-hp">' +
+          '<div class="hp-bar"><div class="fill" style="width:' + hpPct + '%"></div></div>' +
+          '<div class="hp-num">❤️ <b>' + run.hp + '</b> / ' + run.maxHp + ' · 🪙 ' + run.gold + '</div>' +
+          '<div class="player-status">' + this.statusChips(c.player.statuses) + '</div>' +
+        '</div>';
+    }
+
+    // اليد
+    const hand = this.$("hand");
+    if (hand){
+      const n = c.hand.length;
+      const avail = Math.max(300, (hand.clientWidth || 370) - 12);
+      const cardW = 94;
+      const needed = n > 1 ? cardW - (avail - cardW) / (n - 1) : 0;
+      const overlap = n > 1 ? Math.min(30, Math.max(0, needed)) : 0;
+      hand.style.setProperty("--ov", overlap + "px");
+      hand.innerHTML = c.hand.map((card, i) => {
+        const def = cardDef(card);
+        const affordable = G.canPlay(card);
+        const cls = [];
+        if (!affordable) cls.push("is-unaffordable");
+        if (this.selected === i) cls.push("is-selected");
+        return this.cardEl(card, { hand: i, extra: cls.join(" ") });
+      }).join("");
+    }
+
+    // الطاقات والمجاميع
+    const en = this.$("energy-num");
+    if (en) en.textContent = c.energy;
+    const cap = document.querySelector(".energy-cap");
+    if (cap) cap.textContent = "/" + c.maxEnergy;
+    const pd = this.$("pile-draw"), pc = this.$("pile-discard"), pe = this.$("pile-exhaust");
+    if (pd) pd.innerHTML = "سحب <b>" + c.draw.length + "</b>";
+    if (pc) pc.innerHTML = "مهمل <b>" + c.discard.length + "</b>";
+    if (pe) pe.innerHTML = "مستنفد <b>" + c.exhaust.length + "</b>";
+
+    const endBtn = this.$("btn-end-turn");
+    if (endBtn){
+      const enemyTurn = c.phase !== "player" || c.ended;
+      endBtn.classList.toggle("is-enemy", enemyTurn);
+      endBtn.textContent = c.ended ? "انتهت المعركة" : (c.phase === "player" ? "إنهاء الدور" : "دور الأعداء…");
+      endBtn.disabled = c.phase !== "player" || c.ended || this.busy;
+    }
+    const hint = this.$("target-hint");
+    if (hint){
+      const needsTarget = this.selected >= 0 && c.hand[this.selected] && cardDef(c.hand[this.selected]).target === "enemy";
+      hint.hidden = !needsTarget;
+    }
+    const log = this.$("combat-log");
+    if (log && c.log.length){
+      log.innerHTML = '<span>' + c.log[c.log.length - 1] + '</span>';
+    }
+  },
+
+  onCardTap(i){
+    if (this.busy || !G.combat || G.combat.phase !== "player" || G.combat.ended) return;
+    const card = G.combat.hand[i];
+    if (!card) return;
+    const def = cardDef(card);
+    if (def.unplayable){ this.toast("هذه البطاقة لا تُلعب"); return; }
+    if (!G.canPlay(card)){ this.toast("لا توجد طاقة كافية"); return; }
+    if (this.selected === i){
+      if (def.target === "enemy"){ this.toast("اختر هدفاً"); return; }
+      this.playCardAt(i, null);
+      return;
+    }
+    this.selected = i;
+    Sfx.play("card");
+    this.renderCombat();
+  },
+
+  onEnemyTap(uid){
+    if (this.selected < 0 || !G.combat) return;
+    const card = G.combat.hand[this.selected];
+    if (!card) return;
+    if (cardDef(card).target !== "enemy") return;
+    this.playCardAt(this.selected, uid);
+  },
+
+  playCardAt(i, uid){
+    const res = G.playCard(i, uid);
+    if (!res.ok){ this.toast(res.msg || "تعذر لعب البطاقة"); return; }
+    this.selected = -1;
+    Sfx.play("hit");
+    this.vibrate(14);
+    this.renderCombat();
+    this.flushFx();
+    this.afterAction();
+  },
+
+  flushFx(){
+    const c = G.combat;
+    if (!c || !c.fx || !c.fx.length) return;
+    const items = c.fx.slice();
+    c.fx = [];
+    requestAnimationFrame(() => {
+      items.forEach((f, i) => {
+        let el = null;
+        if (f.uid === "player") el = document.querySelector(".player-frame");
+        else el = document.querySelector('[data-uid="' + f.uid + '"] .enemy-frame');
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const div = document.createElement("div");
+        div.className = "dmg-float";
+        if (f.type === "block"){ div.classList.add("block"); div.textContent = "🛡 " + f.amount; }
+        else if (f.type === "heal"){ div.classList.add("heal"); div.textContent = "+" + f.amount; }
+        else if (f.type === "blockgain"){ div.classList.add("block"); div.textContent = "+" + f.amount + " 🛡"; }
+        else if (f.type === "status"){ return; }
+        else div.textContent = "-" + f.amount;
+        div.style.left = (r.left + r.width / 2) + "px";
+        div.style.top = (r.top + r.height * 0.15) + "px";
+        div.style.animationDelay = (i * 60) + "ms";
+        this.$("fx-root").appendChild(div);
+        setTimeout(() => div.remove(), 1200 + i * 60);
+        if (f.type === "dmg"){
+          el.classList.add("hit-flash");
+          setTimeout(() => el.classList.remove("hit-flash"), 260);
+        }
+      });
+    });
+  },
+
+  afterAction(){
+    const c = G.combat;
+    if (!c) return;
+    if (G.run && G.run.over){ setTimeout(() => this.renderEnd(G.lastRunSummary), 550); return; }
+    if (c.phase === "won"){ this.handleWin(); return; }
+    if (c.phase === "lost"){ setTimeout(() => this.renderEnd(G.lastRunSummary), 700); return; }
+  },
+
+  endTurn(){
+    if (this.busy || !G.combat || G.combat.phase !== "player" || G.combat.ended) return;
+    this.selected = -1;
+    G.endTurn();
+    Sfx.play("click");
+    this.renderCombat();
+    this.flushFx();
+    if (!G.combat || G.combat.phase !== "enemy") { this.afterAction(); return; }
+    this.runEnemyTurn();
+  },
+
+  async runEnemyTurn(){
+    this.busy = true;
+    this.renderCombat();
+    const delay = G.settings && G.settings.fast ? 190 : 540;
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
+    await wait(delay);
+    let guard = 0;
+    while (G.combat && G.combat.phase === "enemy" && guard++ < 20){
+      const more = G.enemyStep();
+      this.renderCombat();
+      this.flushFx();
+      if (G.run && G.run.over){ this.busy = false; setTimeout(() => this.renderEnd(G.lastRunSummary), 700); return; }
+      await wait(delay);
+      if (!more) break;
+    }
+    this.busy = false;
+    if (!G.combat) return;
+    if (G.combat.phase === "won"){ this.handleWin(); return; }
+    if (G.run && G.run.over){ this.renderEnd(G.lastRunSummary); return; }
+    G.finishEnemyTurn();
+    this.renderCombat();
+    this.flushFx();
+    this.afterAction();
+  },
+
+  handleWin(){
+    const c = G.combat;
+    if (!c) return;
+    this.busy = true;
+    Sfx.play("win");
+    this.vibrate(30);
+    const kind = c.kind;
+    setTimeout(() => {
+      this.busy = false;
+      this.rewards = G.buildRewards(kind);
+      this.rewards.boss = kind === "boss";
+      this.rewards.act = G.run.act;
+      this.renderReward();
+    }, 620);
+  },
+
+  /* ---------------- المكافآت ---------------- */
+  renderReward(){
+    const rw = this.rewards;
+    if (!rw || !G.run) return;
+    this.show("reward");
+    const title = this.$("reward-title");
+    if (title) title.textContent = rw.boss ? "غنيمة الزعيم" : (rw.kind === "elite" ? "غنيمة النخبة" : "غنيمة المعركة");
+    // تطبيق الذهب والأثر والجرعة فوراً
+    if (!rw.applied){
+      rw.applied = true;
+      if (rw.gold) G.gold(rw.gold);
+      if (rw.relic) G.gainRelic(rw.relic);
+      if (rw.potion) G.gainPotion(rw.potion);
+    }
+    const body = this.$("reward-body");
+    const rows = [];
+    rows.push('<div class="reward-gold">🪙 +' + rw.gold + ' ذهب</div>');
+    if (rw.relic){
+      const r = RELICS[rw.relic];
+      rows.push('<div class="reward-row"><div class="relic-item"><div class="relic-icon">' + r.glyph + '</div>' +
+        '<div class="relic-name">' + r.name + '</div><div class="price-tag">أثر</div></div></div>' +
+        '<p class="reward-note">' + r.desc + '</p>');
+    }
+    if (rw.potion){
+      const p = POTIONS[rw.potion];
+      rows.push('<p class="reward-note">🧪 جرعة: ' + p.name + ' — ' + p.desc + '</p>');
+    }
+    rows.push('<p class="reward-note">اختر بطاقة تنضم إلى مجموعتك</p>');
+    rows.push('<div class="reward-row">' + rw.cards.map((id, i) =>
+      '<div class="reward-card-wrap" data-action="reward-take" data-idx="' + i + '">' + this.cardEl({ id: id, up: 0 }, { big: true }) + '</div>'
+    ).join("") + '</div>');
+    body.innerHTML = rows.join("");
+    const bottom = this.$("reward-bottom");
+    if (bottom){
+      bottom.innerHTML = '<button class="btn btn-ghost btn-wide" data-action="reward-skip">تخطّي البطاقة</button>';
+    }
+  },
+
+  takeRewardCard(idx){
+    const rw = this.rewards;
+    if (!rw || !rw.cards[idx]) return;
+    G.addCardToDeck(rw.cards[idx]);
+    Sfx.play("card");
+    this.toast("أُضيفت " + CARDS[rw.cards[idx]].name);
+    this.finishReward();
+  },
+
+  skipReward(){ this.finishReward(); },
+
+  finishReward(){
+    const rw = this.rewards;
+    this.rewards = null;
+    if (!G.run) { this.renderEnd(G.lastRunSummary); return; }
+    if (rw && rw.boss && rw.act >= 3 && !G.run.endless){
+      this.showEndlessChoice();
+      return;
+    }
+    if (rw && rw.boss){
+      G.finishAct();
+      this.show("map");
+      this.toast("الفصل " + G.run.act + ": " + (ACT_NAMES[G.run.act] || ""), "relic");
+      return;
+    }
+    G.completeNode();
+    this.show("map");
+  },
+
+  /* ---------------- الكنز ---------------- */
+  openTreasure(){
+    const run = G.run;
+    const relic = G.pickRelic();
+    const gold = G.rng.int(35, 60);
+    const potion = G.rng.chance(0.7) ? G.randomPotionId() : null;
+    if (relic) G.gainRelic(relic);
+    G.gold(gold);
+    if (potion) G.gainPotion(potion);
+    this.rewards = null;
+    this.show("map");
+    G.completeNode();
+    const r = relic ? RELICS[relic] : null;
+    this.modal("كنز", '<div style="text-align:center;font-size:2.6rem">🎁</div>' +
+      '<div class="reward-gold">🪙 +' + gold + ' ذهب</div>' +
+      (r ? '<div class="relic-item" style="margin:0 auto"><div class="relic-icon">' + r.glyph + '</div><div class="relic-name">' + r.name + '</div></div><p class="reward-note">' + r.desc + '</p>' : "") +
+      (potion ? '<p class="reward-note">🧪 ' + POTIONS[potion].name + '</p>' : ""));
+  },
+
+  /* ---------------- المتجر ---------------- */
+  renderShop(){
+    const shop = G.run && G.run.shop;
+    if (!shop) return;
+    this.show("shop");
+    const gold = this.$("shop-gold");
+    if (gold) gold.textContent = "🪙 " + G.run.gold + " ذهب";
+    const body = this.$("shop-body");
+    if (!body) return;
+    const cardHtml = shop.cards.map((item, i) => {
+      const cls = ["shop-item"];
+      if (item.sold) cls.push("is-sold");
+      if (G.run.gold < item.price) cls.push("is-poor");
+      return '<div class="' + cls.join(" ") + '" data-action="buy-card" data-idx="' + i + '">' +
+        this.cardEl({ id: item.id, up: 0 }, {}) +
+        '<div class="price-tag' + (item.sold ? " is-sold" : "") + '">🪙 ' + item.price + '</div></div>';
+    }).join("");
+    const relicHtml = shop.relics.map((item, i) => {
+      const r = RELICS[item.id];
+      const cls = ["shop-item", "relic-item"];
+      if (item.sold) cls.push("is-sold");
+      if (G.run.gold < item.price) cls.push("is-poor");
+      return '<div class="' + cls.join(" ") + '" data-action="buy-relic" data-idx="' + i + '">' +
+        '<div class="relic-icon">' + r.glyph + '</div><div class="relic-name">' + r.name + '</div>' +
+        '<div class="price-tag' + (item.sold ? " is-sold" : "") + '">🪙 ' + item.price + '</div></div>';
+    }).join("");
+    const potionHtml = shop.potions.map((item, i) => {
+      const p = POTIONS[item.id];
+      const cls = ["shop-item", "potion-item"];
+      if (item.sold) cls.push("is-sold");
+      if (G.run.gold < item.price) cls.push("is-poor");
+      return '<div class="' + cls.join(" ") + '" data-action="buy-potion" data-idx="' + i + '">' +
+        '<div class="relic-icon">' + p.glyph + '</div><div class="relic-name">' + p.name + '</div>' +
+        '<div class="price-tag' + (item.sold ? " is-sold" : "") + '">🪙 ' + item.price + '</div></div>';
+    }).join("");
+    body.innerHTML =
+      '<div><div class="shop-section-title"><span>بطاقات</span><span>' + shop.cards.filter(c => !c.sold).length + ' متاحة</span></div><div class="shop-grid">' + cardHtml + '</div></div>' +
+      (relicHtml ? '<div><div class="shop-section-title"><span>آثار</span></div><div class="shop-grid">' + relicHtml + '</div></div>' : "") +
+      '<div><div class="shop-section-title"><span>جرعات</span></div><div class="shop-grid">' + potionHtml + '</div></div>' +
+      '<div><div class="shop-section-title"><span>خدمات</span></div>' +
+        '<button class="choice-btn' + (shop.removalUsed || G.run.gold < shop.removalPrice ? " is-locked" : "") + '" data-action="buy-removal">' +
+          '<div class="choice-label">احذف بطاقة من مجموعتك' + (shop.removalUsed ? " (استُخدم)" : "") + '</div>' +
+          '<div class="choice-hint">🪙 ' + shop.removalPrice + ' ذهب</div>' +
+        '</button></div>';
+  },
+
+  buyCard(i){ if (G.buyShopCard(i)) { Sfx.play("coin"); this.renderShop(); } },
+  buyRelic(i){ if (G.buyShopRelic(i)) { Sfx.play("coin"); this.renderShop(); } },
+  buyPotion(i){ if (G.buyShopPotion(i)) { Sfx.play("coin"); this.renderShop(); } },
+  buyRemoval(){
+    if (!G.buyRemoval()) return;
+    Sfx.play("coin");
+    G.removeCardPrompt(() => { this.renderShop(); });
+  },
+  leaveShop(){
+    G.completeNode();
+    this.show("map");
+  },
+
+  /* ---------------- المخيم ---------------- */
+  renderRest(){
+    this.show("rest");
+    const body = this.$("rest-body");
+    if (!body) return;
+    const heal = Math.max(8, Math.round(G.run.maxHp * 0.3));
+    body.innerHTML =
+      '<div class="rest-option" data-action="rest-heal">' +
+        '<div class="rest-icon">🔥</div><div><div class="rest-title">استرح واستعد</div>' +
+        '<div class="rest-desc">استعد ' + heal + ' نقطة حياة (30% من حياتك القصوى)</div></div></div>' +
+      '<div class="rest-option' + (G.upgradableIndexes().length ? "" : " is-disabled") + '" data-action="rest-upgrade">' +
+        '<div class="rest-icon">🛠️</div><div><div class="rest-title">طوّر بطاقة</div>' +
+        '<div class="rest-desc">اجعل بطاقة أقوى بشكل دائم في هذه الرحلة</div></div></div>';
+  },
+
+  openRestUpgrade(){
+    G.upgradeCardPrompt(() => this.afterRest());
+  },
+
+  afterRest(){
+    if (!G.run) return;
+    G.completeNode();
+    this.show("map");
+  },
+
+  /* ---------------- الأحداث ---------------- */
+  openRandomEvent(){
+    const run = G.run;
+    run.seenEvents = run.seenEvents || [];
+    let pool = EVENTS.filter(e => run.seenEvents.indexOf(e.id) < 0);
+    if (!pool.length){ pool = EVENTS; run.seenEvents = []; }
+    const ev = G.rng.pick(pool);
+    run.seenEvents.push(ev.id);
+    this.event = ev;
+    G.saveRun();
+    this.renderEvent();
+  },
+
+  renderEvent(){
+    const ev = this.event;
+    if (!ev) { this.show("map"); return; }
+    this.show("event");
+    const body = this.$("event-body");
+    if (!body) return;
+    const gold = G.run ? G.run.gold : 0;
+    body.innerHTML =
+      '<div class="event-art">' + ev.glyph + '</div>' +
+      '<div class="event-title">' + ev.title + '</div>' +
+      '<div class="event-text">' + ev.text + '</div>' +
+      '<div class="event-choices">' + ev.choices.map((ch, i) => {
+        const locked = ch.cost && gold < ch.cost;
+        return '<button class="choice-btn' + (locked ? " is-locked" : "") + '" data-action="event-choice" data-idx="' + i + '">' +
+          '<div class="choice-label">' + ch.label + (locked ? " — ذهب غير كافٍ" : "") + '</div>' +
+          '<div class="choice-hint">' + ch.hint + '</div></button>';
+      }).join("") + '</div>';
+  },
+
+  eventChoice(idx){
+    const ev = this.event;
+    if (!ev || !ev.choices[idx] || !G.run) return;
+    const ch = ev.choices[idx];
+    if (ch.cost && !G.spendGold(ch.cost)){ this.toast("ذهب غير كافٍ"); return; }
+    Sfx.play("click");
+    this.event = null;
+    try { ch.effect(G.run, G); } catch(e){ console.error("event error", e); }
+    setTimeout(() => {
+      if (!this.modalOpen) this.afterEvent();
+    }, 60);
+  },
+
+  afterEvent(){
+    if (!G.run) { this.renderEnd(G.lastRunSummary); return; }
+    if (G.combat && !G.combat.ended && G.combat.phase === "player"){
+      this.show("combat");
+      this.renderCombat();
+      return;
+    }
+    G.completeNode();
+    this.show("map");
+  },
+
+  /* ---------------- الجرعات ---------------- */
+  openPotionPicker(slot){
+    const run = G.run;
+    if (!run) return;
+    const id = run.potions[slot];
+    if (!id) return;
+    const potion = POTIONS[id];
+    if (!G.combat || G.combat.phase !== "player"){ this.toast("استخدم الجرعات في القتال فقط"); return; }
+    if (potion.target === "enemy"){
+      const body = '<p class="reward-note">اختر هدفاً لـ' + potion.name + '</p>' +
+        '<div class="menu-list">' + G.aliveEnemies().map(e =>
+          '<button class="menu-item" data-action="potion-target" data-uid="' + e.uid + '" data-idx="' + slot + '">' +
+          '<span class="mi-icon">' + e.glyph + '</span> ' + e.name + ' (' + e.hp + ')</button>').join("") + '</div>';
+      this.modal(potion.name, body);
+      const self = this;
+      document.querySelectorAll('[data-action="potion-target"]').forEach(btn => {
+        btn.onclick = () => {
+          const res = G.usePotion(slot, btn.getAttribute("data-uid"));
+          self.closeModal();
+          if (res.ok){ Sfx.play("heal"); self.renderCombat(); self.flushFx(); self.afterAction(); }
+        };
+      });
+      return;
+    }
+    const res = G.usePotion(slot, null);
+    if (res.ok){
+      Sfx.play("heal");
+      this.renderCombat();
+      this.flushFx();
+      this.afterAction();
+    } else if (res.msg) this.toast(res.msg);
+  },
+
+  /* ---------------- النهاية ---------------- */
+  showEndlessChoice(){
+    this.show("end");
+    const body = this.$("end-body");
+    if (!body) return;
+    const run = G.run;
+    body.innerHTML =
+      '<div class="end-glyph">👑</div>' +
+      '<div class="end-title win">أكملت الفصول الثلاثة</div>' +
+      '<div class="end-sub">سيد الرمال سقط. لكن الصحراء لا تنتهي — كل دورة تعيد الأعداء أقوى، وأنت أقوى بما جمعته.</div>' +
+      '<div class="end-stats">' +
+        '<div class="end-stat"><div class="k">النتيجة</div><div class="v">' + fmt(G.computeScore()) + '</div></div>' +
+        '<div class="end-stat"><div class="k">القتلات</div><div class="v">' + run.kills + '</div></div>' +
+        '<div class="end-stat"><div class="k">الذهب</div><div class="v">' + run.gold + '</div></div>' +
+        '<div class="end-stat"><div class="k">البطاقات</div><div class="v">' + run.deck.length + '</div></div>' +
+      '</div>' +
+      '<div class="end-actions">' +
+        '<button class="btn btn-primary btn-wide" data-action="endless-continue">أكمل في الوضع اللانهائي</button>' +
+        '<button class="btn btn-ghost btn-wide" data-action="finish-win">أنهِ الرحلة هنا وأثبت انتصارك</button>' +
+      '</div>';
+    const btn = document.querySelector('[data-action="finish-win"]');
+    if (btn) btn.onclick = () => { const s = G.finishRun(true); this.renderEnd(s); };
+    Sfx.play("win");
+  },
+
+  continueEndless(){
+    if (!G.run) return;
+    G.finishAct();
+    this.toast("بدأت الدورة " + G.run.cycle + " — الأعداء أقوى");
+    this.show("map");
+  },
+
+  renderEnd(summary){
+    this.show("end");
+    const body = this.$("end-body");
+    if (!body) return;
+    const s = summary || G.lastRunSummary || {};
+    const win = !!s.win;
+    const hero = HEROES[s.hero] || HEROES.warrior;
+    body.innerHTML =
+      '<div class="end-glyph">' + (win ? "🏆" : "💀") + '</div>' +
+      '<div class="end-title ' + (win ? "win" : "lose") + '">' + (win ? "انتصار" : "سقطت في الرمال") + '</div>' +
+      '<div class="end-sub">' + hero.name + ' · ' + (ACT_NAMES[s.act] || "") + ' · طابق ' + (s.floor + 1) +
+        (s.endless ? " · دورة " + s.cycle : "") + (s.daily ? " · تحدي اليوم" : "") + '</div>' +
+      '<div class="end-stats">' +
+        '<div class="end-stat"><div class="k">النتيجة</div><div class="v">' + fmt(s.score || 0) + '</div></div>' +
+        '<div class="end-stat"><div class="k">القتلات</div><div class="v">' + (s.kills || 0) + '</div></div>' +
+        '<div class="end-stat"><div class="k">أفضل نتيجة</div><div class="v">' + fmt(G.meta.bestScore || 0) + '</div></div>' +
+        '<div class="end-stat"><div class="k">مرات الفوز</div><div class="v">' + (G.meta.wins || 0) + '</div></div>' +
+      '</div>' +
+      '<div class="end-actions">' +
+        '<button class="btn btn-primary btn-wide" data-action="new-run-after">رحلة جديدة</button>' +
+        '<button class="btn btn-ghost btn-wide" data-action="copy-seed">انسخ بذرة الرحلة وشاركها</button>' +
+        '<button class="btn btn-ghost btn-wide" data-action="go-home">الرئيسية</button>' +
+      '</div>';
+    Sfx.play(win ? "win" : "lose");
+    this.lastSeed = s.seed || "";
+  },
+
+  afterRunAgain(){
+    this.heroPick = "warrior";
+    this.renderHeroSelect();
+    this.show("hero");
+  },
+
+  copySeed(){
+    const seed = this.lastSeed || (G.run && G.run.seed) || "";
+    const text = "حرب البطاقات — جرّب بذرتي: " + seed;
+    const done = () => this.toast("نُسخت البذرة");
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(() => this.toast(text));
+    } else {
+      this.toast(text);
+    }
+  },
+
+  /* ---------------- الإحصائيات ---------------- */
+  renderStats(){
+    const m = G.meta;
+    const body = this.$("stats-body");
+    if (!body) return;
+    const heroRows = Object.keys(HEROES).map(id => {
+      const h = HEROES[id];
+      const st = (m.heroes && m.heroes[id]) || { runs: 0, wins: 0, best: 0 };
+      return '<div class="kv"><span class="k">' + h.glyph + " " + h.name + '</span><span>' +
+        st.runs + ' رحلة · ' + st.wins + ' فوز · أفضل ' + fmt(st.best || 0) + '</span></div>';
+    }).join("");
+    const dailyRows = Object.keys(m.daily || {}).sort().slice(-5).reverse().map(k =>
+      '<div class="kv"><span class="k">' + k + '</span><span>' + fmt(m.daily[k]) + '</span></div>').join("") ||
+      '<p class="reward-note">لم تلعب تحدي اليوم بعد.</p>';
+    body.innerHTML =
+      '<div class="stats-grid">' +
+        '<div class="stat-box"><div class="k">الرحلات</div><div class="v">' + (m.runs || 0) + '</div></div>' +
+        '<div class="stat-box"><div class="k">مرات الفوز</div><div class="v">' + (m.wins || 0) + '</div></div>' +
+        '<div class="stat-box"><div class="k">أفضل نتيجة</div><div class="v">' + fmt(m.bestScore || 0) + '</div></div>' +
+        '<div class="stat-box"><div class="k">أبعد طابق</div><div class="v">' + (m.bestFloor || 0) + '</div></div>' +
+        '<div class="stat-box"><div class="k">إجمالي القتلات</div><div class="v">' + (m.kills || 0) + '</div></div>' +
+        '<div class="stat-box"><div class="k">آخر نتيجة</div><div class="v">' + fmt((m.lastRun && m.lastRun.score) || 0) + '</div></div>' +
+      '</div>' +
+      '<div class="stats-section-title">حسب المقاتل</div>' + heroRows +
+      '<div class="stats-section-title">تحدي اليوم</div>' + dailyRows +
+      '<button class="btn btn-ghost btn-wide" data-action="reset-meta" style="margin-top:10px">مسح الإحصائيات</button>';
+  }
+});
+
+/* ---------------- اختيار بطاقة من المجموعة ---------------- */
+Object.assign(UI, {
+  pickCard(opts){
+    if (!G.run) return;
+    const indexes = opts.deckIndexes || [];
+    const body = indexes.length
+      ? '<p class="reward-note">' + (opts.title || "") + '</p><div class="deck-grid">' +
+        indexes.map(i => '<div data-pick="' + i + '">' + this.cardEl(G.run.deck[i], {}) + '</div>').join("") + '</div>'
+      : '<p class="reward-note">لا توجد بطاقات مناسبة.</p>';
+    this.modal(opts.title || "اختر بطاقة", body);
+    document.querySelectorAll("[data-pick]").forEach(el => {
+      el.onclick = () => {
+        const idx = parseInt(el.getAttribute("data-pick"), 10);
+        this.closeModal();
+        try { opts.onPick(idx); } catch(e){ console.error(e); }
+        if (this.screen === "event") this.afterEvent();
+      };
+    });
+  }
+});
