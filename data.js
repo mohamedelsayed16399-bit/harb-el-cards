@@ -1202,3 +1202,7 @@ EVENTS.push({
     { label:"خذ الحجر الكريم من المذبح", hint:"افقد 6 نقاط حياة واكسب جرعة و20 ذهباً", cost:0,
       effect:(run,g)=> { run.hp = Math.max(1, run.hp - 6); g.gainRandomPotion(); g.gold(20); } }
   ] });
+
+/* ---------------- إنجاز الأرشيف ---------------- */
+ACHIEVEMENTS.push({ id:"bestiary", name:"مؤرّخ الصحراء", glyph:"📖", desc:"سجّل كل أعداء الفصول الثلاثة في أرشيف الأعداء.",
+  check:(r, m)=> Object.keys((m && m.bestiary) || {}).filter(id => ENEMIES[id]).length >= Object.keys(ENEMIES).length });
