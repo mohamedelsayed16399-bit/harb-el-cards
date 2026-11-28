@@ -138,7 +138,7 @@ const G = {
       startedAt: Date.now(),
       combat: null,
       pending: null,
-      stats: { damageDealt: 0, cardsPlayed: 0, goldEarned: 0 }
+      stats: { damageDealt: 0, damageTaken: 0, cardsPlayed: 0, goldEarned: 0, turns: 0, biggestHit: 0, elites: 0, bosses: 0 }
     };
     (diff.startPotions || []).forEach((pid, i) => { run.potions[i] = pid; });
     run.map = this.generateAct(1);
@@ -435,6 +435,8 @@ Object.assign(G, {
     if (dmg <= 0) return 0;
     if (isPlayer){
       this.run.hp -= dmg;
+      if (!this.run.stats) this.run.stats = {};
+      this.run.stats.damageTaken = (this.run.stats.damageTaken || 0) + dmg;
       this.fx("dmg", "player", dmg);
       if (!c.firstHitTaken){
         c.firstHitTaken = true;
@@ -444,7 +446,9 @@ Object.assign(G, {
     } else {
       holder.hp -= dmg;
       this.fx("dmg", holder, dmg);
-      this.run.stats.damageDealt += dmg;
+      if (!this.run.stats) this.run.stats = {};
+      this.run.stats.damageDealt = (this.run.stats.damageDealt || 0) + dmg;
+      if (dmg > (this.run.stats.biggestHit || 0)) this.run.stats.biggestHit = dmg;
       if (holder.hp <= 0){ holder.hp = 0; holder.alive = false; this.onEnemyDeath(holder); }
     }
     return dmg;
@@ -540,7 +544,8 @@ Object.assign(G, {
     const mult = (1 + this.relicSum("goldMod") + (run.pactGold || 0)) * this.diff().goldMul;
     const amount = Math.round(n * mult);
     run.gold += amount;
-    run.stats.goldEarned += amount;
+    run.stats = run.stats || {};
+    run.stats.goldEarned = (run.stats.goldEarned || 0) + amount;
     if (typeof UI !== "undefined" && UI.toast) UI.toast("+" + amount + " ذهب", "gold");
   },
 
@@ -595,7 +600,8 @@ Object.assign(G, {
     c.energy -= cost;
     c.cardsPlayedThisTurn++;
     c.cardsPlayedTotal++;
-    this.run.stats.cardsPlayed++;
+    if (!this.run.stats) this.run.stats = {};
+    this.run.stats.cardsPlayed = (this.run.stats.cardsPlayed || 0) + 1;
     if (def.type === "attack") c.attackCardsThisTurn++;
     c.powers.forEach(p => { if (p.cardPlayed) { try { p.cardPlayed(this, def); } catch(e){} } });
     const seal = this.relicSum("counterAttack");
@@ -621,6 +627,7 @@ Object.assign(G, {
     const c = this.combat;
     if (!c || c.ended) return;
     c.turn++;
+    if (this.run && this.run.stats) this.run.stats.turns = (this.run.stats.turns || 0) + 1;
     c.phase = "player";
     c.player.block = 0;
     const p = c.player.statuses;
@@ -1144,6 +1151,12 @@ Object.assign(G, {
         meta.lastDailyKey = today;
       }
     }
+    const st = run.stats || {};
+    meta.totalDamage = (meta.totalDamage || 0) + (st.damageDealt || 0);
+    meta.totalCards = (meta.totalCards || 0) + (st.cardsPlayed || 0);
+    meta.totalTurns = (meta.totalTurns || 0) + (st.turns || 0);
+    meta.totalTaken = (meta.totalTaken || 0) + (st.damageTaken || 0);
+    meta.bestHit = Math.max(meta.bestHit || 0, st.biggestHit || 0);
     meta.lastRun = {
       win: !!win,
       hero: run.hero,
@@ -1158,12 +1171,19 @@ Object.assign(G, {
       seed: run.seed,
       relics: (run.relics || []).length,
       deck: (run.deck || []).length,
+      stats: {
+        damageDealt: st.damageDealt || 0, damageTaken: st.damageTaken || 0,
+        cardsPlayed: st.cardsPlayed || 0, turns: st.turns || 0,
+        goldEarned: st.goldEarned || 0, biggestHit: st.biggestHit || 0,
+        elites: run.elites || 0, bosses: run.bosses || 0
+      },
       at: Date.now()
     };
     meta.history = meta.history || [];
     meta.history.unshift({
       hero: run.hero, score: run.score, act: run.act, cycle: run.cycle,
       win: !!win, difficulty: run.difficulty || "normal", kills: run.kills,
+      damageDealt: st.damageDealt || 0, cardsPlayed: st.cardsPlayed || 0, turns: st.turns || 0,
       endless: !!run.endless, daily: !!run.daily, at: Date.now()
     });
     meta.history = meta.history.slice(0, 10);
@@ -1227,4 +1247,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-        }
+           }
