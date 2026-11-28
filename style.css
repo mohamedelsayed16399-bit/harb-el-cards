@@ -478,6 +478,19 @@ b{font-weight:700}
 }
 .reward-card-wrap{position:relative;transition:transform .15s ease}
 .reward-card-wrap.is-taken{opacity:.45;transform:scale(.96)}
+.reward-row.has-advisor{margin-top:14px}
+.reward-card-wrap.is-advised .card{box-shadow:0 0 0 2px rgba(232,182,76,.5),0 0 20px rgba(232,182,76,.18)}
+.advisor-badge{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:4;
+  background:linear-gradient(180deg,#f7d98a,#d9a23c);color:#2a1f0c;
+  font-size:.62rem;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,0,0,.4)
+}
+.advisor-note{
+  margin-top:12px;padding:10px 12px;border-radius:var(--r-md);text-align:center;
+  background:rgba(232,182,76,.09);border:1px solid rgba(232,182,76,.25);
+  color:#f2e2bd;font-size:.82rem;line-height:1.75
+}
 .reward-card-wrap:active{transform:translateY(-4px)}
 
 /* ---------- المتجر ---------- */
