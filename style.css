@@ -750,3 +750,23 @@ b{font-weight:700}
   #screen-combat .hand{min-height:0}
   #screen-combat .combat-bottom{position:sticky;bottom:0;background:linear-gradient(to top,rgba(11,9,16,.98),rgba(11,9,16,.86));z-index:5}
 }
+
+/* ---------- أرشيف الأعداء ---------- */
+.bestiary-body{flex:1 1 auto;overflow-y:auto;padding:4px 12px 22px}
+.bestiary-grid{display:flex;flex-direction:column;gap:8px;margin:2px 0 10px}
+.bmon{border:1px solid var(--line-2);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.03)}
+.bmon.is-locked{opacity:.42}
+.bmon.is-elite{border-color:rgba(232,182,76,.4);background:rgba(232,182,76,.05)}
+.bmon.is-boss{border-color:rgba(224,83,72,.45);background:rgba(224,83,72,.07)}
+.bmon-top{display:flex;align-items:center;gap:8px}
+.bmon-glyph{font-size:1.35rem;width:32px;text-align:center;flex:0 0 auto}
+.bmon-head{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.bmon-name{font-weight:800;font-size:.86rem}
+.bmon-meta{font-size:.64rem;color:var(--muted)}
+.bmon-seen{font-size:.62rem;color:var(--muted);font-weight:700;flex:0 0 auto}
+.bmon-moves{display:flex;flex-direction:column;gap:3px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.08)}
+.bmove{display:flex;justify-content:space-between;gap:8px;font-size:.68rem}
+.bmove-name{color:#e8dfc9;font-weight:700}
+.bmove-fx{color:#c9bff0;letter-spacing:.2px;direction:ltr}
+.bmove-locked{color:var(--muted);font-size:.64rem;justify-content:flex-start}
+.bestiary-act-count{color:var(--muted);font-weight:600;font-size:.72rem}
