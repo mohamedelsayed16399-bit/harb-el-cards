@@ -177,6 +177,7 @@ const UI = {
       case "rest-upgrade": this.openRestUpgrade(); break;
       case "reward-take": this.takeRewardCard(parseInt(el.getAttribute("data-idx"), 10)); break;
       case "reward-skip": this.skipReward(); break;
+      case "reward-reroll": this.rerollReward(); break;
       case "buy-card": this.buyCard(parseInt(el.getAttribute("data-idx"), 10)); break;
       case "buy-relic": this.buyRelic(parseInt(el.getAttribute("data-idx"), 10)); break;
       case "buy-potion": this.buyPotion(parseInt(el.getAttribute("data-idx"), 10)); break;
@@ -615,7 +616,8 @@ Object.assign(UI, {
     rest: "في المخيم خيار واحد فقط: استرح لتعود بحياة، أو طوّر بطاقة للأبد. التطوير أفضل حين تكون حياتك مرتفعة.",
     pact: "العهد يبقى حتى نهاية الرحلة. بعض العهود بلا ثمن، وبعضها مقايضة — اقرأ السطر كاملاً قبل الاختيار.",
     event: "الأحداث بلا معركة: لكل خيار ثمن أو مكافأة، ولا رجعة فيه.",
-    treasure: "الكنز مجاني: ذهب وأثر بلا قتال."
+    treasure: "الكنز مجاني: ذهب وأثر بلا قتال.",
+    reroll: "لم تناسبك البطاقات؟ زر «أعد السحب» يعطيك ثلاثاً جديدة مقابل ذهب، مرة واحدة لكل معركة."
   },
 
   hint(key){
@@ -1065,12 +1067,18 @@ Object.assign(UI, {
         (adv && adv.idx === i ? '<span class="advisor-badge">🧭 مرشَّح</span>' : "") +
         this.cardEl({ id: id, up: 0 }, { big: true }) + '</div>'
     ).join("") + '</div>');
+    rows.push(this.hint("reroll"));
     if (adv && adv.skip) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> ' + adv.why + '.</div>');
     else if (adv) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> «' + adv.name + '» — ' + adv.why + '.</div>');
     body.innerHTML = rows.join("");
     const bottom = this.$("reward-bottom");
     if (bottom){
-      bottom.innerHTML = '<button class="btn btn-ghost btn-wide" data-action="reward-skip">تخطّي البطاقة</button>';
+      const price = G.rerollPrice(rw.kind);
+      const canReroll = !rw.rerolled && G.run.gold >= price;
+      const rerollBtn = rw.rerolled
+        ? '<button class="btn btn-ghost btn-wide" disabled>🎲 أُعيد السحب</button>'
+        : '<button class="btn btn-resume btn-wide" data-action="reward-reroll"' + (canReroll ? "" : " disabled") + '>🎲 أعد السحب — ' + price + ' ذهب</button>';
+      bottom.innerHTML = rerollBtn + '<button class="btn btn-ghost btn-wide" data-action="reward-skip">تخطّي البطاقة</button>';
     }
   },
 
@@ -1081,6 +1089,18 @@ Object.assign(UI, {
     Sfx.play("card");
     this.toast("أُضيفت " + CARDS[rw.cards[idx]].name);
     this.finishReward();
+  },
+
+  rerollReward(){
+    const rw = this.rewards;
+    if (!rw) return;
+    if (rw.rerolled){ this.toast("أعدت السحب مرة واحدة في هذه المعركة"); return; }
+    const price = G.rerollPrice(rw.kind);
+    if (G.run.gold < price){ this.toast("الذهب لا يكفي لإعادة السحب"); return; }
+    if (!G.rerollRewards(rw)) return;
+    Sfx.play("card");
+    this.toast("سحب جديد — " + price + " ذهب", "gold");
+    this.renderReward();
   },
 
   skipReward(){ this.finishReward(); },
