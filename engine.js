@@ -852,6 +852,23 @@ Object.assign(G, {
     return rewards;
   },
 
+  rerollPrice(kind){
+    if (kind === "boss") return 45;
+    if (kind === "elite") return 30;
+    return 20;
+  },
+
+  rerollRewards(rw){
+    if (!this.run || !rw || rw.rerolled) return false;
+    const price = this.rerollPrice(rw.kind);
+    if (!this.spendGold(price)) return false;
+    rw.cards = this.pickRewardCards((rw.cards && rw.cards.length) || 3, rw.kind === "boss" ? 25 : 0);
+    rw.rerolled = true;
+    rw.price = price;
+    this.saveRun();
+    return true;
+  },
+
   addCardToDeck(id, up){
     if (!this.run) return;
     this.run.deck.push({ id: id, up: up ? 1 : 0 });
@@ -1249,4 +1266,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-                                                                   }
+}
