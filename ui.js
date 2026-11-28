@@ -972,13 +972,13 @@ Object.assign(UI, {
       const f = this.cardFeatures(id);
       if (!f || f.type === "curse") return { i: i, score: -99, why: "" };
       const hits = [];
-      if (f.block && p.n >= 6 && blockShare < 0.32) hits.push([3, "درعك قليل، وهذه ترفعه"]);
-      if (f.dmg && atkShare < 0.4) hits.push([2, "هجومك أقل من نصف مجموعتك"]);
-      if (p.n <= 10 && f.cost <= 1 && f.type !== "power") hits.push([1, "مجموعتك صغيرة، وبطاقة رخيصة تُلعَب كل دور"]);
-      if (f.poison && p.poison >= 3) hits.push([4, "تزيد السموم التي بنيتها"]);
-      if (f.str && p.str >= 2) hits.push([3, "تضاعف القوة المتراكمة عندك"]);
+      if (f.block && p.n >= 6 && blockShare < 0.32) hits.push([3, "بطاقات الدرع عندك " + p.block + " من " + p.n + " فقط، وهذه ترفع العدد"]);
+      if (f.dmg && atkShare < 0.4) hits.push([2, "هجومك " + p.dmg + " من " + p.n + " بطاقة، وهذه تزيده"]);
+      if (p.n <= 10 && f.cost <= 1 && f.type !== "power") hits.push([1, "مجموعتك " + p.n + " بطاقات فقط، وبطاقة رخيصة تُلعَب كل دور"]);
+      if (f.poison && p.poison >= 3) hits.push([4, "بنيت " + p.poison + " بطاقات سم، وهذه تضيف إليها"]);
+      if (f.str && p.str >= 2) hits.push([3, "عندك " + p.str + " بطاقات قوة، وهذه تكبّرها"]);
       if (f.energy) hits.push([2, "طاقة إضافية تعني دوراً أطول"]);
-      if (f.draw && p.n >= 14) hits.push([1, "تسحب أسرع في مجموعة كبيرة"]);
+      if (f.draw && p.n >= 14) hits.push([1, "تسحب أسرع في مجموعة من " + p.n + " بطاقة"]);
       if (f.type === "power" && p.n >= 12) hits.push([1, "قوة تُدفع مرة وتعمل كل دور"]);
       if (f.cost >= 2 && p.avgCost >= 1.5) hits.push([-1, ""]);
       hits.sort((a, b) => b[0] - a[0]);
@@ -1000,7 +1000,7 @@ Object.assign(UI, {
         if (f.type === "skill") return (p.skill / p.n) >= 0.4;
         return true;
       });
-      if (covered) return { skip: true, why: "لا شيء هنا يسدّ نقصاً واضحاً في مجموعتك، والتخطّي يبقيها مركّزة" };
+      if (covered) return { skip: true, why: "لا شيء هنا يسدّ نقصاً واضحاً (درع " + p.block + " من " + p.n + "، هجوم " + p.dmg + " من " + p.n + ") — والتخطّي يبقي المجموعة مركّزة" };
     }
     return null;
   },
