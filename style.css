@@ -471,6 +471,7 @@ b{font-weight:700}
 .reward-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .reward-note{text-align:center;color:var(--muted);font-size:.82rem;line-height:1.7}
 .reward-gold{
+  margin-top:34px;
   display:flex;align-items:center;justify-content:center;gap:8px;
   font-size:1rem;font-weight:800;color:var(--gold-2);
   padding:10px;border-radius:var(--r-md);
