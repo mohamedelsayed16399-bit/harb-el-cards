@@ -1139,7 +1139,7 @@ ENCOUNTERS[3].elite.push(["sandAssassin"]);
    ========================================================= */
 
 /* ---------------- بطاقات جديدة ---------------- */
-C({ id:"shieldBash", name:"ضربة الدرع", type:"attack", cost:1, rarity:"common", hero:"warrior", target:"enemy", glyph:"🛡",
+C({ id:"guardStrike", name:"ضربة الحارس", type:"attack", cost:1, rarity:"common", hero:"warrior", target:"enemy", glyph:"🛡",
   text:(l,g)=>{const bonus = g && g.combat ? Math.floor((g.combat.player.block||0)/2) : 0; return "ألحق <b>" + (4+(l?3:0)+bonus) + "</b> ضرراً + نصف درعك.";},
   play:(g,t,l)=>{ g.atk(t, 4+(l?3:0) + Math.floor((g.combat.player.block||0)/2)); } });
 
@@ -1151,7 +1151,7 @@ C({ id:"venomCloud", name:"سحابة السم", type:"skill", cost:2, rarity:"u
   text:(l)=> "طبّق <span class='kw'>سم</span> " + (3+(l?2:0)) + " و<span class='kw'>وهن</span> 1 على كل الأعداء.",
   play:(g,t,l)=>{ g.statusAll("poison", 3+(l?2:0)); g.statusAll("weak", 1); } });
 
-C({ id:"shadowStep", name:"خطوة الظل", type:"skill", cost:0, rarity:"common", hero:"rogue", target:"none", glyph:"👣", exhaust:true,
+C({ id:"shadowGlide", name:"انزلاق الظل", type:"skill", cost:0, rarity:"common", hero:"rogue", target:"none", glyph:"👣", exhaust:true,
   text:(l,g)=> "اكسب " + bv(g,4+(l?3:0)) + " درعاً واسحب بطاقة.",
   play:(g,t,l)=>{ g.block(4+(l?3:0)); g.draw(1); } });
 
@@ -1167,7 +1167,7 @@ C({ id:"oasisDream", name:"حلم الواحة", type:"skill", cost:2, rarity:"r
 R({ id:"sunDial", name:"مزولة الشمس", glyph:"🌞", rarity:"uncommon",
   desc:"استعد نقطتي حياة في بداية كل دور.",
   turnStartHeal:2 });
-R({ id:"warHorn", name:"قرن الحرب", glyph:"📯", rarity:"uncommon",
+R({ id:"warDrum", name:"طبل الحرب", glyph:"🥁", rarity:"uncommon",
   desc:"ابدأ كل معركة بقوة 2.",
   combatStart:(g)=> g.status("player","str",2) });
 R({ id:"goldenScarab", name:"الجعران الذهبي", glyph:"🪙", rarity:"rare",
