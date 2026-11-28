@@ -987,9 +987,22 @@ Object.assign(UI, {
     });
     const ranked = scored.slice().sort((a, b) => b.score - a.score);
     const best = ranked[0], second = ranked[1];
-    if (!best || best.score < 3 || !best.why) return null;
-    if (second && second.score >= best.score) return null;
-    return { idx: best.i, name: CARDS[cards[best.i]].name, why: best.why };
+    if (best && best.score >= 3 && best.why && !(second && second.score >= best.score)){
+      return { idx: best.i, name: CARDS[cards[best.i]].name, why: best.why };
+    }
+    // لا بطاقة تسدّ نقصاً واضحاً: قد يكون التخطّي أنفع من إضافة بطاقة لا تحتاجها
+    if (p.n >= 10){
+      const covered = cards.every(id => {
+        const f = this.cardFeatures(id);
+        if (!f || f.type === "curse") return true;
+        if (f.type === "power") return p.power >= 2;
+        if (f.type === "attack") return atkShare >= 0.4;
+        if (f.type === "skill") return (p.skill / p.n) >= 0.4;
+        return true;
+      });
+      if (covered) return { skip: true, why: "لا شيء هنا يسدّ نقصاً واضحاً في مجموعتك، والتخطّي يبقيها مركّزة" };
+    }
+    return null;
   },
 
   renderReward(){
@@ -1025,7 +1038,8 @@ Object.assign(UI, {
         (adv && adv.idx === i ? '<span class="advisor-badge">🧭 مرشَّح</span>' : "") +
         this.cardEl({ id: id, up: 0 }, { big: true }) + '</div>'
     ).join("") + '</div>');
-    if (adv) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> «' + adv.name + '» — ' + adv.why + '.</div>');
+    if (adv && adv.skip) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> ' + adv.why + '.</div>');
+    else if (adv) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> «' + adv.name + '» — ' + adv.why + '.</div>');
     body.innerHTML = rows.join("");
     const bottom = this.$("reward-bottom");
     if (bottom){
