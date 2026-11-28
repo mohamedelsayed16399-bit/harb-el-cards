@@ -1254,10 +1254,22 @@ Object.assign(UI, {
     const dailyRows = Object.keys(m.daily || {}).sort().slice(-5).reverse().map(k =>
       '<div class="kv"><span class="k">' + k + '</span><span>' + fmt(m.daily[k]) + '</span></div>').join("") ||
       '<p class="reward-note">لم تلعب تحدي اليوم بعد.</p>';
+    const winRate = (m.runs || 0) ? Math.round(100 * (m.wins || 0) / m.runs) : 0;
+    const hist = m.history || [];
+    const avgScore = hist.length ? Math.round(hist.reduce((s2, h) => s2 + (h.score || 0), 0) / hist.length) : 0;
+    const bestByDiff = {};
+    hist.forEach(h => { const d = h.difficulty || "normal"; if (!bestByDiff[d] || (h.score || 0) > bestByDiff[d]) bestByDiff[d] = h.score || 0; });
+    const diffRows = ["easy", "normal", "hard"].map(id => {
+      const d = DIFFICULTIES[id];
+      if (!d) return "";
+      return '<div class="kv"><span class="k">' + d.glyph + " " + d.name + '</span><span>' + (bestByDiff[id] ? fmt(bestByDiff[id]) : "—") + '</span></div>';
+    }).join("");
     body.innerHTML =
       '<div class="stats-grid">' +
         '<div class="stat-box"><div class="k">الرحلات</div><div class="v">' + (m.runs || 0) + '</div></div>' +
         '<div class="stat-box"><div class="k">مرات الفوز</div><div class="v">' + (m.wins || 0) + '</div></div>' +
+        '<div class="stat-box"><div class="k">نسبة الفوز</div><div class="v">' + winRate + '%</div></div>' +
+        '<div class="stat-box"><div class="k">متوسط النتيجة</div><div class="v">' + fmt(avgScore) + '</div></div>' +
         '<div class="stat-box"><div class="k">أفضل نتيجة</div><div class="v">' + fmt(m.bestScore || 0) + '</div></div>' +
         '<div class="stat-box"><div class="k">أبعد طابق</div><div class="v">' + (m.bestFloor || 0) + '</div></div>' +
         '<div class="stat-box"><div class="k">إجمالي القتلات</div><div class="v">' + (m.kills || 0) + '</div></div>' +
@@ -1271,6 +1283,7 @@ Object.assign(UI, {
           '<div class="ach-body"><div class="ach-name">' + a.name + '</div><div class="ach-desc">' + a.desc + '</div></div>' +
         '</div>';
       }).join("") + '</div>' +
+      '<div class="stats-section-title">أفضل نتيجة لكل صعوبة</div>' + diffRows +
       '<div class="stats-section-title">حسب المقاتل</div>' + heroRows +
       '<div class="stats-section-title">آخر الرحلات</div>' + historyRows +
       '<div class="stats-section-title">تحدي اليوم</div>' + dailyRows +
