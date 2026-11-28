@@ -895,7 +895,11 @@ const PACTS = [
   { id:"pactGold", name:"عهد الذهب", glyph:"🪙", desc:"اكسب 30 ذهباً الآن و25% ذهباً إضافياً بعدها.",
     apply:(run)=>{ run.gold += 30; run.pactGold = (run.pactGold || 0) + 0.25; } },
   { id:"pactDraw", name:"عهد البصيرة", glyph:"🔮", desc:"اسحب بطاقة إضافية في بداية كل دور.",
-    apply:(run)=>{ run.pactDraw = (run.pactDraw || 0) + 1; } }
+    apply:(run)=>{ run.pactDraw = (run.pactDraw || 0) + 1; } },
+  { id:"pactBlood", name:"عهد الدم", glyph:"🩸", desc:"ابدأ كل معركة بقوة 3، لكن تفقد 10 من حياتك القصوى الآن.",
+    apply:(run)=>{ run.pactStr = (run.pactStr || 0) + 3; run.maxHp = Math.max(20, run.maxHp - 10); run.hp = Math.max(1, Math.min(run.hp, run.maxHp) - 10); } },
+  { id:"pactFury", name:"عهد الغضب", glyph:"🔥", desc:"زد طاقتك القصوى 1، لكن ابدأ كل معركة بسم 3 على نفسك.",
+    apply:(run)=>{ run.maxEnergy += 1; run.pactPoison = (run.pactPoison || 0) + 3; } }
 ];
 
 /* ---------------- زعماء جدد ---------------- */
