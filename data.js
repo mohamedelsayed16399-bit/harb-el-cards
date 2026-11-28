@@ -479,7 +479,7 @@ E({ id:"highPriest", name:"الكاهن الأكبر", glyph:"🧝", hp:[84,90],
   moves:{ smite:{ name:"صعقة", dmg:16 }, bless:{ name:"بركة", str:3, block:10 }, mend:{ name:"شفاء", heal:14 }, doom:{ name:"نبوءة", curse:"cursePain", dmg:6 } },
   ai:(e,t,r)=> { if(e.hp < e.maxHp*0.4 && e.turn%2===0) return "mend"; const p=r(); return p<0.5?"smite":p<0.75?"doom":"bless"; } });
 
-E({ id:"twinGuard", name:"حارس التوأم", glyph:"🛡️", hp:[48,54], tier:"elite", act:2,
+E({ id:"twinGuard", name:"حارس التوأم", glyph:"🛡️", hp:[62,70], tier:"elite", act:2,
   moves:{ strike:{ name:"ضربة رمح", dmg:11 }, wall:{ name:"جدار الدروع", block:11, allyBlock:5 }, brace:{ name:"تشكيل", dex:2, block:6 } },
   ai:(e,t,r)=> { if(e.turn%3===2) return "wall"; return r()<0.6?"strike":"brace"; } });
 
@@ -1206,3 +1206,87 @@ EVENTS.push({
 /* ---------------- إنجاز الأرشيف ---------------- */
 ACHIEVEMENTS.push({ id:"bestiary", name:"مؤرّخ الصحراء", glyph:"📖", desc:"سجّل كل أعداء الفصول الثلاثة في أرشيف الأعداء.",
   check:(r, m)=> Object.keys((m && m.bestiary) || {}).filter(id => ENEMIES[id]).length >= Object.keys(ENEMIES).length });
+
+/* =========================================================
+   الجولة 18 — نخبة وأحداث جديدة
+   ========================================================= */
+
+/* ----- نخبة جديدة ----- */
+E({ id:"cityJailer", name:"سجّان المدينة", glyph:"🗝️", hp:[78,86], tier:"elite", act:2,
+  moves:{
+    shackle:{ name:"قيد حديدي", dmg:9, weak:2 },
+    slam:{ name:"صرير الباب", dmg:14 },
+    bolster:{ name:"تعزيز الحراسة", block:12, str:2 },
+    floodCell:{ name:"إغراق الزنزانة", dmg:6, times:2, vuln:1 }
+  },
+  ai:(e,t,r)=> {
+    if (e.turn % 4 === 1) return "bolster";
+    const p = r();
+    return p < 0.45 ? "slam" : p < 0.75 ? "shackle" : "floodCell";
+  } });
+
+E({ id:"mirrorWarden", name:"حارسة المرايا", glyph:"🪞", hp:[100,110], tier:"elite", act:3,
+  moves:{
+    reflect:{ name:"انعكاس الضربة", dmg:14, block:8 },
+    shards:{ name:"شظايا", dmg:7, times:3 },
+    glare:{ name:"وهج", vuln:2, weak:1 },
+    mirrorSelf:{ name:"نسخة مرآة", block:10, str:2 }
+  },
+  ai:(e,t,r)=> {
+    if (e.turn % 4 === 3) return "mirrorSelf";
+    if (e.turn % 3 === 2) return "glare";
+    const p = r();
+    return p < 0.55 ? "reflect" : "shards";
+  } });
+
+ENCOUNTERS[2].elite.push(["cityJailer"]);
+ENCOUNTERS[3].elite.push(["mirrorWarden"]);
+
+/* ----- أحداث الفصل الثالث ----- */
+EVENTS.push({
+  id:"palaceVault", title:"خزانة القصر", glyph:"🗄️", act:3,
+  text:"خزانةٌ من حديد لا يصدأ، قفلها نقشٌ لم يعُد أحد يقرأه. على غطائها غبارٌ لم تُزح عنه يدٌ منذ سقوط المدينة.",
+  choices:[
+    { label:"اكسر القفل بعضلاتك", hint:"افقد 9 نقاط حياة واكسب أثراً و35 ذهباً", cost:0,
+      effect:(run,g)=> { run.hp = Math.max(1, run.hp - 9); g.gold(35); const id = g.pickRelic(); if (id) g.gainRelic(id); } },
+    { label:"افتحها بمفتاح اشتريته", hint:"افقد 45 ذهباً واكسب أثراً بلا خسارة حياة", cost:45,
+      effect:(run,g)=> { const id = g.pickRelic(); if (id) g.gainRelic(id); } },
+    { label:"خذ ما في الدرج الأعلى فقط", hint:"اكسب 25 ذهباً وجرعة", cost:0,
+      effect:(run,g)=> { g.gold(25); g.gainRandomPotion(); } }
+  ] });
+
+EVENTS.push({
+  id:"ghostServants", title:"خدم القصر", glyph:"🫖", act:3,
+  text:"أشباحٌ في ثياب خدمٍ تحمل صواني لم يبقَ عليها طعام. أحدهم يمدّ لك كأساً، ويقول بصوتٍ كأنه من تحت الماء: «الضيف لا يُرد».",
+  choices:[
+    { label:"اشرب ما قدّموه", hint:"استعد 16 نقطة حياة وافقد 20 ذهباً", cost:20,
+      effect:(run,g)=> { g.heal(16); } },
+    { label:"أعطهم ذهباً واطلب بركتهم", hint:"افقد 35 ذهباً وزد حياتك القصوى 6", cost:35,
+      effect:(run,g)=> { run.maxHp += 6; run.hp += 6; } },
+    { label:"اعتذر وامضِ", hint:"لا شيء يحدث", cost:0,
+      effect:(run,g)=> { } }
+  ] });
+
+EVENTS.push({
+  id:"prisonerCage", title:"أقفاص الأسرى", glyph:"⛓️", act:3,
+  text:"صفٌّ من الأقفاص في باحة القصر، في كل قفصٍ وجهٌ ينظر إليك. أحدهم يهمس: «المفاتيح عند الحارس… أو عند من يدفع أكثر».",
+  choices:[
+    { label:"حرّرهم جميعاً", hint:"افقد 10 نقاط حياة واكسب 55 ذهباً وجرعة", cost:0,
+      effect:(run,g)=> { run.hp = Math.max(1, run.hp - 10); g.gold(55); g.gainRandomPotion(); } },
+    { label:"بِعهم للحارس", hint:"اكسب 95 ذهباً وافقد 6 من حياتك القصوى", cost:0,
+      effect:(run,g)=> { g.gold(95); run.maxHp = Math.max(20, run.maxHp - 6); run.hp = Math.min(run.hp, run.maxHp); } },
+    { label:"حرّر واحداً فقط", hint:"افقد 4 نقاط حياة واكسب 20 ذهباً", cost:0,
+      effect:(run,g)=> { run.hp = Math.max(1, run.hp - 4); g.gold(20); } }
+  ] });
+
+EVENTS.push({
+  id:"mirrorHall", title:"قاعة المرايا", glyph:"🪞", act:3,
+  text:"قاعةٌ كل جدارها مرايا، وفي كل مرآة أنت بثيابٍ أخرى. واحدةٌ فقط تُريك ما أنت عليه الآن، والباقي تُريك ما كنتَ ستصير.",
+  choices:[
+    { label:"انظر في المرآة الصادقة", hint:"اكسب أثراً وافقد 12 نقطة حياة", cost:0,
+      effect:(run,g)=> { run.hp = Math.max(1, run.hp - 12); const id = g.pickRelic(); if (id) g.gainRelic(id); } },
+    { label:"حطّم المرايا الكاذبة", hint:"افقد 30 ذهباً واكسب جرعتين", cost:30,
+      effect:(run,g)=> { g.gainRandomPotion(); g.gainRandomPotion(); } },
+    { label:"غطِّ المرايا واخرج", hint:"استعد 9 نقاط حياة", cost:0,
+      effect:(run,g)=> { g.heal(9); } }
+  ] });
