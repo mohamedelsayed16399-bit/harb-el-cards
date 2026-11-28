@@ -601,6 +601,20 @@ b{font-weight:700}
 .modal-title{font-size:1rem;font-weight:800}
 .modal-body{overflow-y:auto;flex:1 1 auto;display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
 .modal-close{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line-2)}
+.deck-stats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.deck-stat{
+  font-size:.7rem;color:var(--muted);background:rgba(255,255,255,.04);
+  border:1px solid var(--line-2);border-radius:999px;padding:4px 10px;white-space:nowrap
+}
+.deck-stat b{color:#fff;font-weight:800;margin-inline-start:3px}
+.deck-warn{
+  margin:0 0 12px;padding:10px 12px;border-radius:var(--r-md);font-size:.78rem;line-height:1.7;
+  background:rgba(224,100,74,.09);border:1px solid rgba(224,100,74,.28);color:#f0c9bf;text-align:start
+}
+.deck-section-title{
+  font-size:.76rem;font-weight:800;color:var(--muted);margin:12px 0 6px;
+  display:flex;align-items:center;gap:6px
+}
 .deck-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .deck-grid .card{flex:0 0 84px;width:84px;height:122px}
 .deck-grid .card .card-art{font-size:1.2rem;margin:8px 0 2px}
