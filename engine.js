@@ -98,6 +98,9 @@ const G = {
   newRun(heroId, seedText, opts){
     opts = opts || {};
     const hero = HEROES[heroId] || HEROES.warrior;
+    const diffId = opts.difficulty || (this.meta && this.meta.difficulty) || "normal";
+    const diff = DIFFICULTIES[diffId] || DIFFICULTIES.normal;
+    const startHp = Math.max(1, Math.round(hero.hp * diff.hpMul));
     const seed = seedText || ("run-" + Date.now());
     this.rng = new Rng(seed);
     const run = {
@@ -107,7 +110,8 @@ const G = {
       daily: !!opts.daily,
       dailyKey: opts.daily ? todayKey() : "",
       hero: hero.id,
-      hp: hero.hp, maxHp: hero.hp,
+      difficulty: diff.id,
+      hp: startHp, maxHp: startHp,
       gold: 99,
       maxEnergy: hero.energy,
       deck: hero.deck.map(id => ({ id: id, up: 0 })),
@@ -122,6 +126,7 @@ const G = {
       pending: null,
       stats: { damageDealt: 0, cardsPlayed: 0, goldEarned: 0 }
     };
+    (diff.startPotions || []).forEach((pid, i) => { run.potions[i] = pid; });
     run.map = this.generateAct(1);
     this.run = run;
     this.combat = null;
@@ -295,9 +300,21 @@ const G = {
     return c;
   },
 
+  diff(){
+    const id = this.run && this.run.difficulty;
+    return DIFFICULTIES[id] || DIFFICULTIES.normal;
+  },
+
+  setDifficulty(id){
+    if (!DIFFICULTIES[id]) return;
+    if (!this.meta) this.meta = {};
+    this.meta.difficulty = id;
+    this.saveMeta();
+  },
+
   makeEnemy(id, idx, scale, cycle){
     const def = ENEMIES[id] || ENEMIES.duneRat;
-    const hp = Math.round(this.rng.int(def.hp[0], def.hp[1]) * scale);
+    const hp = Math.round(this.rng.int(def.hp[0], def.hp[1]) * scale * this.diff().enemyHpMul);
     return {
       uid: "e" + idx + "_" + id,
       id: id,
@@ -345,7 +362,8 @@ const G = {
   enemyAtkValue(e, base){
     let d = base + (e.statuses.str || 0) + (e.strBonus || 0);
     if (e.statuses.weak > 0) d = Math.floor(d * 0.75);
-    return Math.max(0, d);
+    d = d * this.diff().enemyDmgMul;
+    return Math.max(0, Math.round(d));
   },
 
   relicSum(key){
@@ -489,7 +507,7 @@ Object.assign(G, {
   gold(n){
     const run = this.run;
     if (!run) return;
-    const mult = 1 + this.relicSum("goldMod");
+    const mult = (1 + this.relicSum("goldMod")) * this.diff().goldMul;
     const amount = Math.round(n * mult);
     run.gold += amount;
     run.stats.goldEarned += amount;
@@ -1028,6 +1046,7 @@ Object.assign(G, {
     s += r.bosses * 90;
     s += Math.floor(r.gold / 3);
     if (r.endless) s += 250;
+    s = s * this.diff().scoreMul;
     return Math.max(0, Math.round(s));
   },
 
@@ -1057,6 +1076,7 @@ Object.assign(G, {
       cycle: run.cycle,
       floor: run.floor,
       kills: run.kills,
+      difficulty: run.difficulty || "normal",
       endless: !!run.endless,
       daily: !!run.daily,
       seed: run.seed,
@@ -1120,4 +1140,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-    }
+}
