@@ -438,13 +438,14 @@ b{font-weight:700}
 }
 .card-text{
   font-size:.56rem;line-height:1.45;color:#d8cfe8;text-align:center;
-  flex:1;overflow:hidden;padding:0 1px;
+  flex:1;overflow:hidden;padding:0 1px 11px;
 }
 .card-text b{color:#fff}
 .card-text .kw{color:var(--gold-2);font-weight:700}
 .card-up{position:absolute;bottom:2px;left:4px;font-size:.5rem;color:var(--gold);font-weight:800}
 .card-type-chip{
-  position:absolute;bottom:2px;right:4px;font-size:.45rem;color:rgba(255,255,255,.45);letter-spacing:.3px;
+  position:absolute;bottom:2px;right:5px;font-size:.45rem;color:rgba(255,255,255,.42);letter-spacing:.3px;
+  background:linear-gradient(to left,rgba(10,8,16,.9),rgba(10,8,16,0));padding:1px 3px;border-radius:4px;
 }
 .card.card-big{flex:0 0 128px;width:128px;height:184px}
 .card.card-big .card-art{font-size:1.9rem}
