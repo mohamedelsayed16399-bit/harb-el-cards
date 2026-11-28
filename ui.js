@@ -442,7 +442,8 @@ const UI = {
       '<div class="kv"><span class="k">1</span><span>اضغط البطاقة ثم العدو لاستخدامها. اضغط البطاقة مرة أخرى لتلعبها إن لم تحتج هدفاً.</span></div>' +
       '<div class="kv"><span class="k">2</span><span>كل بطاقة تستهلك طاقة، وطاقتك تُعاد في بداية كل دور.</span></div>' +
       '<div class="kv"><span class="k">3</span><span>الدرع يمتص الضرر ويختفي في بداية دورك التالي — اجمع درعاً قبل الهجمات الكبيرة.</span></div>' +
-      '<div class="kv"><span class="k">4</span><span>نيّة العدو فوق رأسه: رقم السيف = الضرر القادم، والدرع = كم سيتحصّن.</span></div>' +
+      '<div class="kv"><span class="k">4</span><span>نيّة العدو فوق رأسه تحمل اسم حركته وأثرها: السيف = الضرر، الدرع = تحصّنه، والأيقونات = ما سيطبّقه عليك (سم، ضعف، هشاشة، لعنة) أو على نفسه (قوة، رشاقة، شفاء، استدعاء).</span></div>' +
+      '<div class="kv"><span class="k">⚔️</span><span>الرقم الأحمر أعلى الشاشة = مجموع الضرر القادم في هذا الدور بعد درعك الحالي. إن صار «محجوب» فدرعك يكفي.</span></div>' +
       '<div class="kv"><span class="k">5</span><span>بعد كل معركة اختر بطاقة لمجموعتك، وفي المخيم طوّر بطاقة أو استرح.</span></div>' +
       '<div class="help-sec">الحالات</div>' + kw +
       '<div class="help-sec">الصعوبة</div>' + diffs +
@@ -562,18 +563,39 @@ Object.assign(UI, {
 
   intentHtml(e){
     const it = e.intent;
-    if (!it) return '<div class="intent">❔</div>';
+    if (!it) return '<div class="intent-wrap"><span class="intent">❔</span></div>';
     const parts = [];
     if (it.dmg){
       const d = G.enemyAtkValue(e, it.dmg);
       const times = it.times || 1;
-      parts.push('<div class="intent attack">⚔️ ' + d + (times > 1 ? "×" + times : "") + '</div>');
+      const dmgTxt = times > 1 ? '<bdi>' + d + '×' + times + '</bdi>' : String(d);
+      parts.push('<span class="intent attack">⚔️ ' + dmgTxt + '</span>');
     }
-    if (it.block) parts.push('<div class="intent defend">🛡️ ' + it.block + '</div>');
-    if (it.str || it.dex || it.heal || it.summon) parts.push('<div class="intent buff">⬆️</div>');
-    if (it.weak || it.vuln || it.poison || it.curse) parts.push('<div class="intent debuff">⬇️</div>');
-    if (!parts.length) parts.push('<div class="intent">❔</div>');
-    return parts.join("");
+    if (it.block) parts.push('<span class="intent defend">🛡️ ' + it.block + '</span>');
+    if (it.allyBlock) parts.push('<span class="intent defend">🛡️👥 ' + it.allyBlock + '</span>');
+    if (it.str) parts.push('<span class="intent buff">💪 ' + it.str + '</span>');
+    if (it.dex) parts.push('<span class="intent buff">🌀 ' + it.dex + '</span>');
+    if (it.heal) parts.push('<span class="intent buff">❤️ ' + it.heal + '</span>');
+    if (it.summon) parts.push('<span class="intent buff">👥</span>');
+    if (it.weak) parts.push('<span class="intent debuff">💧 ' + it.weak + '</span>');
+    if (it.vuln) parts.push('<span class="intent debuff">🎯 ' + it.vuln + '</span>');
+    if (it.poison) parts.push('<span class="intent debuff">☠️ ' + it.poison + '</span>');
+    if (it.curse) parts.push('<span class="intent debuff">📜</span>');
+    if (!parts.length) parts.push('<span class="intent">❔</span>');
+    const label = it.name ? '<div class="intent-name">' + it.name + '</div>' : "";
+    return '<div class="intent-wrap" title="' + (it.name || "") + '">' + label +
+      '<div class="intent-row">' + parts.join("") + '</div></div>';
+  },
+
+  incomingDamage(){
+    const c = G.combat, run = G.run;
+    if (!c || !run) return null;
+    let total = 0;
+    c.enemies.forEach(e => {
+      if (!e.alive || !e.intent || !e.intent.dmg) return;
+      total += G.enemyAtkValue(e, e.intent.dmg) * (e.intent.times || 1);
+    });
+    return total;
   },
 
   statusChips(statuses){
@@ -597,6 +619,27 @@ Object.assign(UI, {
     if (actEl) actEl.textContent = "الفصل " + run.act + (run.cycle > 1 ? " · دورة " + run.cycle : "");
     const floorEl = this.$("combat-floor");
     if (floorEl) floorEl.textContent = (ACT_NAMES[run.act] || "") + " · طابق " + (run.floor + 1);
+
+    // الضرر القادم هذا الدور (بعد الدرع الحالي)
+    const incEl = this.$("incoming-dmg");
+    if (incEl){
+      const total = this.incomingDamage();
+      if (!total){
+        incEl.textContent = "";
+        incEl.className = "incoming-label";
+      } else {
+        const net = Math.max(0, total - (run.block || 0));
+        if (net > 0){
+          incEl.textContent = "⚔️ " + net;
+          incEl.className = "incoming-label is-danger";
+          incEl.title = "الضرر القادم هذا الدور: " + total + (run.block ? " (درعك " + run.block + ")" : "");
+        } else {
+          incEl.textContent = "🛡️ محجوب";
+          incEl.className = "incoming-label is-safe";
+          incEl.title = "درعك يصد الضرر القادم (" + total + ")";
+        }
+      }
+    }
 
     // الآثار
     const relics = this.$("relic-bar");
