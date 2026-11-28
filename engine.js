@@ -1126,8 +1126,17 @@ Object.assign(G, {
       endless: !!run.endless,
       daily: !!run.daily,
       seed: run.seed,
+      relics: (run.relics || []).length,
+      deck: (run.deck || []).length,
       at: Date.now()
     };
+    meta.history = meta.history || [];
+    meta.history.unshift({
+      hero: run.hero, score: run.score, act: run.act, cycle: run.cycle,
+      win: !!win, difficulty: run.difficulty || "normal", kills: run.kills,
+      endless: !!run.endless, daily: !!run.daily, at: Date.now()
+    });
+    meta.history = meta.history.slice(0, 10);
     this.saveMeta();
     this.checkAchievements();
     this.saveMeta();
