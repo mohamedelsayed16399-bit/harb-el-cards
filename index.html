@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>حرب البطاقات — لعبة بطاقات روغ‑لايك عربية</title>
+<meta name="description" content="حرب البطاقات: لعبة بطاقات عربية بأسلوب الروغ‑لايك. ابنِ مجموعتك، اجمع الآثار، واجه الأعداء والزعماء، واكسر حدود الوضع اللانهائي وتحدي اليوم.">
+<meta name="theme-color" content="#0b0910">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حرب البطاقات">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== HOME ===================== -->
+  <section class="screen is-active" id="screen-home">
+    <div class="home-sky"></div>
+    <div class="home-dunes"></div>
+    <div class="home-inner">
+      <div class="logo-mark" aria-hidden="true">
+        <span class="logo-card logo-card-a">⚔</span>
+        <span class="logo-card logo-card-b">✦</span>
+        <span class="logo-card logo-card-c">☾</span>
+      </div>
+      <h1 class="game-title">حرب البطاقات</h1>
+      <p class="game-sub">رحلة بطاقات في صحراءٍ لا ترحم — ابنِ مجموعتك، واكسر الحصار</p>
+      <div class="home-actions">
+        <button class="btn btn-primary" data-action="new-run">لعبة جديدة</button>
+        <button class="btn btn-resume" data-action="continue-run" id="btn-continue" hidden>
+          استمرار الرحلة<span class="btn-sub" id="continue-sub"></span>
+        </button>
+        <button class="btn btn-daily" data-action="daily-run">
+          تحدي اليوم<span class="btn-sub" id="daily-seed-label"></span>
+        </button>
+        <div class="home-actions-row">
+          <button class="btn btn-ghost" data-action="open-stats">الإحصائيات</button>
+          <button class="btn btn-ghost" data-action="open-settings">الإعدادات</button>
+        </div>
+      </div>
+      <p class="home-foot">تعمل بلا إنترنت · بلا حساب · بلا إعلانات</p>
+    </div>
+  </section>
+
+  <!-- ===================== HERO SELECT ===================== -->
+  <section class="screen" id="screen-hero">
+    <header class="screen-top">
+      <button class="icon-btn" data-action="go-home" aria-label="رجوع">↩</button>
+      <h2 class="screen-title">اختر مقاتلك</h2>
+      <span class="top-spacer"></span>
+    </header>
+    <p class="screen-hint" id="hero-hint">كل مقاتل له بداية مختلفة وأسلوب مختلف في القتال.</p>
+    <div class="hero-list" id="hero-list"></div>
+    <div class="screen-bottom">
+      <button class="btn btn-primary btn-wide" id="btn-start-run" data-action="start-run">ابدأ الرحلة</button>
+    </div>
+  </section>
+
+  <!-- ===================== MAP ===================== -->
+  <section class="screen" id="screen-map">
+    <header class="screen-top">
+      <button class="icon-btn" data-action="open-menu" aria-label="القائمة">☰</button>
+      <h2 class="screen-title" id="map-title">الفصل الأول</h2>
+      <button class="icon-btn" data-action="open-deck" aria-label="المجموعة">🃏</button>
+    </header>
+    <div class="map-hud" id="map-hud"></div>
+    <div class="map-scroll" id="map-scroll">
+      <div class="map-canvas" id="map-canvas">
+        <svg class="map-links" id="map-links" aria-hidden="true"></svg>
+        <div class="map-floors" id="map-floors"></div>
+      </div>
+    </div>
+    <div class="map-legend" id="map-legend"></div>
+  </section>
+
+  <!-- ===================== COMBAT ===================== -->
+  <section class="screen" id="screen-combat">
+    <header class="combat-top">
+      <button class="icon-btn" data-action="open-deck" aria-label="المجموعة">🃏</button>
+      <div class="top-info">
+        <div class="act-label" id="combat-act">الفصل الأول</div>
+        <div class="floor-label" id="combat-floor">الطابق 1</div>
+      </div>
+      <button class="icon-btn" data-action="open-menu" aria-label="القائمة">☰</button>
+    </header>
+    <div class="relic-bar" id="relic-bar"></div>
+    <div class="enemy-row" id="enemy-row"></div>
+    <div class="combat-log" id="combat-log" aria-live="polite"></div>
+    <div class="player-row" id="player-row"></div>
+    <div class="hand-zone" id="hand-zone">
+      <div class="hand" id="hand"></div>
+      <div class="hand-tools">
+        <button class="pile-btn" data-action="view-draw" id="pile-draw">سحب <b>0</b></button>
+        <button class="pile-btn" data-action="view-discard" id="pile-discard">مهمل <b>0</b></button>
+        <button class="pile-btn" data-action="view-exhaust" id="pile-exhaust">مستنفد <b>0</b></button>
+      </div>
+    </div>
+    <div class="combat-bottom">
+      <div class="energy-orb" id="energy-orb"><span class="energy-num" id="energy-num">3</span><span class="energy-cap">/3</span></div>
+      <button class="btn btn-end" id="btn-end-turn" data-action="end-turn">إنهاء الدور</button>
+    </div>
+    <div class="target-hint" id="target-hint" hidden>اختر هدفاً</div>
+  </section>
+
+  <!-- ===================== REWARD ===================== -->
+  <section class="screen" id="screen-reward">
+    <header class="screen-top">
+      <span class="top-spacer"></span>
+      <h2 class="screen-title" id="reward-title">غنيمة المعركة</h2>
+      <span class="top-spacer"></span>
+    </header>
+    <div class="reward-body" id="reward-body"></div>
+    <div class="screen-bottom" id="reward-bottom"></div>
+  </section>
+
+  <!-- ===================== SHOP ===================== -->
+  <section class="screen" id="screen-shop">
+    <header class="screen-top">
+      <span class="top-spacer"></span>
+      <h2 class="screen-title">التاجر</h2>
+      <span class="top-spacer"></span>
+    </header>
+    <div class="shop-gold" id="shop-gold"></div>
+    <div class="shop-body" id="shop-body"></div>
+    <div class="screen-bottom">
+      <button class="btn btn-primary btn-wide" data-action="leave-shop">اخرج من المتجر</button>
+    </div>
+  </section>
+
+  <!-- ===================== REST ===================== -->
+  <section class="screen" id="screen-rest">
+    <header class="screen-top">
+      <span class="top-spacer"></span>
+      <h2 class="screen-title">المخيم</h2>
+      <span class="top-spacer"></span>
+    </header>
+    <div class="rest-body" id="rest-body"></div>
+  </section>
+
+  <!-- ===================== EVENT ===================== -->
+  <section class="screen" id="screen-event">
+    <div class="event-body" id="event-body"></div>
+  </section>
+
+  <!-- ===================== END ===================== -->
+  <section class="screen" id="screen-end">
+    <div class="end-body" id="end-body"></div>
+  </section>
+
+  <!-- ===================== STATS ===================== -->
+  <section class="screen" id="screen-stats">
+    <header class="screen-top">
+      <button class="icon-btn" data-action="go-home" aria-label="رجوع">↩</button>
+      <h2 class="screen-title">الإحصائيات</h2>
+      <span class="top-spacer"></span>
+    </header>
+    <div class="stats-body" id="stats-body"></div>
+  </section>
+
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<div id="fx-root" aria-hidden="true"></div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
