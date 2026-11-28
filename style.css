@@ -810,3 +810,13 @@ b{font-weight:700}
 .lib-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .lib-rar{font-size:.58rem;font-weight:800}
 .lib-type{font-size:.56rem;color:var(--muted);white-space:nowrap}
+
+/* ---------- تلميحات أول مرة ---------- */
+.hint-line{
+  display:flex;gap:7px;align-items:flex-start;font-size:.7rem;line-height:1.5;color:#ffe9bd;
+  background:rgba(232,182,76,.1);border:1px solid rgba(232,182,76,.32);border-radius:10px;
+  padding:7px 10px;margin:0 0 8px;
+}
+.hint-line .hint-icon{flex:0 0 auto;font-size:.85rem;line-height:1.2}
+.combat-hint{padding:0 12px;flex:0 0 auto}
+.combat-hint .hint-line{margin:2px 0 6px}
