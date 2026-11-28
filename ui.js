@@ -1234,6 +1234,22 @@ Object.assign(UI, {
         '<div class="end-stat"><div class="k">أفضل نتيجة</div><div class="v">' + fmt(G.meta.bestScore || 0) + '</div></div>' +
         '<div class="end-stat"><div class="k">مرات الفوز</div><div class="v">' + (G.meta.wins || 0) + '</div></div>' +
       '</div>' +
+      (function(){
+        const st = s.stats;
+        if (!st) return "";
+        const box = (k, v) => '<div class="end-stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
+        return '<div class="stats-section-title">تفاصيل الرحلة</div>' +
+          '<div class="end-stats">' +
+            box("الضرر المُوقع", fmt(st.damageDealt || 0)) +
+            box("الضرر المُتلقّى", fmt(st.damageTaken || 0)) +
+            box("أعلى ضربة", fmt(st.biggestHit || 0)) +
+            box("البطاقات الملعوبة", st.cardsPlayed || 0) +
+            box("الأدوار", st.turns || 0) +
+            box("الذهب المكتسب", fmt(st.goldEarned || 0)) +
+            box("نخبة", st.elites || 0) +
+            box("زعماء", st.bosses || 0) +
+          '</div>';
+      })() +
       '<div class="end-actions">' +
         '<button class="btn btn-primary btn-wide" data-action="new-run-after">رحلة جديدة</button>' +
         '<button class="btn btn-resume btn-wide" data-action="share-result">شارك نتيجتك</button>' +
@@ -1258,7 +1274,8 @@ Object.assign(UI, {
       "حرب البطاقات 🃏",
       hero.name + " · " + (ACT_NAMES[s.act] || "") + (s.endless ? " · دورة " + s.cycle : ""),
       "النتيجة: " + fmt(s.score || 0) + (diff && diff.id !== "normal" ? " · " + diff.name : ""),
-      "القتلات: " + (s.kills || 0) + (s.relics ? " · الآثار: " + s.relics : ""),
+      "القتلات: " + (s.kills || 0) + (s.relics ? " · الآثار: " + s.relics : "") +
+        (s.stats && s.stats.damageDealt ? " · الضرر: " + fmt(s.stats.damageDealt) : ""),
       (s.win ? "أنهيت الفصول الثلاثة" : "سقطت في الرمال"),
       "العبها: https://mohamedelsayed16399-bit.github.io/harb-el-cards/"
     ];
@@ -1330,6 +1347,10 @@ Object.assign(UI, {
         '<div class="stat-box"><div class="k">أبعد طابق</div><div class="v">' + (m.bestFloor || 0) + '</div></div>' +
         '<div class="stat-box"><div class="k">إجمالي القتلات</div><div class="v">' + (m.kills || 0) + '</div></div>' +
         '<div class="stat-box"><div class="k">آخر نتيجة</div><div class="v">' + fmt((m.lastRun && m.lastRun.score) || 0) + '</div></div>' +
+        '<div class="stat-box"><div class="k">إجمالي الضرر</div><div class="v">' + fmt(m.totalDamage || 0) + '</div></div>' +
+        '<div class="stat-box"><div class="k">إجمالي البطاقات</div><div class="v">' + fmt(m.totalCards || 0) + '</div></div>' +
+        '<div class="stat-box"><div class="k">إجمالي الأدوار</div><div class="v">' + fmt(m.totalTurns || 0) + '</div></div>' +
+        '<div class="stat-box"><div class="k">أعلى ضربة</div><div class="v">' + fmt(m.bestHit || 0) + '</div></div>' +
       '</div>' +
       '<div class="stats-section-title">الإنجازات (' + Object.keys(m.achievements || {}).length + '/' + ACHIEVEMENTS.length + ')</div>' +
       '<div class="ach-grid">' + ACHIEVEMENTS.map(a => {
