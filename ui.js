@@ -143,6 +143,7 @@ const UI = {
       case "leave-shop": this.leaveShop(); break;
       case "pick-hero": this.heroPick = el.getAttribute("data-hero"); this.renderHeroSelect(); Sfx.play("click"); break;
       case "pick-diff": G.setDifficulty(el.getAttribute("data-diff")); this.renderHeroSelect(); Sfx.play("click"); break;
+      case "pick-pact": this.choosePact(el.getAttribute("data-pact")); break;
       case "close-modal": this.closeModal(); break;
       case "abandon-run": this.confirmAbandon(); break;
       case "save-quit": this.saveAndQuit(); break;
@@ -361,6 +362,7 @@ const UI = {
     if (kind === "heal") Sfx.play("heal");
     if (kind === "relic" || kind === "upgrade") Sfx.play("upgrade");
     root.appendChild(el);
+    while (root.children.length > 3) root.removeChild(root.firstChild);
     setTimeout(() => { el.classList.add("is-out"); setTimeout(() => el.remove(), 320); }, 1500);
   },
 
@@ -848,14 +850,9 @@ Object.assign(UI, {
     const rw = this.rewards;
     this.rewards = null;
     if (!G.run) { this.renderEnd(G.lastRunSummary); return; }
-    if (rw && rw.boss && rw.act >= 3 && !G.run.endless){
-      this.showEndlessChoice();
-      return;
-    }
     if (rw && rw.boss){
-      G.finishAct();
-      this.show("map");
-      this.toast("الفصل " + G.run.act + ": " + (ACT_NAMES[G.run.act] || ""), "relic");
+      this.pendingBossAct = rw.act;
+      this.showPactChoice();
       return;
     }
     G.completeNode();
@@ -1086,6 +1083,50 @@ Object.assign(UI, {
     this.show("map");
   },
 
+  achievementUnlocked(a){
+    this.toast("🏆 إنجاز: " + a.name, "relic");
+    Sfx.play("upgrade");
+    this.vibrate(25);
+  },
+
+  showPactChoice(){
+    const run = G.run;
+    if (!run) return;
+    const taken = run.pacts || [];
+    const pool = PACTS.filter(p => taken.indexOf(p.id) < 0);
+    const picks = [];
+    while (picks.length < 3 && pool.length){
+      const i = Math.floor(G.rng.next() * pool.length);
+      picks.push(pool.splice(i, 1)[0]);
+    }
+    const html = '<p class="reward-note">الزعيم سقط. اختر عهداً يبقى معك حتى نهاية الرحلة.</p>' +
+      '<div class="pact-list">' + picks.map(p =>
+        '<button class="pact-card" data-action="pick-pact" data-pact="' + p.id + '">' +
+          '<div class="pact-glyph">' + p.glyph + '</div>' +
+          '<div class="pact-body"><div class="pact-name">' + p.name + '</div><div class="pact-desc">' + p.desc + '</div></div>' +
+        '</button>').join("") + '</div>';
+    this.modal("عهد الزعيم", html);
+    Sfx.play("upgrade");
+  },
+
+  choosePact(id){
+    if (!G.run) return;
+    G.applyPact(id);
+    this.closeModal();
+    const pact = PACTS.filter(p => p.id === id)[0];
+    if (pact) this.toast("عهد: " + pact.name, "relic");
+    Sfx.play("upgrade");
+    const act = this.pendingBossAct || 0;
+    this.pendingBossAct = 0;
+    if (act >= 3 && !G.run.endless){
+      this.showEndlessChoice();
+      return;
+    }
+    G.finishAct();
+    this.show("map");
+    this.toast("الفصل " + G.run.act + ": " + (ACT_NAMES[G.run.act] || ""), "relic");
+  },
+
   renderEnd(summary){
     this.show("end");
     const body = this.$("end-body");
@@ -1154,6 +1195,14 @@ Object.assign(UI, {
         '<div class="stat-box"><div class="k">إجمالي القتلات</div><div class="v">' + (m.kills || 0) + '</div></div>' +
         '<div class="stat-box"><div class="k">آخر نتيجة</div><div class="v">' + fmt((m.lastRun && m.lastRun.score) || 0) + '</div></div>' +
       '</div>' +
+      '<div class="stats-section-title">الإنجازات (' + Object.keys(m.achievements || {}).length + '/' + ACHIEVEMENTS.length + ')</div>' +
+      '<div class="ach-grid">' + ACHIEVEMENTS.map(a => {
+        const on = !!(m.achievements && m.achievements[a.id]);
+        return '<div class="ach' + (on ? " on" : "") + '">' +
+          '<div class="ach-glyph">' + (on ? a.glyph : "🔒") + '</div>' +
+          '<div class="ach-body"><div class="ach-name">' + a.name + '</div><div class="ach-desc">' + a.desc + '</div></div>' +
+        '</div>';
+      }).join("") + '</div>' +
       '<div class="stats-section-title">حسب المقاتل</div>' + heroRows +
       '<div class="stats-section-title">تحدي اليوم</div>' + dailyRows +
       '<button class="btn btn-ghost btn-wide" data-action="reset-meta" style="margin-top:10px">مسح الإحصائيات</button>';
