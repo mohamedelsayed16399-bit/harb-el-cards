@@ -770,3 +770,43 @@ b{font-weight:700}
 .bmove-fx{color:#c9bff0;letter-spacing:.2px;direction:ltr}
 .bmove-locked{color:var(--muted);font-size:.64rem;justify-content:flex-start}
 .bestiary-act-count{color:var(--muted);font-weight:600;font-size:.72rem}
+
+/* ---------- الموسوعة ---------- */
+.lib-tabs{display:flex;gap:8px;padding:2px 12px 6px;flex:0 0 auto}
+.lib-chip{
+  font-family:inherit;font-size:.72rem;font-weight:700;color:#cfc6e4;cursor:pointer;
+  background:rgba(255,255,255,.04);border:1px solid var(--line-2);border-radius:999px;
+  padding:5px 10px;white-space:nowrap;
+}
+.lib-chip.is-on{background:rgba(232,182,76,.16);border-color:rgba(232,182,76,.55);color:#ffe6a8}
+.lib-filters{padding:0 12px 4px;flex:0 0 auto}
+.lib-filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.lib-filter-row .lib-chip{font-size:.66rem;padding:4px 9px}
+.lib-body{flex:1 1 auto;overflow-y:auto;padding:4px 12px 22px;display:flex;flex-direction:column;gap:6px}
+.lib-row{
+  display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:11px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line-2);
+}
+.lib-row.type-attack{border-right:3px solid rgba(224,83,72,.6)}
+.lib-row.type-skill{border-right:3px solid rgba(90,169,230,.6)}
+.lib-row.type-power{border-right:3px solid rgba(232,182,76,.6)}
+.lib-row.type-curse{border-right:3px solid rgba(160,106,106,.7)}
+.lib-cost{
+  flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  font-size:.72rem;font-weight:800;color:#ffe6a8;background:rgba(232,182,76,.14);
+  border:1px solid rgba(232,182,76,.35);
+}
+.lib-glyph{flex:0 0 auto;width:26px;text-align:center;font-size:1.1rem}
+.lib-main{flex:1 1 auto;min-width:0}
+.lib-name{font-weight:800;font-size:.8rem;color:#f0e9dc}
+.lib-hero{font-size:.72rem;opacity:.85}
+.lib-text{font-size:.68rem;color:#cfc6e4;line-height:1.45;margin-top:2px}
+.lib-text b{color:#ffe0b0}
+.lib-up{font-size:.66rem;color:#9fe6c8;line-height:1.4;margin-top:2px}
+.lib-up-tag{
+  font-size:.56rem;font-weight:800;padding:0 5px;border-radius:5px;color:#0f2419;
+  background:#7fd8a8;margin-left:2px;
+}
+.lib-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.lib-rar{font-size:.58rem;font-weight:800}
+.lib-type{font-size:.56rem;color:var(--muted);white-space:nowrap}
