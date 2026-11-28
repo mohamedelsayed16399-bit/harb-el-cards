@@ -1,0 +1,17 @@
+{
+  "name": "حرب البطاقات — لعبة بطاقات روغ لايك",
+  "short_name": "حرب البطاقات",
+  "description": "لعبة بطاقات عربية بأسلوب الروغ‑لايك: ابنِ مجموعتك، اجمع الآثار، واجه الأعداء والزعماء، واكسر حدود الوضع اللانهائي وتحدي اليوم.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0910",
+  "theme_color": "#0b0910",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
