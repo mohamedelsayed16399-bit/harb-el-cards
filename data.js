@@ -657,7 +657,7 @@ const EVENTS = [
     text:"صندوقٌ حديدي في الرمال، قفله مكسور لكن غطاءه مثقّل بالحجارة. شيءٌ ما بداخله يتحرك.",
     choices:[
       { label:"افتحه بحذر", hint:"50% أثر، و50% فخ يفقدك 10 نقاط حياة",
-        effect:(run,g)=> { if(g.rng() < 0.5) { const r=g.pickRelic(); if(r) g.gainRelic(r); } else { g.run.hp = Math.max(1, g.run.hp-10); g.toast("فخ! فقدت 10 نقاط حياة"); } } },
+        effect:(run,g)=> { if(g.rng.next() < 0.5) { const r=g.pickRelic(); if(r) g.gainRelic(r); } else { g.run.hp = Math.max(1, g.run.hp-10); g.toast("فخ! فقدت 10 نقاط حياة"); } } },
       { label:"اكسره بالحجارة من بعيد", hint:"اكسب 30 ذهباً", effect:(run,g)=> { g.gold(30); } }
     ]
   },
@@ -679,3 +679,167 @@ const EVENTS = [
     ]
   }
 ];
+
+/* =========================================================
+   الجولة الثانية — إضافات
+   ========================================================= */
+
+/* ---------------- مستويات الصعوبة ---------------- */
+const DIFFICULTIES = {
+  easy:   { id:"easy",   name:"مبتدئ", glyph:"🌤", color:"#7fd6a2",
+            desc:"حياة أكثر، أعداء أضعف، وجرعة شفاء في البداية.",
+            hpMul:1.15, enemyHpMul:0.85, enemyDmgMul:0.9, goldMul:1, scoreMul:0.8, startPotions:["healPotion"] },
+  normal: { id:"normal", name:"عادي",  glyph:"⚖️", color:"#e8b64c",
+            desc:"التوازن الأصلي للعبة.",
+            hpMul:1, enemyHpMul:1, enemyDmgMul:1, goldMul:1, scoreMul:1, startPotions:[] },
+  hard:   { id:"hard",   name:"خبير",  glyph:"🔥", color:"#e0644a",
+            desc:"أعداء أقوى وأشرس، ذهب أكثر، ونقاط أعلى.",
+            hpMul:0.92, enemyHpMul:1.18, enemyDmgMul:1.15, goldMul:1.15, scoreMul:1.35, startPotions:[] }
+};
+
+/* ---------------- بطاقات جديدة ---------------- */
+C({ id:"sandBlast", name:"عصف الرمل", type:"attack", cost:1, rarity:"common", hero:"any", target:"enemy", glyph:"🌪",
+  text:(l,g)=>{const d=7+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>هشاشة</span> " + (1+(l?1:0)) + ".";},
+  play:(g,t,l)=>{ g.atk(t, 7+(l?3:0)); g.status(t,"vuln",1+(l?1:0)); } });
+
+C({ id:"twinStrike", name:"ضربتان", type:"attack", cost:1, rarity:"common", hero:"any", target:"enemy", glyph:"⚔",
+  text:(l,g)=>{const d=4+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً مرتين.";},
+  play:(g,t,l)=>{ g.atk(t, 4+(l?2:0), 2); } });
+
+C({ id:"whirlingSand", name:"زوبعة", type:"skill", cost:1, rarity:"common", hero:"any", target:"none", glyph:"🌀",
+  text:(l,g)=> "اكسب " + bv(g,4+(l?2:0)) + " درعاً وطبّق <span class='kw'>وهن</span> 1 على كل الأعداء.",
+  play:(g,t,l)=>{ g.block(4+(l?2:0)); g.statusAll("weak",1); } });
+
+C({ id:"mirrorImage", name:"صورة مرآة", type:"skill", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"🪞",
+  text:(l,g)=> "اكسب " + bv(g,7+(l?3:0)) + " درعاً واسحب بطاقة.",
+  play:(g,t,l)=>{ g.block(7+(l?3:0)); g.draw(1); } });
+
+C({ id:"oasis", name:"واحة", type:"skill", cost:1, rarity:"rare", hero:"any", target:"none", glyph:"🌴", exhaust:true,
+  text:(l)=> "استعد <b>" + (9+(l?4:0)) + "</b> نقطة حياة.",
+  play:(g,t,l)=>{ g.heal(9+(l?4:0)); } });
+
+C({ id:"bloodRite", name:"طقس الدم", type:"skill", cost:0, rarity:"rare", hero:"any", target:"none", glyph:"🩸", exhaust:true,
+  text:(l)=> "افقد 4 نقاط حياة، اكسب <b>2</b> طاقة واسحب <b>" + (2+(l?1:0)) + "</b> بطاقات.",
+  play:(g,t,l)=>{ g.run.hp = Math.max(1, g.run.hp - 4); g.energy(2); g.draw(2+(l?1:0)); } });
+
+C({ id:"purify", name:"تطهّر", type:"skill", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"💧", exhaust:true,
+  text:()=> "أزل <span class='kw'>وهن</span> و<span class='kw'>هشاشة</span> و<span class='kw'>سم</span> و<span class='kw'>حرق</span> عنك، واستعد 4 نقاط حياة.",
+  play:(g)=>{ const s=g.combat.player.statuses; ["weak","vuln","poison","burn"].forEach(k=>{ s[k]=0; }); g.heal(4); } });
+
+/* المحارب */
+C({ id:"ram", name:"صدمة الدرع", type:"attack", cost:1, rarity:"uncommon", hero:"warrior", target:"enemy", glyph:"🛡",
+  text:(l)=> "ألحق ضرراً يساوي درعك الحالي" + (l?" مضروباً في 1.5":"") + ".",
+  play:(g,t,l)=>{ const b=g.combat.player.block || 0; const d = l ? Math.round(b*1.5) : b; if (d>0) g.atk(t, d); else g.toast("لا درع لديك الآن"); } });
+
+C({ id:"ironWill", name:"إرادة الحديد", type:"power", cost:2, rarity:"rare", hero:"warrior", target:"none", glyph:"⛓",
+  text:(l)=> "اكسب <span class='kw'>قوة</span> <b>" + (2+(l?1:0)) + "</b> و<span class='kw'>رشاقة</span> <b>2</b> بشكل دائم، واستعد <b>6</b> نقاط حياة.",
+  play:(g,t,l)=>{ g.status("player","str",2+(l?1:0)); g.status("player","dex",2); g.heal(6); } });
+
+/* الحكيم */
+C({ id:"focus", name:"تركيز", type:"skill", cost:0, rarity:"common", hero:"mage", target:"none", glyph:"💠", exhaust:true,
+  text:(l)=> "اسحب <b>" + (2+(l?1:0)) + "</b> بطاقات.",
+  play:(g,t,l)=>{ g.draw(2+(l?1:0)); } });
+
+C({ id:"emberBurst", name:"انفجار الجمر", type:"attack", cost:2, rarity:"uncommon", hero:"mage", target:"enemy", glyph:"🔥",
+  text:(l,g)=>{const d=11+(l?4:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>حرق</span> " + (3+(l?2:0)) + ".";},
+  play:(g,t,l)=>{ g.atk(t, 11+(l?4:0)); g.status(t,"burn",3+(l?2:0)); } });
+
+C({ id:"acidRain", name:"مطر حمضي", type:"attack", cost:2, rarity:"rare", hero:"mage", target:"none", glyph:"☔",
+  text:(l,g)=>{const d=6+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً لكل الأعداء وطبّق <span class='kw'>سم</span> " + (3+(l?1:0)) + ".";},
+  play:(g,t,l)=>{ g.atkAll(6+(l?2:0)); g.statusAll("poison",3+(l?1:0)); } });
+
+/* الظل */
+C({ id:"venomDagger", name:"خنجر السم", type:"attack", cost:1, rarity:"common", hero:"rogue", target:"enemy", glyph:"🗡",
+  text:(l,g)=>{const d=4+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>سم</span> " + (3+(l?2:0)) + ".";},
+  play:(g,t,l)=>{ g.atk(t, 4+(l?2:0)); g.status(t,"poison",3+(l?2:0)); } });
+
+C({ id:"backstab", name:"طعنة الغدر", type:"attack", cost:1, rarity:"uncommon", hero:"rogue", target:"enemy", glyph:"🔪",
+  text:(l,g)=>{const d=8+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً. إن كان العدو بكامل حياته ألحق <b>" + (5+(l?3:0)) + "</b> ضرراً إضافياً.";},
+  play:(g,t,l)=>{ const full = t && t.hp >= t.maxHp; g.atk(t, (8+(l?3:0)) + (full ? 5+(l?3:0) : 0)); } });
+
+C({ id:"shadowDance", name:"رقصة الظل", type:"power", cost:2, rarity:"rare", hero:"rogue", target:"none", glyph:"🌑",
+  text:(l)=> "في بداية كل دور، اكسب <b>" + (3+(l?2:0)) + "</b> درعاً واسحب <b>1</b> بطاقة.",
+  play:(g,t,l)=>{ g.addPower({ id:"shadowDance", name:"رقصة الظل", glyph:"🌑", turnStart:(c)=>{ c.block(3+(l?2:0)); c.draw(1); } }); } });
+
+/* ---------------- آثار جديدة ---------------- */
+R({ id:"dustCloak", name:"عباءة الغبار", glyph:"🧥", rarity:"common",
+  desc:"ابدأ كل معركة برشاقة 1.", combatStart:(g)=> g.status("player","dex",1) });
+R({ id:"hunterCharm", name:"تميمة القنّاص", glyph:"🎯", rarity:"common",
+  desc:"ابدأ كل معركة بتطبيق هشاشة 1 على كل الأعداء.",
+  combatStart:(g)=> g.aliveEnemies().forEach(e=>g.status(e,"vuln",1)) });
+R({ id:"stoneHeart", name:"قلب من حجر", glyph:"🪨", rarity:"uncommon",
+  desc:"زد حياتك القصوى 8 عند الالتقاط واستعد 8 نقاط حياة.",
+  onPickup:(run)=> { run.maxHp += 8; run.hp += 8; } });
+R({ id:"serpentFang", name:"ناب الأفعى", glyph:"🐍", rarity:"rare",
+  desc:"هجماتك تطبّق 2 حرق.", attackBurn:2 });
+R({ id:"mirageVeil", name:"حجاب السراب", glyph:"🌫️", rarity:"rare",
+  desc:"ابدأ كل معركة بـ 8 درع وبطاقة إضافية.",
+  combatStart:(g)=> { g.block(8); g.draw(1); } });
+R({ id:"phoenixFeather", name:"ريشة العنقاء", glyph:"🪶", rarity:"rare",
+  desc:"بعد كل معركة، استعد 8 نقاط حياة.",
+  combatEnd:(g)=> g.heal(8) });
+
+/* ---------------- جرعات جديدة ---------------- */
+P({ id:"swiftPotion", name:"شراب العجلة", glyph:"⚡", rarity:"uncommon", target:"none",
+  desc:"اكسب 1 طاقة واسحب 2 بطاقات.", use:(g)=>{ g.energy(1); g.draw(2); } });
+P({ id:"thornPotion", name:"قارورة الأشواك", glyph:"🌵", rarity:"uncommon", target:"none",
+  desc:"اكسب 4 أشواك.", use:(g)=> g.status("player","thorns",4) });
+P({ id:"venomFlask", name:"قارورة السموم", glyph:"🧪", rarity:"rare", target:"none",
+  desc:"طبّق 5 سم على كل الأعداء.", use:(g)=> g.statusAll("poison",5) });
+
+/* ---------------- أعداء جدد ---------------- */
+E({ id:"jackal", name:"ابن آوى", glyph:"🐺", hp:[24,28], tier:"normal", act:1,
+  moves:{ bite:{ name:"عضّة", dmg:8 }, howl:{ name:"عواء", str:2, block:4 }, rend:{ name:"تمزيق", dmg:4, times:2 } },
+  ai:(e,t,r)=> { if (e.turn===0) return "howl"; const p=r(); return p<0.55 ? "bite" : "rend"; } });
+
+E({ id:"sandWisp", name:"وَمَض الرمل", glyph:"💨", hp:[20,24], tier:"normal", act:1,
+  moves:{ gust:{ name:"عصف", dmg:5, weak:1 }, swirl:{ name:"دوامة", dmg:3, times:3 }, fade:{ name:"تلاشٍ", block:7 } },
+  ai:(e,t,r)=> { const p=r(); return p<0.45 ? "gust" : p<0.8 ? "swirl" : "fade"; } });
+
+E({ id:"leech", name:"علق النيل", glyph:"🐛", hp:[34,40], tier:"normal", act:2,
+  moves:{ drain:{ name:"امتصاص", dmg:8, heal:6 }, toxin:{ name:"إفراز", poison:4 }, coil:{ name:"التفاف", block:8, dmg:4 } },
+  ai:(e,t,r)=> { const p=r(); if (e.hp < e.maxHp*0.5 && p<0.5) return "drain"; return p<0.45 ? "toxin" : p<0.8 ? "drain" : "coil"; } });
+
+E({ id:"waterPriest", name:"كاهن الماء", glyph:"🧜", hp:[38,44], tier:"normal", act:2,
+  moves:{ bolt:{ name:"سهم ماء", dmg:9 }, bless:{ name:"بركة", allyBlock:8 }, curse:{ name:"لعنة الغرق", dmg:5, vuln:1 } },
+  ai:(e,t,r)=> { const p=r(); return p<0.45 ? "bolt" : p<0.7 ? "bless" : "curse"; } });
+
+E({ id:"mirageDancer", name:"راقصة السراب", glyph:"💃", hp:[46,52], tier:"normal", act:3,
+  moves:{ spin:{ name:"دوران", dmg:6, times:2 }, dazzle:{ name:"بهاء", weak:2, dmg:4 }, veil:{ name:"حجاب", block:12 } },
+  ai:(e,t,r)=> { const p=r(); return p<0.5 ? "spin" : p<0.78 ? "dazzle" : "veil"; } });
+
+E({ id:"sandWorm", name:"دودة الرمال", glyph:"🪱", hp:[58,64], tier:"normal", act:3,
+  moves:{ swallow:{ name:"بلع", dmg:17 }, burrow:{ name:"حفر", block:14 }, thrash:{ name:"تخبّط", dmg:7, times:2 } },
+  ai:(e,t,r)=> { if (e.turn%3===0) return "burrow"; const p=r(); return p<0.5 ? "swallow" : "thrash"; } });
+
+/* ضمّ الأعداء الجدد إلى مجموعات المواجهات */
+ENCOUNTERS[1].normal.push(["jackal"], ["sandWisp","sandWisp"], ["jackal","sandWisp"]);
+ENCOUNTERS[2].normal.push(["leech"], ["waterPriest"], ["leech","waterPriest"]);
+ENCOUNTERS[3].normal.push(["mirageDancer"], ["sandWorm"], ["mirageDancer","mirageDancer"]);
+
+/* ---------------- أحداث جديدة ---------------- */
+EVENTS.push({
+  id:"desertCaravan", title:"قافلة تجارية", glyph:"🐪",
+  text:"قافلةٌ من ثلاثين جملاً تعبر الرمال، أجراسها تُسمع قبل أن تُرى. زعيمها ينظر إليك، ثم إلى سيفك.",
+  choices:[
+    { label:"احمِ القافلة حتى الغروب", hint:"افقد 8 نقاط حياة واكسب 45 ذهباً",
+      effect:(run,g)=> { g.run.hp = Math.max(1, g.run.hp - 8); g.gold(45); } },
+    { label:"اجلس معهم على النار", hint:"استعد 14 نقطة حياة",
+      effect:(run,g)=> { g.heal(14); } },
+    { label:"بادلهم حكاياتك بجرعة", hint:"جرعة عشوائية",
+      effect:(run,g)=> { g.gainRandomPotion(); } }
+  ]
+});
+
+EVENTS.push({
+  id:"sunkenLibrary", title:"مكتبة غارقة", glyph:"📚",
+  text:"قاعةٌ تحت الماء، رفوفها لم تمسّها الرطوبة. مخطوطاتٌ تتوهج بلون العسل، وصفحاتها تهمس حين تلمسها.",
+  choices:[
+    { label:"اقرأ مخطوطاً واحداً", hint:"طوّر بطاقة",
+      effect:(run,g)=> { g.upgradeCardPrompt(); } },
+    { label:"احمل الرف كله للبائع", hint:"اكسب 40 ذهباً",
+      effect:(run,g)=> { g.gold(40); } },
+    { label:"ألقِ بطاقة في النار المقدسة", hint:"أزل بطاقة من مهملك",
+      effect:(run,g)=> { if (g.removeCardPrompt) g.removeCardPrompt(); } }
+  ]
+});
