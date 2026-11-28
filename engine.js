@@ -420,6 +420,10 @@ Object.assign(G, {
     if (isPlayer){
       this.run.hp -= dmg;
       this.fx("dmg", "player", dmg);
+      if (!c.firstHitTaken){
+        c.firstHitTaken = true;
+        c.powers.forEach(pw => { if (pw.firstHit) { try { pw.firstHit(this, dmg, opts.src); } catch(err){} } });
+      }
       if (this.run.hp <= 0){ this.run.hp = 0; this.defeat(); return dmg; }
     } else {
       holder.hp -= dmg;
@@ -610,7 +614,7 @@ Object.assign(G, {
     }
     if (p.regen > 0) this.heal(p.regen);
     if (this.run.hp <= 0) return;
-    c.energy = c.maxEnergy;
+    c.energy = c.maxEnergy + (first ? this.relicSum("startEnergy") : 0);
     const healPerTurn = this.relicSum("turnStartHeal");
     if (healPerTurn > 0) this.heal(healPerTurn);
     c.cardsPlayedThisTurn = 0;
@@ -676,7 +680,7 @@ Object.assign(G, {
       for (let i = 0; i < times; i++){
         if (this.run.hp <= 0) break;
         const d = this.enemyAtkValue(e, it.dmg);
-        this.damage("player", d, { attack: true });
+        this.damage("player", d, { attack: true, src: e });
         const thorns = c.player.statuses.thorns;
         if (thorns > 0 && e.alive) this.damage(e, thorns, { pierce: true });
       }
@@ -726,7 +730,7 @@ Object.assign(G, {
   onEnemyDeath(e){
     this.run.kills++;
     if (e.tier === "elite") this.run.elites++;
-    if (this.hasRelic("bloodAmulet")) this.heal(4);
+    this.run.relics.forEach(rid => { const r = RELICS[rid]; if (r && r.enemyKilled) { try { r.enemyKilled(this, e); } catch(err){} } });
     this.log(e.name + " سقط");
   },
 
@@ -1207,4 +1211,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-       }
+}
