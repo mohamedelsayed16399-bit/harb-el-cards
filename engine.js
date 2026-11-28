@@ -86,7 +86,8 @@ const G = {
   bestiarySeen(){ return Object.keys((this.meta && this.meta.bestiary) || {}).filter(id => ENEMIES[id]); },
   loadSettings(){
     try { this.settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || null; } catch(e){ this.settings = null; }
-    if (!this.settings) this.settings = { sound: true, vibrate: true, fast: false };
+    if (!this.settings) this.settings = { sound: true, vibrate: true, fast: false, advisor: true };
+    if (this.settings.advisor === undefined) this.settings.advisor = true;
     return this.settings;
   },
   saveSettings(){ try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings)); } catch(e){} },
@@ -1248,4 +1249,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-    }
+                                                                   }
