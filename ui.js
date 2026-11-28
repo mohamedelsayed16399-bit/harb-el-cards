@@ -284,7 +284,8 @@ const UI = {
         '<span class="hud-chip gold">🪙 ' + run.gold + '</span>' +
         '<span class="hud-chip">' + hero.glyph + ' ' + hero.name + '</span>' +
         (run.cycle > 1 ? '<span class="hud-chip" style="color:#c9a7ff">♾️ دورة ' + run.cycle + '</span>' : '') +
-        (function(){ const d = DIFFICULTIES[run.difficulty]; return d && d.id !== "normal" ? '<span class="hud-chip" style="color:' + d.color + '">' + d.glyph + ' ' + d.name + '</span>' : ''; })();
+        (function(){ const d = DIFFICULTIES[run.difficulty]; return d && d.id !== "normal" ? '<span class="hud-chip" style="color:' + d.color + '">' + d.glyph + ' ' + d.name + '</span>' : ''; })() +
+        (run.pacts || []).map(pid => { const p = PACTS.filter(x => x.id === pid)[0]; return p ? '<span class="hud-chip" title="' + p.name + ': ' + p.desc + '">' + p.glyph + ' ' + p.name + '</span>' : ''; }).join("");
     }
     const floorsEl = this.$("map-floors");
     if (!floorsEl) return;
