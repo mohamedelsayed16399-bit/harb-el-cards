@@ -186,6 +186,20 @@ const UI = {
     }
     const daily = this.$("daily-seed-label");
     if (daily) daily.textContent = todayKey();
+    const streak = this.$("home-streak");
+    if (streak){
+      const m = G.meta || {};
+      const best = (m.daily && m.daily[todayKey()]) || 0;
+      const days = m.dailyStreak || 0;
+      if (days > 0 && best > 0){
+        streak.textContent = "🔥 سلسلة " + days + " يوم · أفضل نتيجة اليوم " + fmt(best);
+      } else if (days > 0){
+        streak.textContent = "🔥 سلسلة " + days + " يوم — العب اليوم لتحافظ عليها";
+      } else {
+        streak.textContent = "";
+      }
+      streak.hidden = !streak.textContent;
+    }
   },
 
   /* ---------------- اختيار المقاتل ---------------- */
@@ -413,12 +427,29 @@ const UI = {
   },
 
   openHelp(){
+    const kw = Object.keys(KEYWORDS).filter(k => k !== "exhaust" && k !== "retain").map(k => {
+      const d = KEYWORDS[k];
+      return '<div class="help-kw"><span class="help-kw-icon">' + d.icon + '</span><span><b>' + d.name + '</b> — ' + d.desc + '</span></div>';
+    }).join("");
+    const diffs = Object.keys(DIFFICULTIES).map(id => {
+      const d = DIFFICULTIES[id];
+      return '<div class="help-kw"><span class="help-kw-icon">' + d.glyph + '</span><span><b>' + d.name + '</b> — ' + d.desc + '</span></div>';
+    }).join("");
     const body =
-      '<div class="kv"><span class="k">1</span><span>اضغط على البطاقة ثم على العدو لاستخدامها. اضغط البطاقة مرة أخرى لتلعبها إن لم تحتج هدفاً.</span></div>' +
-      '<div class="kv"><span class="k">2</span><span>كل بطاقة تستهلك طاقة. طاقتك تُعاد في بداية كل دور.</span></div>' +
-      '<div class="kv"><span class="k">3</span><span>الدرع يمتص الضرر ويختفي في بداية دورك التالي — اجمع درعاً قبل هجمات العدو الكبيرة.</span></div>' +
-      '<div class="kv"><span class="k">4</span><span>انظر إلى نيّة العدو فوق رأسه: رقم السيف = الضرر القادم، والدرع = كم سيتحصّن.</span></div>' +
-      '<div class="kv"><span class="k">5</span><span>في نهاية المعركة اختر بطاقة تنضم لمجموعتك، وفي المخيم طوّر بطاقة أو استرح.</span></div>' +
+      '<div class="help-sec">الأساسيات</div>' +
+      '<div class="kv"><span class="k">1</span><span>اضغط البطاقة ثم العدو لاستخدامها. اضغط البطاقة مرة أخرى لتلعبها إن لم تحتج هدفاً.</span></div>' +
+      '<div class="kv"><span class="k">2</span><span>كل بطاقة تستهلك طاقة، وطاقتك تُعاد في بداية كل دور.</span></div>' +
+      '<div class="kv"><span class="k">3</span><span>الدرع يمتص الضرر ويختفي في بداية دورك التالي — اجمع درعاً قبل الهجمات الكبيرة.</span></div>' +
+      '<div class="kv"><span class="k">4</span><span>نيّة العدو فوق رأسه: رقم السيف = الضرر القادم، والدرع = كم سيتحصّن.</span></div>' +
+      '<div class="kv"><span class="k">5</span><span>بعد كل معركة اختر بطاقة لمجموعتك، وفي المخيم طوّر بطاقة أو استرح.</span></div>' +
+      '<div class="help-sec">الحالات</div>' + kw +
+      '<div class="help-sec">الصعوبة</div>' + diffs +
+      '<div class="help-sec">بعد كل زعيم</div>' +
+      '<div class="kv"><span class="k">🏆</span><span>تختار عهداً دائماً للرحلة: قوة أو درع أو طاقة أو حياة أو ذهب أو سحب. العهد يبقى حتى النهاية.</span></div>' +
+      '<div class="help-sec">أبعد من ذلك</div>' +
+      '<div class="kv"><span class="k">♾️</span><span>بعد الزعيم الثالث تبدأ دورة جديدة بأعداء أقوى ونقاط أعلى — استمر حتى تسقط.</span></div>' +
+      '<div class="kv"><span class="k">📅</span><span>تحدي اليوم يستخدم نفس البذرة لكل اللاعبين. العب كل يوم لتزيد سلسلتك.</span></div>' +
+      '<div class="kv"><span class="k">🏅</span><span>هناك ' + ACHIEVEMENTS.length + ' إنجازاً تُفتح مع تقدمك وتُحفظ على جهازك.</span></div>' +
       '<p class="reward-note">الفوز يحتاج ترتيب مجموعتك، لا الضغط السريع.</p>';
     this.modal("كيف تلعب", body);
   },
