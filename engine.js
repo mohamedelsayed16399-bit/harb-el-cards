@@ -210,7 +210,7 @@ const G = {
     if (floor >= 3 && r < 0.13) return "elite";
     if (r < 0.50) return "combat";
     if (r < 0.68) return "event";
-    if (r < 0.78) return "shop";
+    if (r < 0.80) return "shop";
     if (r < 0.92) return "rest";
     return "treasure";
   },
@@ -810,9 +810,9 @@ Object.assign(G, {
   buildRewards(kind){
     const run = this.run;
     let gold = 0, cards = 0, potionChance = 0;
-    if (kind === "elite"){ gold = this.rng.int(30, 42); cards = 3; potionChance = 0.65; }
-    else if (kind === "boss"){ gold = this.rng.int(65, 85); cards = 3; potionChance = 1; }
-    else { gold = this.rng.int(13, 21); cards = 3; potionChance = 0.36; }
+    if (kind === "elite"){ gold = this.rng.int(34, 48); cards = 3; potionChance = 0.65; }
+    else if (kind === "boss"){ gold = this.rng.int(70, 92); cards = 3; potionChance = 1; }
+    else { gold = this.rng.int(15, 24); cards = 3; potionChance = 0.36; }
     cards += this.relicSum("rewardCards");
     const rewards = {
       kind: kind,
@@ -929,7 +929,7 @@ Object.assign(G, {
     const rng = this.rng;
     const cards = this.pickRewardCards(5, 10).map(id => {
       const def = CARDS[id];
-      let price = def.rarity === "rare" ? rng.int(130, 170) : def.rarity === "uncommon" ? rng.int(75, 105) : rng.int(45, 65);
+      let price = def.rarity === "rare" ? rng.int(115, 150) : def.rarity === "uncommon" ? rng.int(65, 92) : rng.int(40, 56);
       return { id: id, price: price, sold: false };
     });
     const relics = [];
@@ -937,7 +937,7 @@ Object.assign(G, {
       const id = this.pickRelic();
       if (id && relics.every(r => r.id !== id)){
         const def = RELICS[id];
-        const price = def.rarity === "rare" ? rng.int(220, 280) : def.rarity === "uncommon" ? rng.int(160, 200) : rng.int(120, 150);
+        const price = def.rarity === "rare" ? rng.int(190, 240) : def.rarity === "uncommon" ? rng.int(140, 175) : rng.int(100, 130);
         relics.push({ id: id, price: price, sold: false });
       }
     }
@@ -945,10 +945,10 @@ Object.assign(G, {
     for (let i = 0; i < 3; i++){
       const id = this.randomPotionId();
       const def = POTIONS[id];
-      const price = def.rarity === "rare" ? rng.int(80, 100) : def.rarity === "uncommon" ? rng.int(55, 70) : rng.int(38, 50);
+      const price = def.rarity === "rare" ? rng.int(70, 88) : def.rarity === "uncommon" ? rng.int(48, 62) : rng.int(34, 44);
       potions.push({ id: id, price: price, sold: false });
     }
-    const shop = { cards: cards, relics: relics, potions: potions, removalPrice: 75, removalUsed: false };
+    const shop = { cards: cards, relics: relics, potions: potions, removalPrice: 60, removalUsed: false };
     this.run.shop = shop;
     this.saveRun();
     return shop;
@@ -1211,4 +1211,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-}
+    }
