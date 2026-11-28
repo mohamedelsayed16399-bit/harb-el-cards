@@ -980,3 +980,98 @@ R({ id:"desertRose", name:"وردة الصحراء", glyph:"🌹", rarity:"rare"
 R({ id:"ancientCoin", name:"عملة قديمة", glyph:"🪙", rarity:"common",
   desc:"تحصل على 20% ذهب إضافي من كل مصدر.",
   goldMod:0.2 });
+
+/* =========================================================
+   الجولة الرابعة — المقاتل الرابع وأحداث جديدة
+   ========================================================= */
+
+/* ---------------- القنّاص ---------------- */
+HEROES.archer = {
+  id:"archer", name:"القنّاص", title:"عين الصحراء", glyph:"🏹", color:"#d7a14a",
+  hp:70, energy:3, relic:"hawkFeather",
+  desc:"يضرب من بعيد ويفتح ثغرات العدو. يطبّق الهشاشة والوهن ثم يفرغ السهام في اللحظة المناسبة.",
+  style:"هشاشة وسهام",
+  deck:["shot","shot","shot","shot","shot","crouch","crouch","crouch","crouch","aimedShot","huntersMark"]
+};
+
+R({ id:"hawkFeather", name:"ريشة الصقر", glyph:"🪶", rarity:"basic",
+  desc:"ابدأ كل معركة بتطبيق وهن 1 على كل الأعداء.",
+  combatStart:(g)=> g.statusAll("weak",1) });
+
+/* بطاقات أساسية للقنّاص */
+C({ id:"shot", name:"سهم", type:"attack", cost:1, rarity:"basic", hero:"archer", target:"enemy", glyph:"🏹",
+  text:(l,g)=>{const d=5+(l?3:0);return "ألحق " + dv(g,d) + " ضرر.";},
+  play:(g,t,l)=>{ g.atk(t, 5+(l?3:0)); } });
+
+C({ id:"crouch", name:"انخفاض", type:"skill", cost:1, rarity:"basic", hero:"archer", target:"none", glyph:"🌾",
+  text:(l,g)=>{const b=5+(l?3:0);return "اكسب " + bv(g,b) + " درعاً.";},
+  play:(g,t,l)=>{ g.block(5+(l?3:0)); } });
+
+C({ id:"aimedShot", name:"سهم مصوّب", type:"attack", cost:1, rarity:"basic", hero:"archer", target:"enemy", glyph:"🎯",
+  text:(l,g)=>{const d=8+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>هشاشة</span> 1.";},
+  play:(g,t,l)=>{ g.atk(t, 8+(l?3:0)); g.status(t,"vuln",1); } });
+
+C({ id:"huntersMark", name:"علامة الصيّاد", type:"skill", cost:1, rarity:"basic", hero:"archer", target:"enemy", glyph:"🔻",
+  text:(l)=> "طبّق <span class='kw'>هشاشة</span> " + (2+(l?1:0)) + " على عدو واسحب بطاقة.",
+  play:(g,t,l)=>{ g.status(t,"vuln",2+(l?1:0)); g.draw(1); } });
+
+/* بطاقات القنّاص المميزة */
+C({ id:"volley", name:"وابل السهام", type:"attack", cost:2, rarity:"rare", hero:"archer", target:"enemy", glyph:"🏹",
+  text:(l,g)=>{const d=5+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً ثلاث مرات.";},
+  play:(g,t,l)=>{ g.atk(t, 5+(l?2:0), 3); } });
+
+C({ id:"piercingArrow", name:"سهم نافذ", type:"attack", cost:1, rarity:"uncommon", hero:"archer", target:"enemy", glyph:"➡️",
+  text:(l,g)=>{const d=9+(l?4:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>وهن</span> 1.";},
+  play:(g,t,l)=>{ g.atk(t, 9+(l?4:0)); g.status(t,"weak",1); } });
+
+C({ id:"trapWire", name:"سلك الفخ", type:"skill", cost:1, rarity:"uncommon", hero:"archer", target:"none", glyph:"🪤",
+  text:(l,g)=> "اكسب " + bv(g,6+(l?2:0)) + " درعاً و<span class='kw'>أشواك</span> " + (3+(l?1:0)) + ".",
+  play:(g,t,l)=>{ g.block(6+(l?2:0)); g.status("player","thorns",3+(l?1:0)); } });
+
+C({ id:"snipe", name:"قنص", type:"attack", cost:2, rarity:"rare", hero:"archer", target:"enemy", glyph:"🔭",
+  text:(l,g)=>{const d=18+(l?6:0);return "ألحق " + dv(g,d) + " ضرراً. إن كان العدو <span class='kw'>هشّاً</span> اسحب بطاقتين.";},
+  play:(g,t,l)=>{ const vuln = t && t.statuses && t.statuses.vuln > 0; g.atk(t, 18+(l?6:0)); if (vuln) g.draw(2); } });
+
+C({ id:"rainOfArrows", name:"مطر السهام", type:"attack", cost:2, rarity:"uncommon", hero:"archer", target:"none", glyph:"🌧",
+  text:(l,g)=>{const d=5+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً لكل الأعداء وطبّق <span class='kw'>هشاشة</span> 1.";},
+  play:(g,t,l)=>{ g.atkAll(5+(l?2:0)); g.statusAll("vuln",1); } });
+
+/* ---------------- أحداث جديدة ---------------- */
+EVENTS.push({
+  id:"lostCaravan", title:"قافلة تائهة", glyph:"🐫",
+  text:"ثلاثة جمال دائخة وخيمة ممزقة، ورجل يلوّح لك من بعيد. «ضللنا الطريق ثلاثة أيام»، يقول بصوت جاف.",
+  choices:[
+    { label:"دلّهم على الطريق", hint:"استعد 10 نقاط حياة واكسب 20 ذهباً",
+      effect:(run,g)=> { g.heal(10); g.gold(20); } },
+    { label:"خذ مؤونتهم", hint:"اكسب 45 ذهباً وافقد 6 نقاط حياة",
+      effect:(run,g)=> { g.gold(45); g.run.hp = Math.max(1, g.run.hp - 6); } },
+    { label:"اجلس معهم قليلاً", hint:"جرعة عشوائية",
+      effect:(run,g)=> { g.gainRandomPotion(); } }
+  ]
+});
+
+EVENTS.push({
+  id:"cursedWell", title:"بئر ملعون", glyph:"🕳️",
+  text:"بئر حجري في وسط الرمال، ماؤه أسود لكنه صافٍ كالمرآة. حبل قديم ملقى على الحافة، ولا أحد حوله.",
+  choices:[
+    { label:"اشرب من الماء", hint:"50% تستعد 25 نقطة حياة، و50% تفقد 12",
+      effect:(run,g)=> { if (g.rng.next() < 0.5){ g.heal(25); } else { g.run.hp = Math.max(1, g.run.hp - 12); g.toast("الماء مسموم! فقدت 12 نقطة حياة"); } } },
+    { label:"اغتسل واترك بطاقة", hint:"أزل بطاقة من مهملك واستعد 6 نقاط حياة",
+      effect:(run,g)=> { g.heal(6); if (g.removeCardPrompt) g.removeCardPrompt(); } },
+    { label:"ارمِ عملة في البئر", hint:"افقد 15 ذهباً واكسب جرعة",
+      effect:(run,g)=> { if (g.spendGold) g.spendGold(15); else g.run.gold = Math.max(0, g.run.gold - 15); g.gainRandomPotion(); } }
+  ]
+});
+
+EVENTS.push({
+  id:"oldHunter", title:"الصياد العجوز", glyph:"🧓",
+  text:"رجل مسنّ يجلس على صخرة وينحت سهماً من عظم. «كل من مرّ من هنا مات»، يقول دون أن يرفع رأسه، «إلا الذين تعلّموا».",
+  choices:[
+    { label:"تعلّم منه", hint:"طوّر بطاقة",
+      effect:(run,g)=> { g.upgradeCardPrompt(); } },
+    { label:"اسمع حكاياته حتى الفجر", hint:"زد حياتك القصوى 8 واستعد 8",
+      effect:(run,g)=> { g.run.maxHp += 8; g.run.hp += 8; } },
+    { label:"خذ السهم العظمي", hint:"اكسب 35 ذهباً",
+      effect:(run,g)=> { g.gold(35); } }
+  ]
+});
