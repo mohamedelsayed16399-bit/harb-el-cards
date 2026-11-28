@@ -40,7 +40,10 @@
         </button>
         <div class="home-actions-row">
           <button class="btn btn-ghost" data-action="open-stats">الإحصائيات</button>
-          <button class="btn btn-ghost" data-action="open-bestiary">الأرشيف</button>
+          <button class="btn btn-ghost" data-action="open-bestiary">أرشيف الأعداء</button>
+        </div>
+        <div class="home-actions-row">
+          <button class="btn btn-ghost" data-action="open-library">الموسوعة</button>
           <button class="btn btn-ghost" data-action="open-settings">الإعدادات</button>
         </div>
       </div>
@@ -158,6 +161,18 @@
   </section>
 
   <!-- ===================== STATS ===================== -->
+  <section class="screen" id="screen-library">
+    <header class="screen-top">
+      <button class="icon-btn" data-action="go-home" aria-label="رجوع">↩</button>
+      <h2 class="screen-title">الموسوعة</h2>
+      <span class="top-spacer"></span>
+    </header>
+    <div class="lib-tabs" id="lib-tabs"></div>
+    <div class="lib-filters" id="lib-filters"></div>
+    <p class="screen-hint" id="lib-count"></p>
+    <div class="lib-body" id="lib-body"></div>
+  </section>
+
   <section class="screen" id="screen-bestiary">
     <header class="screen-top">
       <button class="icon-btn" data-action="go-home" aria-label="رجوع">↩</button>
