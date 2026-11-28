@@ -130,9 +130,9 @@ C({ id:"cleave", name:"شقّ", type:"attack", cost:1, rarity:"uncommon", hero:"
   text:(l,g)=>{const d=8+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً لكل الأعداء.";},
   play:(g,t,l)=>{ g.atkAll(8+(l?3:0)); } });
 
-C({ id:"shieldBash", name:"صدّة بالدرع", type:"attack", cost:2, rarity:"uncommon", hero:"warrior", target:"enemy", glyph:"🛡️",
-  text:(l)=> "ألحق ضرراً يساوي درعك الحالي"+(l?" مضروباً في 1.5":"")+". لا يزيد عن 30.",
-  play:(g,t,l)=>{ const b=g.combat.player.block; g.raw(t, Math.min(30, Math.floor(b*(l?1.5:1)))); } });
+C({ id:"shieldBash", name:"صدّة بالدرع", type:"attack", cost:1, rarity:"uncommon", hero:"warrior", target:"enemy", glyph:"🛡️",
+  text:(l)=> "ألحق <b>5</b> نقاط ضرر زائداً درعك الحالي"+(l?" مضروباً في 1.5":"")+". لا يزيد عن 24.",
+  play:(g,t,l)=>{ const b=g.combat.player.block; g.raw(t, Math.min(24, 5 + Math.floor(b*(l?1.5:1)))); } });
 
 C({ id:"battleCry", name:"صيحة الحرب", type:"power", cost:1, rarity:"uncommon", hero:"warrior", target:"none", glyph:"📢",
   text:(l)=> "اكسب <span class='kw'>قوة</span> "+(2+(l?1:0))+" بشكل دائم.",
@@ -199,9 +199,9 @@ C({ id:"stormCall", name:"استدعاء العاصفة", type:"attack", cost:2,
   text:(l,g)=> "ألحق <b>"+(4+(l?2:0))+"</b> ضرراً <b>"+(3+(l?1:0))+"</b> مرات على أعداء عشوائيين.",
   play:(g,t,l)=>{ for(let i=0;i<3+(l?1:0);i++){ const e=g.randomEnemy(); if(e) g.atk(e,4+(l?2:0)); } } });
 
-C({ id:"nileBlessing", name:"بركة النيل", type:"skill", cost:2, rarity:"rare", hero:"mage", target:"none", glyph:"💧", exhaust:true,
-  text:(l)=> "استعد <b>"+(10+(l?6:0))+"</b> نقاط حياة.<br><span class='kw'>استنفاد</span>.",
-  play:(g,t,l)=>{ g.heal(10+(l?6:0)); } });
+C({ id:"nileBlessing", name:"بركة النيل", type:"skill", cost:1, rarity:"rare", hero:"mage", target:"none", glyph:"💧", exhaust:true,
+  text:(l)=> "استعد <b>"+(12+(l?7:0))+"</b> نقطة حياة.<br><span class='kw'>استنفاد</span>.",
+  play:(g,t,l)=>{ g.heal(12+(l?7:0)); } });
 
 C({ id:"timeWarp", name:"ليّ الزمن", type:"skill", cost:3, rarity:"rare", hero:"mage", target:"none", glyph:"⏳", exhaust:true,
   text:(l)=> "اسحب <b>3</b> بطاقات واكسب <b>"+(2+(l?1:0))+"</b> طاقة.<br><span class='kw'>استنفاد</span>.",
@@ -1148,8 +1148,8 @@ C({ id:"piercingShot", name:"سهم نافذ", type:"attack", cost:2, rarity:"un
   play:(g,t,l)=>{ g.pierce(t, 12+(l?4:0)); } });
 
 C({ id:"venomCloud", name:"سحابة السم", type:"skill", cost:2, rarity:"uncommon", hero:"mage", target:"none", glyph:"☁️",
-  text:(l)=> "طبّق <span class='kw'>سم</span> " + (3+(l?2:0)) + " و<span class='kw'>وهن</span> 1 على كل الأعداء.",
-  play:(g,t,l)=>{ g.statusAll("poison", 3+(l?2:0)); g.statusAll("weak", 1); } });
+  text:(l)=> "طبّق <span class='kw'>سم</span> " + (5+(l?3:0)) + " و<span class='kw'>وهن</span> 2 على كل الأعداء.",
+  play:(g,t,l)=>{ g.statusAll("poison", 5+(l?3:0)); g.statusAll("weak", 2); } });
 
 C({ id:"shadowGlide", name:"انزلاق الظل", type:"skill", cost:0, rarity:"common", hero:"rogue", target:"none", glyph:"👣", exhaust:true,
   text:(l,g)=> "اكسب " + bv(g,4+(l?3:0)) + " درعاً واسحب بطاقة.",
