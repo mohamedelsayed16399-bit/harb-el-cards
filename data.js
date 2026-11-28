@@ -694,7 +694,7 @@ const DIFFICULTIES = {
             hpMul:1, enemyHpMul:1, enemyDmgMul:1, goldMul:1, scoreMul:1, startPotions:[] },
   hard:   { id:"hard",   name:"خبير",  glyph:"🔥", color:"#e0644a",
             desc:"أعداء أقوى وأشرس، ذهب أكثر، ونقاط أعلى.",
-            hpMul:0.92, enemyHpMul:1.18, enemyDmgMul:1.15, goldMul:1.15, scoreMul:1.35, startPotions:[] }
+            hpMul:1, enemyHpMul:1.12, enemyDmgMul:1.07, goldMul:1.2, scoreMul:1.35, startPotions:[] }
 };
 
 /* ---------------- بطاقات جديدة ---------------- */
@@ -1111,3 +1111,25 @@ EVENTS.push({
       effect:(run,g)=> { g.gainRandomPotion(); g.gold(10); } }
   ]
 });
+
+/* ---------------- نخبة إضافية ---------------- */
+E({ id:"tombGuardian", name:"حارس المقبرة", glyph:"🗿", hp:[78,86], tier:"elite", act:2,
+  moves:{
+    cleave:{ name:"شقّ", dmg:13 },
+    ward:{ name:"حراسة", block:14, str:2 },
+    hex:{ name:"لعنة القبر", dmg:6, curse:"cursePain" },
+    slam:{ name:"هرسة", dmg:9, vuln:1 }
+  },
+  ai:(e,t,r)=> { if (e.turn % 3 === 0) return "ward"; const p=r(); return p<0.45 ? "cleave" : p<0.75 ? "slam" : "hex"; } });
+
+E({ id:"sandAssassin", name:"سفّاح الرمال", glyph:"🥷", hp:[72,80], tier:"elite", act:3,
+  moves:{
+    flurry:{ name:"وابل طعنات", dmg:5, times:3 },
+    venom:{ name:"طلاء سام", dmg:7, poison:5 },
+    vanish:{ name:"اختفاء", block:12, dex:2 },
+    execute:{ name:"ضربة قاضية", dmg:20 }
+  },
+  ai:(e,t,r)=> { if (e.turn % 4 === 3) return "vanish"; const p=r(); if (e.hp < e.maxHp*0.4 && p<0.4) return "execute"; return p<0.5 ? "flurry" : "venom"; } });
+
+ENCOUNTERS[2].elite.push(["tombGuardian"]);
+ENCOUNTERS[3].elite.push(["sandAssassin"]);
