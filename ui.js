@@ -362,7 +362,7 @@ const UI = {
     if (kind === "heal") Sfx.play("heal");
     if (kind === "relic" || kind === "upgrade") Sfx.play("upgrade");
     root.appendChild(el);
-    while (root.children.length > 3) root.removeChild(root.firstChild);
+    while (root.children.length > 2) root.removeChild(root.firstChild);
     setTimeout(() => { el.classList.add("is-out"); setTimeout(() => el.remove(), 320); }, 1500);
   },
 
