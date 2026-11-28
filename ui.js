@@ -544,14 +544,41 @@ const UI = {
 
   openDeckView(){
     if (!G.run){ this.toast("لا توجد رحلة جارية"); return; }
-    const order = { attack: 0, skill: 1, power: 2, curse: 3 };
-    const sorted = G.run.deck.slice().sort((a, b) => {
-      const da = cardDef(a), db = cardDef(b);
-      if (order[da.type] !== order[db.type]) return order[da.type] - order[db.type];
-      return da.cost - db.cost;
+    const p = this.deckProfile();
+    const deck = G.run.deck;
+    const upCount = deck.filter(c => c.up).length;
+    const chips = [["attack", p.attack], ["skill", p.skill], ["power", p.power], ["curse", p.curse]]
+      .filter(x => x[1] > 0)
+      .map(x => '<span class="deck-stat">' + (TYPES[x[0]] ? TYPES[x[0]].glyph + " " + TYPES[x[0]].name : x[0]) + ' <b>' + x[1] + '</b></span>')
+      .join("");
+    const stats =
+      '<div class="deck-stats">' +
+        '<span class="deck-stat">🂠 الحجم <b>' + p.n + '</b></span>' +
+        '<span class="deck-stat">💧 متوسط التكلفة <b>' + p.avgCost.toFixed(1) + '</b></span>' +
+        '<span class="deck-stat">⬆️ مطوّرة <b>' + upCount + '</b></span>' +
+        chips +
+      '</div>';
+    const warns = [];
+    const blockShare = p.n ? p.block / p.n : 0;
+    if (p.n >= 8 && blockShare < 0.25) warns.push("🛡️ الدرع قليل: " + p.block + " من " + p.n + " بطاقة فقط.");
+    if (p.avgCost >= 1.6) warns.push("💧 المجموعة مثقلة: متوسط التكلفة " + p.avgCost.toFixed(1) + "، وقد يضيع دورك بلا بطاقات تُلعَب.");
+    if (p.n >= 22) warns.push("🂠 المجموعة كبيرة (" + p.n + " بطاقة): تصل البطاقات المفيدة أقل تكراراً.");
+    if (p.curse > 0) warns.push("☠ فيها " + p.curse + " لعنة تُبطئ دورك.");
+    const order = ["attack", "skill", "power", "curse"];
+    const groups = {};
+    deck.forEach(c => {
+      const d = cardDef(c);
+      if (!d) return;
+      (groups[d.type] = groups[d.type] || []).push(c);
     });
-    const body = '<div class="deck-grid">' + sorted.map(c => this.cardEl(c, {})).join("") + '</div>' +
-      '<div class="kv"><span class="k">عدد البطاقات</span><span>' + G.run.deck.length + '</span></div>';
+    const sections = order.filter(t => groups[t] && groups[t].length).map(t => {
+      const list = groups[t].slice().sort((a, b) => (cardDef(a).cost || 0) - (cardDef(b).cost || 0));
+      return '<div class="deck-section-title">' + (TYPES[t] ? TYPES[t].glyph + " " + TYPES[t].name : t) + ' (' + list.length + ')</div>' +
+        '<div class="deck-grid">' + list.map(c => this.cardEl(c, {})).join("") + '</div>';
+    }).join("");
+    const body = stats +
+      (warns.length ? '<div class="deck-warn">' + warns.map(w => '<div>' + w + '</div>').join("") + '</div>' : "") +
+      sections;
     this.modal("مجموعتك", body);
   },
 
@@ -928,12 +955,12 @@ Object.assign(UI, {
   /* ---------------- المكافآت ---------------- */
   deckProfile(){
     const deck = (G.run && G.run.deck) || [];
-    const p = { n: deck.length, attack: 0, skill: 0, power: 0, curse: 0, block: 0, dmg: 0, poison: 0, str: 0, draw: 0, energy: 0, costSum: 0 };
+    const p = { n: deck.length, attack: 0, skill: 0, power: 0, curse: 0, block: 0, dmg: 0, poison: 0, str: 0, draw: 0, energy: 0, costSum: 0, costN: 0 };
     deck.forEach(card => {
       const d = cardDef(card);
       if (!d) return;
       if (p[d.type] !== undefined) p[d.type]++;
-      p.costSum += (d.cost || 0);
+      if (!d.unplayable){ p.costSum += Math.max(0, d.cost || 0); p.costN = (p.costN || 0) + 1; }
       const src = String(d.play || "");
       if (/\.block\(/.test(src)) p.block++;
       if (/\.atk(All)?\(/.test(src)) p.dmg++;
@@ -942,7 +969,7 @@ Object.assign(UI, {
       if (/\.draw\(/.test(src)) p.draw++;
       if (/\.energy\(/.test(src)) p.energy++;
     });
-    p.avgCost = p.n ? p.costSum / p.n : 0;
+    p.avgCost = p.costN ? p.costSum / p.costN : 0;
     return p;
   },
 
