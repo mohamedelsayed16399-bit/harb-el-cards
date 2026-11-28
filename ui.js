@@ -152,6 +152,7 @@ const UI = {
       case "toggle-fast": this.toggleSetting("fast", el); break;
       case "reset-meta": this.confirmReset(); break;
       case "copy-seed": this.copySeed(); break;
+      case "share-result": this.shareResult(); break;
       case "new-run-after": this.afterRunAgain(); break;
       case "endless-continue": this.continueEndless(); break;
       case "rest-heal": G.restHeal(); this.afterRest(); break;
@@ -1179,6 +1180,7 @@ Object.assign(UI, {
       '</div>' +
       '<div class="end-actions">' +
         '<button class="btn btn-primary btn-wide" data-action="new-run-after">رحلة جديدة</button>' +
+        '<button class="btn btn-resume btn-wide" data-action="share-result">شارك نتيجتك</button>' +
         '<button class="btn btn-ghost btn-wide" data-action="copy-seed">انسخ بذرة الرحلة وشاركها</button>' +
         '<button class="btn btn-ghost btn-wide" data-action="go-home">الرئيسية</button>' +
       '</div>';
@@ -1190,6 +1192,33 @@ Object.assign(UI, {
     this.heroPick = "warrior";
     this.renderHeroSelect();
     this.show("hero");
+  },
+
+  shareResult(){
+    const s = G.lastRunSummary || (G.meta && G.meta.lastRun) || {};
+    const hero = HEROES[s.hero] || HEROES.warrior;
+    const diff = DIFFICULTIES[s.difficulty];
+    const lines = [
+      "حرب البطاقات 🃏",
+      hero.name + " · " + (ACT_NAMES[s.act] || "") + (s.endless ? " · دورة " + s.cycle : ""),
+      "النتيجة: " + fmt(s.score || 0) + (diff && diff.id !== "normal" ? " · " + diff.name : ""),
+      "القتلات: " + (s.kills || 0) + (s.relics ? " · الآثار: " + s.relics : ""),
+      (s.win ? "أنهيت الفصول الثلاثة" : "سقطت في الرمال"),
+      "العبها: https://mohamedelsayed16399-bit.github.io/harb-el-cards/"
+    ];
+    const text = lines.join("\n");
+    const done = () => this.toast("نُسخت النتيجة — الصقها حيث تريد");
+    if (navigator.share){
+      navigator.share({ title: "حرب البطاقات", text: text }).catch(() => {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => this.toast("تعذّر النسخ"));
+      });
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(() => this.toast(text));
+    } else {
+      this.toast(text);
+    }
   },
 
   copySeed(){
@@ -1214,6 +1243,14 @@ Object.assign(UI, {
       return '<div class="kv"><span class="k">' + h.glyph + " " + h.name + '</span><span>' +
         st.runs + ' رحلة · ' + st.wins + ' فوز · أفضل ' + fmt(st.best || 0) + '</span></div>';
     }).join("");
+    const historyRows = (m.history || []).map(h => {
+      const hero = HEROES[h.hero] || HEROES.warrior;
+      const d = DIFFICULTIES[h.difficulty];
+      return '<div class="kv"><span class="k">' + (h.win ? "🏆 " : "💀 ") + hero.glyph + " " + hero.name +
+        (d && d.id !== "normal" ? " · " + d.name : "") + '</span><span>' +
+        fmt(h.score || 0) + ' · ' + (ACT_NAMES[h.act] || "") + (h.endless ? " · دورة " + h.cycle : "") +
+        (h.daily ? " · يومي" : "") + '</span></div>';
+    }).join("") || '<p class="reward-note">لم تُكمل رحلة بعد.</p>';
     const dailyRows = Object.keys(m.daily || {}).sort().slice(-5).reverse().map(k =>
       '<div class="kv"><span class="k">' + k + '</span><span>' + fmt(m.daily[k]) + '</span></div>').join("") ||
       '<p class="reward-note">لم تلعب تحدي اليوم بعد.</p>';
@@ -1235,6 +1272,7 @@ Object.assign(UI, {
         '</div>';
       }).join("") + '</div>' +
       '<div class="stats-section-title">حسب المقاتل</div>' + heroRows +
+      '<div class="stats-section-title">آخر الرحلات</div>' + historyRows +
       '<div class="stats-section-title">تحدي اليوم</div>' + dailyRows +
       '<button class="btn btn-ghost btn-wide" data-action="reset-meta" style="margin-top:10px">مسح الإحصائيات</button>';
   }
