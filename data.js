@@ -843,3 +843,140 @@ EVENTS.push({
       effect:(run,g)=> { if (g.removeCardPrompt) g.removeCardPrompt(); } }
   ]
 });
+
+/* =========================================================
+   الجولة الثالثة — إنجازات وعهود وزعماء جدد
+   ========================================================= */
+
+/* ---------------- الإنجازات ---------------- */
+const ACHIEVEMENTS = [
+  { id:"firstBlood", name:"أول دم", glyph:"🩸", desc:"اقتل أول عدو.",
+    check:(r)=> (r.kills || 0) >= 1 },
+  { id:"act1", name:"عابر الواحة", glyph:"🌵", desc:"أكمل الفصل الأول.",
+    check:(r)=> (r.actsCleared || 0) >= 1 },
+  { id:"act2", name:"غوّاص المدينة", glyph:"🌊", desc:"أكمل الفصل الثاني.",
+    check:(r)=> (r.actsCleared || 0) >= 2 },
+  { id:"act3", name:"فاتح القصر", glyph:"👑", desc:"أكمل الفصل الثالث.",
+    check:(r)=> (r.actsCleared || 0) >= 3 },
+  { id:"cycle2", name:"بلا نهاية", glyph:"♾️", desc:"ابدأ الدورة الثانية في الوضع اللانهائي.",
+    check:(r)=> (r.cycle || 1) >= 2 },
+  { id:"collector", name:"جامع الآثار", glyph:"🏺", desc:"اجمع 12 أثراً في رحلة واحدة.",
+    check:(r)=> (r.relics || []).length >= 12 },
+  { id:"bigDeck", name:"مكتبة متنقلة", glyph:"📚", desc:"أنهِ رحلة بمجموعة من 30 بطاقة أو أكثر.",
+    check:(r)=> (r.deck || []).length >= 30 },
+  { id:"rich", name:"تاجر الرمال", glyph:"💰", desc:"اجمع 400 ذهب في رحلة واحدة.",
+    check:(r)=> (r.gold || 0) >= 400 },
+  { id:"hunter", name:"صيّاد", glyph:"🎯", desc:"اقتل 40 عدواً في رحلة واحدة.",
+    check:(r)=> (r.kills || 0) >= 40 },
+  { id:"elites", name:"كاسر النخبة", glyph:"💀", desc:"اهزم 5 أعداء من النخبة في رحلة واحدة.",
+    check:(r)=> (r.elites || 0) >= 5 },
+  { id:"hard3", name:"حدّ الصحراء", glyph:"🔥", desc:"أكمل الفصل الثالث على صعوبة خبير.",
+    check:(r)=> r.difficulty === "hard" && (r.actsCleared || 0) >= 3 },
+  { id:"daily", name:"تحدي اليوم", glyph:"📅", desc:"العب رحلة ببذرة اليوم.",
+    check:(r)=> !!r.daily },
+  { id:"veteran", name:"محترف", glyph:"🎖", desc:"العب 10 رحلات.",
+    check:(r, m)=> (m.runs || 0) >= 10 },
+  { id:"champion", name:"بطل", glyph:"🏆", desc:"افز 3 مرات.",
+    check:(r, m)=> (m.wins || 0) >= 3 }
+];
+
+/* ---------------- العهود: مكافأة بعد كل زعيم ---------------- */
+const PACTS = [
+  { id:"pactStr", name:"عهد القوة", glyph:"💪", desc:"ابدأ كل معركة بقوة 2.",
+    apply:(run)=>{ run.pactStr = (run.pactStr || 0) + 2; } },
+  { id:"pactBlock", name:"عهد الدرع", glyph:"🛡️", desc:"ابدأ كل معركة بـ 6 درع.",
+    apply:(run)=>{ run.pactBlock = (run.pactBlock || 0) + 6; } },
+  { id:"pactDex", name:"عهد الرشاقة", glyph:"🍃", desc:"ابدأ كل معركة برشاقة 2.",
+    apply:(run)=>{ run.pactDex = (run.pactDex || 0) + 2; } },
+  { id:"pactEnergy", name:"عهد الطاقة", glyph:"⚡", desc:"زد طاقتك القصوى 1.",
+    apply:(run)=>{ run.maxEnergy += 1; } },
+  { id:"pactHp", name:"عهد الحياة", glyph:"❤️", desc:"زد حياتك القصوى 15 واستعد 15.",
+    apply:(run)=>{ run.maxHp += 15; run.hp += 15; } },
+  { id:"pactGold", name:"عهد الذهب", glyph:"🪙", desc:"اكسب 30 ذهباً الآن و25% ذهباً إضافياً بعدها.",
+    apply:(run)=>{ run.gold += 30; run.pactGold = (run.pactGold || 0) + 0.25; } },
+  { id:"pactDraw", name:"عهد البصيرة", glyph:"🔮", desc:"اسحب بطاقة إضافية في بداية كل دور.",
+    apply:(run)=>{ run.pactDraw = (run.pactDraw || 0) + 1; } }
+];
+
+/* ---------------- زعماء جدد ---------------- */
+E({ id:"sandTitan", name:"العملاق الرملي", glyph:"🗿", hp:[104,112], tier:"boss", act:1,
+  moves:{
+    crush:{ name:"سحق", dmg:18 },
+    sandArmor:{ name:"درع الرمل", block:20, str:1 },
+    quake:{ name:"زلزلة", dmg:10, vuln:1 },
+    roar:{ name:"زئير", str:3, block:8 }
+  },
+  ai:(e,t,r)=> {
+    if (e.hp < e.maxHp * 0.45 && !e.enraged){ e.enraged = true; return "roar"; }
+    if (e.turn % 3 === 0) return "sandArmor";
+    const p = r();
+    return p < 0.55 ? "crush" : "quake";
+  } });
+
+E({ id:"drownedPharaoh", name:"الفرعون الغريق", glyph:"🧟‍♂️", hp:[118,126], tier:"boss", act:2,
+  moves:{
+    flood:{ name:"طوفان", dmg:12, weak:1 },
+    curse:{ name:"لعنة الغرق", dmg:8, curse:"curseSloth" },
+    renew:{ name:"تجدد", heal:14, block:10 },
+    wrath:{ name:"غضب الفراعنة", dmg:10, str:3 }
+  },
+  ai:(e,t,r)=> {
+    if (e.turn % 4 === 3) return "renew";
+    if (e.hp < e.maxHp * 0.5 && !e.enraged){ e.enraged = true; return "wrath"; }
+    const p = r();
+    return p < 0.5 ? "flood" : "curse";
+  } });
+
+E({ id:"mirageSultan", name:"سلطان السراب", glyph:"🧞", hp:[140,150], tier:"boss", act:3,
+  moves:{
+    blades:{ name:"شفرة السراب", dmg:9, times:2 },
+    illusions:{ name:"أوهام", block:18, dex:2 },
+    sandstorm:{ name:"عاصفة", dmg:14, weak:2 },
+    summonWisp:{ name:"استدعاء", summon:"sandWisp", block:8 }
+  },
+  ai:(e,t,r)=> {
+    if (e.turn % 5 === 2 && e.hp < e.maxHp * 0.7) return "summonWisp";
+    if (e.turn % 4 === 0) return "illusions";
+    const p = r();
+    return p < 0.5 ? "blades" : "sandstorm";
+  } });
+
+ENCOUNTERS[1].boss.push(["sandTitan"]);
+ENCOUNTERS[2].boss.push(["drownedPharaoh"]);
+ENCOUNTERS[3].boss.push(["mirageSultan"]);
+
+/* ---------------- بطاقات إضافية ---------------- */
+C({ id:"daggerFan", name:"مروحة الخناجر", type:"attack", cost:1, rarity:"uncommon", hero:"rogue", target:"none", glyph:"🗡",
+  text:(l,g)=>{const d=4+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً لكل الأعداء وطبّق <span class='kw'>سم</span> " + (1+(l?1:0)) + ".";},
+  play:(g,t,l)=>{ g.atkAll(4+(l?2:0)); g.statusAll("poison",1+(l?1:0)); } });
+
+C({ id:"shieldWall", name:"جدار الدرع", type:"skill", cost:1, rarity:"uncommon", hero:"warrior", target:"none", glyph:"🧱",
+  text:(l,g)=> "اكسب " + bv(g,9+(l?3:0)) + " درعاً. إن كان لديك 10 درع أو أكثر، اسحب بطاقة.",
+  play:(g,t,l)=>{ g.block(9+(l?3:0)); if ((g.combat.player.block || 0) >= 10) g.draw(1); } });
+
+C({ id:"venomBloom", name:"زهرة السم", type:"skill", cost:1, rarity:"rare", hero:"mage", target:"none", glyph:"🌺",
+  text:(l)=> "ضاعف <span class='kw'>سم</span> كل الأعداء" + (l?" واسحب بطاقة":"") + ".",
+  play:(g,t,l)=>{ g.aliveEnemies().forEach(e=>{ e.statuses.poison = Math.max(0, (e.statuses.poison || 0) * 2); }); if (l) g.draw(1); } });
+
+C({ id:"secondWind", name:"نفس ثانٍ", type:"skill", cost:1, rarity:"rare", hero:"any", target:"none", glyph:"🌬", exhaust:true,
+  text:(l)=> "استعد <b>" + (5+(l?3:0)) + "</b> نقاط حياة واسحب <b>2</b> بطاقات.",
+  play:(g,t,l)=>{ g.heal(5+(l?3:0)); g.draw(2); } });
+
+C({ id:"heavyBlow", name:"ضربة ثقيلة", type:"attack", cost:2, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🔨",
+  text:(l,g)=>{const d=14+(l?5:0);return "ألحق " + dv(g,d) + " ضرراً. إن كان العدو <span class='kw'>هشّاً</span> ألحق <b>6</b> ضرراً إضافياً.";},
+  play:(g,t,l)=>{ const bonus = (t && t.statuses && t.statuses.vuln > 0) ? 6 : 0; g.atk(t, 14+(l?5:0)+bonus); } });
+
+C({ id:"ritualDagger", name:"خنجر الطقس", type:"attack", cost:0, rarity:"common", hero:"any", target:"enemy", glyph:"🩸",
+  text:(l,g)=>{const d=3+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً وافقد 2 نقطة حياة.";},
+  play:(g,t,l)=>{ g.atk(t, 3+(l?2:0)); g.run.hp = Math.max(1, g.run.hp - 2); } });
+
+/* ---------------- آثار إضافية ---------------- */
+R({ id:"brassLamp", name:"قنديل نحاسي", glyph:"🪔", rarity:"uncommon",
+  desc:"في بداية كل دور، استعد 1 نقطة حياة، واكسب 10% ذهباً إضافياً.",
+  turnStartHeal:1, goldMod:0.1 });
+R({ id:"desertRose", name:"وردة الصحراء", glyph:"🌹", rarity:"rare",
+  desc:"هجماتك تطبّق 1 حرق، وفي بداية كل دور استعد 1 نقطة حياة.",
+  attackBurn:1, turnStartHeal:1 });
+R({ id:"ancientCoin", name:"عملة قديمة", glyph:"🪙", rarity:"common",
+  desc:"تحصل على 20% ذهب إضافي من كل مصدر.",
+  goldMod:0.2 });
