@@ -267,7 +267,7 @@ const G = {
     const run = this.run;
     const ids = enemyIds || this.encounterFor(kind || "normal", run.act);
     const cycle = run.cycle || 1;
-    const scale = 1 + 0.3 * (cycle - 1);
+    const scale = 1 + 0.22 * (cycle - 1);
     const enemies = ids.map((id, i) => this.makeEnemy(id, i, scale, cycle));
     // تلطيف مواجهات الجماعة: عدوّان أو ثلاثة في مواجهة واحدة يخفّفان قليلاً
     const crowd = ids.length >= 3 ? { hp: 0.72, dmg: 0.78 } : ids.length === 2 ? { hp: 0.82, dmg: 0.85 } : { hp: 1, dmg: 1 };
@@ -337,7 +337,7 @@ const G = {
       intent: null,
       alive: true,
       summoned: 0,
-      strBonus: cycle - 1
+      strBonus: Math.min(3, cycle - 1)
     };
   },
 
@@ -695,7 +695,7 @@ Object.assign(G, {
       this.log("لعنة انضمت إلى مهملك");
     }
     if (it.summon){
-      const scale = 1 + 0.3 * ((this.run.cycle || 1) - 1);
+      const scale = 1 + 0.22 * ((this.run.cycle || 1) - 1);
       const ne = this.makeEnemy(it.summon, c.enemies.length, scale, this.run.cycle || 1);
       ne.dmgMul = c.enemies.length >= 3 ? 0.78 : 0.85;
       c.enemies.push(ne);
@@ -1068,6 +1068,8 @@ Object.assign(G, {
       run.act = 1;
       run.cycle = (run.cycle || 1) + 1;
       run.endless = true;
+      run.maxHp += 4;
+      run.hp += 4;
     }
     run.map = this.generateAct(run.act);
     run.nodeId = null;
@@ -1205,4 +1207,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-}
+       }
