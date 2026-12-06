@@ -381,13 +381,43 @@ const UI = {
     switch(node.type){
       case "combat": G.startCombat("normal"); this.show("combat"); this.renderCombat(); break;
       case "elite": G.startCombat("elite"); this.show("combat"); this.renderCombat(); break;
-      case "boss": G.startCombat("boss"); this.show("combat"); this.renderCombat(); break;
+      case "boss": G.startCombat("boss"); this.show("combat"); this.renderCombat(); this.bossIntro(); break;
       case "event": this.openRandomEvent(); break;
       case "shop": G.buildShop(); this.renderShop(); this.show("shop"); break;
       case "rest": this.renderRest(); this.show("rest"); break;
       case "treasure": this.openTreasure(); break;
       default: G.startCombat("normal"); this.show("combat"); this.renderCombat();
     }
+  },
+
+  /* لافتة ظهور الزعيم: تُقرأ مرة واحدة عند بدء القتال، وتُغلق باللمس أو تلقائياً */
+  bossIntro(){
+    const c = G.combat;
+    if (!c || !c.enemies) return;
+    const boss = c.enemies.find(e => e.tier === "boss") || c.enemies[0];
+    if (!boss) return;
+    const old = document.getElementById("boss-intro");
+    if (old) old.remove();
+    const el = document.createElement("div");
+    el.id = "boss-intro";
+    el.className = "boss-intro";
+    el.innerHTML = '<div class="boss-intro-in">' +
+      '<div class="boss-intro-k">زعيم الفصل</div>' +
+      '<div class="boss-intro-glyph">' + boss.glyph + '</div>' +
+      '<div class="boss-intro-name">' + boss.name + '</div>' +
+      '<div class="boss-intro-hp">❤️ ' + boss.maxHp + '</div>' +
+      '<div class="boss-intro-tap">اضغط للمتابعة</div></div>';
+    document.body.appendChild(el);
+    let done = false;
+    const kill = () => {
+      if (done) return;
+      done = true;
+      el.classList.add("is-out");
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 320);
+    };
+    el.addEventListener("click", kill);
+    el.addEventListener("touchstart", kill, { passive: true });
+    setTimeout(kill, 2300);
   },
 
   /* ---------------- أدوات واجهة ---------------- */
