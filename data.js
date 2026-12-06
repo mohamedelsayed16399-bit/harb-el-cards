@@ -1494,3 +1494,16 @@ C({ id:"drownVenom", name:"سُمّ الغرق", type:"attack", cost:1, rarity:"
 C({ id:"venomTrap", name:"استغلال السم", type:"attack", cost:1, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🪤",
   text:(l,g)=>{const d=5+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً زائداً <b>2</b> لكل نقطة <span class='kw'>سم</span> على العدو.";},
   play:(g,t,l)=>{ const e = (t && t.statuses) ? t : (g.enemyByUid ? g.enemyByUid(t) : null); const p = (e && e.statuses && e.statuses.poison) || 0; g.atk(t, 5+(l?3:0)+p*2); } });
+
+/* ----- آثار v47 ----- */
+R({ id:"patienceBracelet", name:"سِوار الصبر", glyph:"⛓️", rarity:"uncommon",
+  desc:"ابدأ كل معركة برشاقة 2، فكل بطاقة درع تعطي 2 إضافية.",
+  combatStart:(g)=> g.status("player","dex",2) });
+
+R({ id:"scribeLamp", name:"قنديل الكاتب", glyph:"🕯️", rarity:"rare",
+  desc:"اسحب بطاقة إضافية في بداية كل دور.",
+  turnStartDraw:1 });
+
+R({ id:"siltCenser", name:"مبخرة الطمي", glyph:"🪔", rarity:"rare",
+  desc:"ابدأ كل معركة بسم 3 على كل الأعداء.",
+  combatStart:(g)=> g.statusAll("poison",3) });
