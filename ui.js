@@ -60,6 +60,8 @@ const Sfx = {
       case "lose": [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.4, "sine", 0.08, i * 0.13)); break;
       case "draw": this.tone(700, 0.05, "sine", 0.035); break;
       case "upgrade": this.tone(784, 0.1, "triangle", 0.06); this.tone(1175, 0.16, "triangle", 0.05, 0.08); break;
+      case "shieldbreak": this.noise(0.1, 0.14); this.tone(420, 0.1, "square", 0.05); this.tone(180, 0.16, "triangle", 0.06, 0.05); break;
+      case "slay": this.tone(150, 0.16, "sine", 0.09); this.noise(0.12, 0.1); this.tone(96, 0.22, "triangle", 0.05, 0.06); break;
     }
   }
 };
@@ -888,7 +890,8 @@ Object.assign(UI, {
         else if (f.type === "heal"){ div.classList.add("heal"); div.textContent = "+" + f.amount; }
         else if (f.type === "blockgain"){ div.classList.add("block"); div.textContent = "+" + f.amount + " 🛡"; }
         else if (f.type === "status"){ return; }
-        else if (f.type === "blockbreak"){ div.classList.add("blockbreak"); div.textContent = "🛡 انكسر"; }
+        else if (f.type === "blockbreak"){ div.classList.add("blockbreak"); div.textContent = "🛡 انكسر"; Sfx.play("shieldbreak"); }
+        else if (f.type === "kill"){ Sfx.play("slay"); return; }
         else div.textContent = "-" + f.amount;
         div.style.left = (r.left + r.width / 2) + "px";
         div.style.top = (r.top + r.height * 0.15 + (i % 4) * 17) + "px";
