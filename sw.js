@@ -1,5 +1,5 @@
 /* حرب البطاقات — عمل بلا إنترنت */
-const CACHE = "harb-el-cards-v51";
+const CACHE = "harb-el-cards-v52";
 const ASSETS = [
   "./",
   "index.html",
