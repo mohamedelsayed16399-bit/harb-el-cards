@@ -888,6 +888,24 @@ Object.assign(UI, {
       endBtn.textContent = c.ended ? "انتهت المعركة" : (c.phase === "player" ? "إنهاء الدور" : "دور الأعداء…");
       endBtn.disabled = c.phase !== "player" || c.ended || this.busy;
     }
+    // مؤشر «لا بطاقة تُلعب الآن»: يلمع زر إنهاء الدور بدل أن يبقى اللاعب يضغط بلا نتيجة
+    if (endBtn){
+      const anyPlayable = c.hand.some(x => G.canPlay(x));
+      const canAct = c.phase === "player" && !c.ended;
+      const cueOn = canAct && !anyPlayable;
+      endBtn.classList.toggle("is-cue", cueOn);
+      let sub = endBtn.querySelector(".btn-sub");
+      if (cueOn && !sub){
+        sub = document.createElement("span");
+        sub.className = "btn-sub";
+        sub.textContent = "لا بطاقة تُلعب الآن";
+        endBtn.appendChild(sub);
+      } else if (!cueOn && sub){
+        sub.remove();
+      }
+      const legacy = document.getElementById("end-cue");
+      if (legacy) legacy.remove();
+    }
     const hint = this.$("target-hint");
     if (hint){
       const needsTarget = this.selected >= 0 && c.hand[this.selected] && cardDef(c.hand[this.selected]).target === "enemy";
