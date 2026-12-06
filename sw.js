@@ -1,5 +1,5 @@
 /* حرب البطاقات — عمل بلا إنترنت */
-const CACHE = "harb-el-cards-v25";
+const CACHE = "harb-el-cards-v26";
 const ASSETS = [
   "./",
   "index.html",
@@ -9,7 +9,9 @@ const ASSETS = [
   "ui.js",
   "main.js",
   "manifest.webmanifest",
-  "icon.svg"
+  "icon.svg",
+  "icon-192.png",
+  "icon-512.png"
 ];
 
 self.addEventListener("install", (e) => {
