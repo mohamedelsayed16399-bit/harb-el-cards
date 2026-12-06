@@ -394,6 +394,18 @@ R({ id:"eternalFlame", name:"اللهب الأبدي", glyph:"🕯", rarity:"rar
   desc:"في نهاية كل دور، ألحق 3 ضرر لكل الأعداء.",
   turnEndDamage:3 });
 
+
+R({ id:"sandBottle", name:"قارورة الرمال", glyph:"🏺", rarity:"common",
+  desc:"ابدأ كل معركة بسحب بطاقة إضافية و3 درع.",
+  combatStart:(g)=> { g.draw(1); g.block(3); } });
+R({ id:"wardenSeal", name:"ختم الحارس", glyph:"🔖", rarity:"uncommon",
+  desc:"كل عدو تقتله يمنحك 5 درع.",
+  enemyKilled:(g)=> g.block(5) });
+R({ id:"pharaohCrown", name:"تاج الفرعون", glyph:"👑", rarity:"rare",
+  desc:"زد طاقتك القصوى بمقدار 1، وابدأ كل معركة بقوة 1.",
+  onPickup:(run)=> { run.maxEnergy += 1; },
+  combatStart:(g)=> g.status("player","str",1) });
+
 /* ---------------- الجرعات ---------------- */
 const POTIONS = {};
 function P(def){ POTIONS[def.id] = def; }
@@ -500,7 +512,7 @@ E({ id:"tombWarden", name:"حارس القبور", glyph:"⚱️", hp:[50,56], t
   },
   ai:(e,t,r)=> { if(e.turn%4===2) return "brace"; return r()<0.5?"slam":"doom"; } });
 
-E({ id:"dunePhantom", name:"طيف الكثبان", glyph:"🌫️", hp:[44,50], tier:"normal", act:3,
+E({ id:"dunePhantom", name:"طيف الكثبان", glyph:"🌫️", hp:[50,56], tier:"normal", act:3,
   moves:{
     phase:{ name:"تخلّل", block:8, str:1 },
     rend:{ name:"تمزيق", dmg:9, vuln:1 },
