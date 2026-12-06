@@ -888,9 +888,10 @@ Object.assign(UI, {
         else if (f.type === "heal"){ div.classList.add("heal"); div.textContent = "+" + f.amount; }
         else if (f.type === "blockgain"){ div.classList.add("block"); div.textContent = "+" + f.amount + " 🛡"; }
         else if (f.type === "status"){ return; }
+        else if (f.type === "blockbreak"){ div.classList.add("blockbreak"); div.textContent = "🛡 انكسر"; }
         else div.textContent = "-" + f.amount;
         div.style.left = (r.left + r.width / 2) + "px";
-        div.style.top = (r.top + r.height * 0.15) + "px";
+        div.style.top = (r.top + r.height * 0.15 + (i % 4) * 17) + "px";
         div.style.animationDelay = (i * 60) + "ms";
         this.$("fx-root").appendChild(div);
         setTimeout(() => div.remove(), 1200 + i * 60);
