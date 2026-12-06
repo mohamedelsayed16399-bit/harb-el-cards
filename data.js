@@ -483,6 +483,31 @@ E({ id:"gateKeeper", name:"حارس البوابة", glyph:"👹", hp:[84,90], t
     return p<0.55?"slam":p<0.8?"sandstorm":"fortify";
   } });
 
+
+E({ id:"sandWeaver", name:"حائك الرمال", glyph:"🕸️", hp:[34,40], tier:"normal", act:2,
+  moves:{
+    weave:{ name:"نسج", block:7, str:1 },
+    lash:{ name:"جلد مزدوج", dmg:7, times:2 },
+    snare:{ name:"شرك", dmg:5, weak:2 }
+  },
+  ai:(e,t,r)=> { if(e.turn%3===0) return "weave"; return r()<0.55?"lash":"snare"; } });
+
+E({ id:"tombWarden", name:"حارس القبور", glyph:"⚱️", hp:[50,56], tier:"normal", act:2,
+  moves:{
+    slam:{ name:"هرسة", dmg:12 },
+    brace:{ name:"تحصّن", block:10, heal:4 },
+    doom:{ name:"نذير", vuln:2, dmg:6 }
+  },
+  ai:(e,t,r)=> { if(e.turn%4===2) return "brace"; return r()<0.5?"slam":"doom"; } });
+
+E({ id:"dunePhantom", name:"طيف الكثبان", glyph:"🌫️", hp:[44,50], tier:"normal", act:3,
+  moves:{
+    phase:{ name:"تخلّل", block:8, str:1 },
+    rend:{ name:"تمزيق", dmg:9, vuln:1 },
+    blight:{ name:"عَفَن", poison:4 }
+  },
+  ai:(e,t,r)=> { if(e.turn%3===1) return "phase"; return r()<0.5?"rend":"blight"; } });
+
 /* ----- الفصل الثاني: المدينة الغارقة ----- */
 E({ id:"mummy", name:"مومياء", glyph:"🧟", hp:[40,46], tier:"normal", act:2,
   moves:{ smash:{ name:"ضربة ملفوفة", dmg:11 }, wither:{ name:"ذبول", weak:2, dmg:5 }, hex:{ name:"لعنة", curse:"curseSloth", dmg:5 } },
@@ -582,7 +607,8 @@ const ENCOUNTERS = {
   2: {
     normal: [
       ["mummy"], ["croc"], ["cultist"], ["siltWraith"], ["scarab","scarab","scarab"],
-      ["mummy","scarab"], ["cultist","siltWraith"], ["croc","mummy"], ["siltWraith","siltWraith"]
+      ["mummy","scarab"], ["cultist","siltWraith"], ["croc","mummy"], ["siltWraith","siltWraith"],
+      ["sandWeaver"], ["tombWarden"], ["sandWeaver","scarab"], ["tombWarden","siltWraith"]
     ],
     elite: [["highPriest"], ["twinGuard","twinGuard"], ["highPriest","scarab"]],
     boss: [["nileSerpent"]]
@@ -590,7 +616,8 @@ const ENCOUNTERS = {
   3: {
     normal: [
       ["sandKnight"], ["djinn"], ["sorcerer"], ["stoneSentinel"], ["sandKnight","sorcerer"],
-      ["djinn","djinn"], ["stoneSentinel","sorcerer"], ["sandKnight","sandKnight"]
+      ["djinn","djinn"], ["stoneSentinel","sorcerer"], ["sandKnight","sandKnight"],
+      ["dunePhantom"], ["dunePhantom","djinn"]
     ],
     elite: [["bladeMaster"], ["eclipsePriest"], ["bladeMaster","sorcerer"]],
     boss: [["sandLord"]]
