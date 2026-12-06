@@ -1579,3 +1579,36 @@ C({ id:"pickpocket", name:"نشل", type:"attack", cost:1, rarity:"common", hero
 C({ id:"pinningShot", name:"سهم التثبيت", type:"attack", cost:1, rarity:"uncommon", hero:"archer", target:"enemy", glyph:"🕸️",
   text:(l,g)=>{const d=6+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>ضعف</span> " + (2+(l?1:0)) + ".";},
   play:(g,t,l)=>{ g.atk(t, 6+(l?3:0)); g.status(t,"weak",2+(l?1:0)); } });
+
+/* ----- أحداث الفصل الثاني + جرعة نادرة (v51) ----- */
+EVENTS.push({
+  id:"cityVault", title:"خزانة المدينة", glyph:"🔒", act:2,
+  text:"بابٌ حديدي في جدار غارق، خلفه صناديق نحاسية وعليها بطاقةٌ واحدة معلّقة بخيط. القفل صدئ لكنه ما زال متماسكاً.",
+  choices:[
+    { label:"اكسر القفل بالعتلة", hint:"اكسب 70 ذهباً وجرعة عشوائية، وتفقد 10 نقاط حياة", effect:(run,g)=>{
+        g.run.hp = Math.max(1, g.run.hp - 10); g.gold(70); g.gainRandomPotion();
+      } },
+    { label:"خذ البطاقة المعلّقة", hint:"بطاقة نادرة عشوائية تنضم لمجموعتك", effect:(run,g)=>{
+        const id = (g.pickRewardCards(1, 25) || [])[0]; if (id) g.addCardToDeck(id);
+      } },
+    { label:"امضِ في طريقك", hint:"لا شيء", effect:()=>{} }
+  ]
+});
+
+EVENTS.push({
+  id:"lastDrowning", title:"الغريق الأخير", glyph:"🩸", act:2,
+  text:"يدٌ تخرج من الماء الأسود وتتشبّث بحافة الحجر. على إصبعها خاتمٌ نحاسي، واليد لا تتحرك ولا تغرق.",
+  choices:[
+    { label:"اسحبه من الماء", hint:"تفقد 6 نقاط حياة، وتكسب 4 حياة قصوى وشفاء 10", effect:(run,g)=>{
+        g.loseHp(6); run.maxHp += 4; g.heal(10);
+      } },
+    { label:"خذ الخاتم واتركه", hint:"أثر عشوائي، ولعنة الألم تنضم لمجموعتك", effect:(run,g)=>{
+        const r = g.pickRelic(); if (r) g.gainRelic(r); g.addCardToDeck("cursePain");
+      } },
+    { label:"اتركه وامضِ", hint:"لا شيء", effect:()=>{} }
+  ]
+});
+
+P({ id:"sacrificePotion", name:"جرعة التضحية", glyph:"🪓", rarity:"rare", target:"none",
+  desc:"افقد 6 نقاط حياة، واكسب قوة 2 ورشاقة 2 بشكل دائم.",
+  use:(g)=>{ g.loseHp(6); g.status("player","str",2); g.status("player","dex",2); } });
