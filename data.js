@@ -109,6 +109,18 @@ C({ id:"ironResolve", name:"عزيمة", type:"skill", cost:1, rarity:"common", 
   text:(l,g)=> "اكسب " + bv(g,5+(l?2:0)) + " درعاً واسحب بطاقة.",
   play:(g,t,l)=>{ g.block(5+(l?2:0)); g.draw(1); } });
 
+C({ id:"nileFlood", name:"فيضان النيل", type:"attack", cost:2, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🌊",
+  text:(l,g)=>{const d=10+(l?4:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>هشاشة</span> 2.";},
+  play:(g,t,l)=>{ g.atk(t, 10+(l?4:0)); g.status(t,"vuln",2); } });
+
+C({ id:"sandVeil", name:"حجاب الرمال", type:"skill", cost:1, rarity:"common", hero:"any", target:"none", glyph:"🏜️",
+  text:(l,g)=> "اكسب " + bv(g,7+(l?3:0)) + " درعاً واسحب بطاقة.",
+  play:(g,t,l)=>{ g.block(7+(l?3:0)); g.draw(1); } });
+
+C({ id:"sunGift", name:"عطية الشمس", type:"skill", cost:0, rarity:"rare", hero:"any", target:"none", glyph:"☀️", exhaust:true,
+  text:(l)=> "اكسب <b>" + (1+(l?1:0)) + "</b> طاقة واسحب <b>" + (1+(l?1:0)) + "</b> بطاقة.<br><span class='kw'>استنفاد</span>.",
+  play:(g,t,l)=>{ g.energy(1+(l?1:0)); g.draw(1+(l?1:0)); } });
+
 /* ---------- المحارب ---------- */
 C({ id:"doubleTap", name:"ضربتان", type:"attack", cost:1, rarity:"basic", hero:"warrior", target:"enemy", glyph:"⚔️",
   text:(l,g)=>{const d=4+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً مرتين.";},
