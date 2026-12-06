@@ -765,7 +765,7 @@ C({ id:"venomDagger", name:"خنجر السم", type:"attack", cost:1, rarity:"c
   text:(l,g)=>{const d=4+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>سم</span> " + (3+(l?2:0)) + ".";},
   play:(g,t,l)=>{ g.atk(t, 4+(l?2:0)); g.status(t,"poison",3+(l?2:0)); } });
 
-C({ id:"backstabPlus", name:"طعنة الغدر", type:"attack", cost:1, rarity:"uncommon", hero:"rogue", target:"enemy", glyph:"🔪",
+C({ id:"backstabPlus", name:"طعنة مباغتة", type:"attack", cost:1, rarity:"uncommon", hero:"rogue", target:"enemy", glyph:"🔪",
   text:(l,g)=>{const d=8+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً. إن كان العدو بكامل حياته ألحق <b>" + (5+(l?3:0)) + "</b> ضرراً إضافياً.";},
   play:(g,t,l)=>{ const full = t && t.hp >= t.maxHp; g.atk(t, (8+(l?3:0)) + (full ? 5+(l?3:0) : 0)); } });
 
@@ -974,11 +974,11 @@ C({ id:"venomBloom", name:"زهرة السم", type:"skill", cost:1, rarity:"rar
   text:(l)=> "ضاعف <span class='kw'>سم</span> كل الأعداء" + (l?" واسحب بطاقة":"") + ".",
   play:(g,t,l)=>{ g.aliveEnemies().forEach(e=>{ e.statuses.poison = Math.max(0, (e.statuses.poison || 0) * 2); }); if (l) g.draw(1); } });
 
-C({ id:"secondWindPlus", name:"نفس ثانٍ", type:"skill", cost:1, rarity:"rare", hero:"any", target:"none", glyph:"🌬", exhaust:true,
+C({ id:"secondWindPlus", name:"نفَس عميق", type:"skill", cost:1, rarity:"rare", hero:"any", target:"none", glyph:"🌬", exhaust:true,
   text:(l)=> "استعد <b>" + (5+(l?3:0)) + "</b> نقاط حياة واسحب <b>2</b> بطاقات.",
   play:(g,t,l)=>{ g.heal(5+(l?3:0)); g.draw(2); } });
 
-C({ id:"heavyBlowPlus", name:"ضربة ثقيلة", type:"attack", cost:2, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🔨",
+C({ id:"heavyBlowPlus", name:"ضربة ساحقة", type:"attack", cost:2, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🔨",
   text:(l,g)=>{const d=14+(l?5:0);return "ألحق " + dv(g,d) + " ضرراً. إن كان العدو <span class='kw'>هشّاً</span> ألحق <b>6</b> ضرراً إضافياً.";},
   play:(g,t,l)=>{ const bonus = (t && t.statuses && t.statuses.vuln > 0) ? 6 : 0; g.atk(t, 14+(l?5:0)+bonus); } });
 
