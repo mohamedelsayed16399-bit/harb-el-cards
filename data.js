@@ -1468,3 +1468,29 @@ EVENTS.push({
     { label:"انزع النحاس المكسور", hint:"اكسب 35 ذهباً", effect:(run,g)=>{ g.gold(35); } }
   ]
 });
+
+/* ----- الفصل الثاني: زعيم بديل + بطاقتان ----- */
+E({ id:"drownJudge", name:"قاضي الغرق", glyph:"⚖️", hp:[140,152], tier:"boss", act:2,
+  moves:{
+    verdict:{ name:"الحكم", dmg:16, weak:1 },
+    drownChain:{ name:"سلسلة الغرق", dmg:8, times:2, poison:2 },
+    callWitness:{ name:"استدعاء شاهد", summon:"siltWraith", block:10 },
+    judgmentSeal:{ name:"ختم الحكم", curse:"curseOfNile", dmg:6 },
+    lastVerdict:{ name:"الحكم الأخير", dmg:26 }
+  },
+  ai:(e,t,r)=>{
+    if (e.hp < e.maxHp * 0.45 && !e.enraged){ e.enraged = true; return "lastVerdict"; }
+    if (e.turn % 5 === 3 && (e.summoned || 0) < 2){ e.summoned = (e.summoned || 0) + 1; return "callWitness"; }
+    if (e.turn % 4 === 2) return "judgmentSeal";
+    const p = r();
+    return p < 0.5 ? "verdict" : "drownChain";
+  } });
+ENCOUNTERS[2].boss.push(["drownJudge"]);
+
+C({ id:"drownVenom", name:"سُمّ الغرق", type:"attack", cost:1, rarity:"common", hero:"any", target:"enemy", glyph:"⚗️",
+  text:(l,g)=>{const d=6+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>سم</span> " + (2+(l?1:0)) + ".";},
+  play:(g,t,l)=>{ g.atk(t, 6+(l?2:0)); g.status(t, "poison", 2+(l?1:0)); } });
+
+C({ id:"venomTrap", name:"استغلال السم", type:"attack", cost:1, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🪤",
+  text:(l,g)=>{const d=5+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً زائداً <b>2</b> لكل نقطة <span class='kw'>سم</span> على العدو.";},
+  play:(g,t,l)=>{ const e = (t && t.statuses) ? t : (g.enemyByUid ? g.enemyByUid(t) : null); const p = (e && e.statuses && e.statuses.poison) || 0; g.atk(t, 5+(l?3:0)+p*2); } });
