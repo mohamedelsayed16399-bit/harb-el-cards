@@ -95,13 +95,42 @@ const UI = {
         return;
       }
       const handCard = ev.target.closest("[data-hand]");
-      if (handCard){ this.onCardTap(parseInt(handCard.getAttribute("data-hand"), 10)); return; }
+      if (handCard){
+        if (this.pressFired){ this.pressFired = false; return; }
+        this.onCardTap(parseInt(handCard.getAttribute("data-hand"), 10));
+        return;
+      }
       const enemyEl = ev.target.closest("[data-uid]");
       if (enemyEl && this.screen === "combat"){ this.onEnemyTap(enemyEl.getAttribute("data-uid")); return; }
       const nodeEl = ev.target.closest("[data-node]");
       if (nodeEl){ this.onNodeTap(nodeEl.getAttribute("data-node")); return; }
     });
     document.addEventListener("keydown", (ev) => this.onKey(ev));
+    // ضغط مطوّل على بطاقة في اليد: معاينة كاملة بنص غير مقصوص
+    document.addEventListener("pointerdown", (ev) => {
+      const card = ev.target.closest && ev.target.closest("[data-hand]");
+      if (!card || this.modalOpen) return;
+      this.pressIdx = parseInt(card.getAttribute("data-hand"), 10);
+      this.pressFired = false;
+      clearTimeout(this.pressTimer);
+      this.pressTimer = setTimeout(() => {
+        this.pressFired = true;
+        this.previewHandCard(this.pressIdx);
+      }, 420);
+    }, { passive: true });
+    const cancelPress = () => { clearTimeout(this.pressTimer); };
+    document.addEventListener("pointerup", cancelPress, { passive: true });
+    document.addEventListener("pointercancel", cancelPress, { passive: true });
+    document.addEventListener("pointermove", cancelPress, { passive: true });
+  },
+
+  previewHandCard(idx){
+    const c = G.combat;
+    if (!c || !c.hand || !c.hand[idx]) return;
+    const card = c.hand[idx];
+    const html = '<div class="card-preview">' + this.cardEl(card, { big: true }) + '</div>' +
+      '<p class="card-preview-hint">اضغط في أي مكان للإغلاق</p>';
+    this.modal("معاينة البطاقة", html);
   },
 
   onKey(ev){
