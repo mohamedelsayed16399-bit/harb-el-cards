@@ -572,6 +572,15 @@ E({ id:"nileSerpent", name:"أفعى النيل", glyph:"🐍", hp:[138,148], ti
     return p<0.45?"constrict":p<0.75?"wave":"venom";
   } });
 
+
+E({ id:"mirageLord", name:"سيد السراب", glyph:"🌁", hp:[72,80], tier:"elite", act:2,
+  moves:{
+    veil:{ name:"حجاب", block:14, dex:2 },
+    spear:{ name:"رمح السراب", dmg:13 },
+    delusion:{ name:"توهيم", dmg:7, weak:2, vuln:1 }
+  },
+  ai:(e,t,r)=> { if(e.turn%4===0) return "veil"; return r()<0.5?"spear":"delusion"; } });
+
 /* ----- الفصل الثالث: قصر الرمال ----- */
 E({ id:"sandKnight", name:"فارس الرمال", glyph:"🐎", hp:[54,60], tier:"normal", act:3,
   moves:{ lance:{ name:"طعنة رمح", dmg:16 }, guard:{ name:"درع الفارس", block:14 }, charge:{ name:"اندفاع", dmg:9, str:2 } },
@@ -631,7 +640,7 @@ const ENCOUNTERS = {
       ["mummy","scarab"], ["cultist","siltWraith"], ["croc","mummy"], ["siltWraith","siltWraith"],
       ["sandWeaver"], ["tombWarden"], ["sandWeaver","scarab"], ["tombWarden","siltWraith"]
     ],
-    elite: [["highPriest"], ["twinGuard","twinGuard"], ["highPriest","scarab"]],
+    elite: [["highPriest"], ["twinGuard","twinGuard"], ["highPriest","scarab"], ["mirageLord"], ["mirageLord","scarab"]],
     boss: [["nileSerpent"]]
   },
   3: {
