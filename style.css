@@ -965,3 +965,8 @@ b{font-weight:700}
 }
 @keyframes lethalPulse{ 0%,100%{ transform:scale(1); opacity:1 } 50%{ transform:scale(1.08); opacity:.82 } }
 @media (prefers-reduced-motion: reduce){ .incoming-label.is-lethal{ animation:none } }
+
+/* ----- معاينة البطاقة بالضغط المطوّل ----- */
+.card-preview{ display:flex; justify-content:center; padding:6px 0 2px; }
+.card-preview .card-big{ max-width:260px; }
+.card-preview-hint{ text-align:center; font-size:12px; color:#b9a98e; margin:10px 0 2px; }
