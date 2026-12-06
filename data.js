@@ -1424,3 +1424,47 @@ EVENTS.push({
     { label:"اتركها كما هي", hint:"لا شيء", effect:()=>{} }
   ]
 });
+
+
+/* ----- الفصل الثالث: زعيم بديل ----- */
+E({ id:"sealKeeper", name:"حارس الأختام", glyph:"👁️", hp:[168,180], tier:"boss", act:3,
+  moves:{
+    sealStrike:{ name:"ضربة الختم", dmg:14, times:2 },
+    dustChoke:{ name:"خنق الغبار", dmg:9, weak:2, poison:3 },
+    brandSeal:{ name:"ختم اللعنة", curse:"cursePain", dmg:6, block:10 },
+    sealWall:{ name:"جدار الأختام", block:16, str:1 },
+    callWarden:{ name:"استدعاء حارس", summon:"stoneSentinel", block:8 },
+    lastSeal:{ name:"الختم الأخير", dmg:24 }
+  },
+  ai:(e,t,r)=>{
+    if (e.hp < e.maxHp * 0.5 && !e.enraged){ e.enraged = true; return "lastSeal"; }
+    if (e.turn % 6 === 5 && (e.summoned || 0) < 2){ e.summoned = (e.summoned || 0) + 1; return "callWarden"; }
+    if (e.turn % 4 === 2) return "brandSeal";
+    if (e.turn % 5 === 3) return "sealWall";
+    const p = r();
+    return p < 0.45 ? "sealStrike" : p < 0.8 ? "dustChoke" : "sealWall";
+  } });
+ENCOUNTERS[3].boss.push(["sealKeeper"]);
+
+EVENTS.push({
+  id:"soulScale", title:"ميزان الأرواح", glyph:"⚖️",
+  text:"ميزانٌ نحاسي معلّق في الهواء بلا حامل، كفّتاه تتحرّكان وحدها. صوتٌ من تحت الرمل: «ضع شيئاً، وخذ ما يعادله. لا شيء بلا ثمن».",
+  choices:[
+    { label:"ضع من عمرك", hint:"تفقد 5 نقاط حياة قصوى، وتحصل على أثر نادر", effect:(run,g)=>{
+        run.maxHp = Math.max(20, run.maxHp - 5); run.hp = Math.min(run.hp, run.maxHp);
+        const r = g.pickRelic("rare"); if (r) g.gainRelic(r);
+      } },
+    { label:"ضع 60 ذهباً", hint:"جرعة عشوائية و12 نقطة حياة", cost:60, effect:(run,g)=>{ g.gainRandomPotion(); g.heal(12); } },
+    { label:"اقلب الكفّة الفارغة", hint:"احذف بطاقة من مجموعتك واكسب 20 ذهباً", effect:(run,g)=>{ g.removeCardPrompt(()=> g.gold(20)); } }
+  ]
+});
+
+EVENTS.push({
+  id:"sealDoor", title:"باب الأختام", glyph:"🗝️",
+  text:"بابٌ حجري في قلب الرمال، على وجهه ثلاثة أختامٍ من النحاس. اثنان مكسوران، والثالث ينبض كأنه قلب. من خلفه صوت ماءٍ يجري.",
+  choices:[
+    { label:"اكسر الختم الثالث بيدك", hint:"أثر، مقابل 12 نقطة حياة", effect:(run,g)=>{ g.run.hp = Math.max(1, g.run.hp - 12); const r = g.pickRelic(); if (r) g.gainRelic(r); } },
+    { label:"افتحه باللعنة", hint:"أضف لعنة إلى مجموعتك، وطوّر بطاقتين", effect:(run,g)=>{ g.addCardToDeck("cursePain"); g.upgradeCardPrompt(()=> g.upgradeCardPrompt()); } },
+    { label:"انزع النحاس المكسور", hint:"اكسب 35 ذهباً", effect:(run,g)=>{ g.gold(35); } }
+  ]
+});
