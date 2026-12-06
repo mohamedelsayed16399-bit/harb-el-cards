@@ -1216,7 +1216,15 @@ Object.assign(UI, {
     const body = this.$("rest-body");
     if (!body) return;
     const heal = Math.max(8, Math.round(G.run.maxHp * 0.3));
-    body.innerHTML = this.hint("rest") +
+    const hpPct = Math.max(0, Math.min(100, Math.round(G.run.hp / G.run.maxHp * 100)));
+    body.innerHTML =
+      '<div class="rest-status">' +
+        '<div class="rest-stat"><span class="rest-stat-k">❤️ الحياة</span><b>' + G.run.hp + ' / ' + G.run.maxHp + '</b>' +
+          '<span class="rest-hp"><i style="width:' + hpPct + '%"></i></span></div>' +
+        '<div class="rest-stat"><span class="rest-stat-k">🪙 الذهب</span><b>' + G.run.gold + '</b></div>' +
+        '<div class="rest-stat"><span class="rest-stat-k">🃏 المجموعة</span><b>' + G.run.deck.length + '</b></div>' +
+      '</div>' +
+      this.hint("rest") +
       '<div class="rest-option" data-action="rest-heal">' +
         '<div class="rest-icon">🔥</div><div><div class="rest-title">استرح واستعد</div>' +
         '<div class="rest-desc">استعد ' + heal + ' نقطة حياة (30% من حياتك القصوى)</div></div></div>' +
