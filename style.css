@@ -665,6 +665,7 @@ b{font-weight:700}
 .dmg-float.block{color:#9fd4f0;font-size:1.1rem}
 .dmg-float.heal{color:#8ff0a8;font-size:1.15rem}
 .dmg-float.poison{color:#a8e86a;font-size:1.1rem}
+.dmg-float.blockbreak{color:#cfe9ff;font-size:.92rem;letter-spacing:.4px;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 10px rgba(120,190,240,.55)}
 @keyframes dmgFloat{
   0%{opacity:0;transform:translate(-50%,0) scale(.6)}
   18%{opacity:1;transform:translate(-50%,-14px) scale(1.18)}
