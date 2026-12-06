@@ -1617,3 +1617,40 @@ P({ id:"sacrificePotion", name:"جرعة التضحية", glyph:"🪓", rarity:"
 C({ id:"smallSpring", name:"نبع صغير", type:"skill", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"🐟",
   text:(l,g)=>{const h=6+(l?3:0);const b=4+(l?2:0);return "استعد " + h + " نقاط حياة واكسب " + bv(g,b) + " درعاً.";},
   play:(g,t,l)=>{ g.heal(6+(l?3:0)); g.block(4+(l?2:0)); } });
+
+/* ----- أحداث الفصل الثالث (v53) ----- */
+EVENTS.push({
+  id:"sultanTable", title:"مائدة السلطان", glyph:"🍽️", act:3,
+  text:"مائدة طويلة في قاعة خالية، عليها أطباق لم يمسّها أحد وصينية ذهبية في الطرف. الهواء بارد، والطعام ساخن — وهذا أسوأ ما فيه.",
+  choices:[
+    { label:"كل واشرب حتى الشبع", hint:"استعد 25 نقطة حياة، وافقد 15 ذهباً", effect:(run,g)=>{
+        g.heal(25); run.gold = Math.max(0, run.gold - 15);
+      } },
+    { label:"خذ الصينية الذهبية", hint:"اكسب 80 ذهباً، ولعنة الألم تنضم لمجموعتك", effect:(run,g)=>{
+        g.gold(80); g.addCardToDeck("cursePain");
+      } },
+    { label:"امضِ ولا تلمس شيئاً", hint:"لا شيء", effect:()=>{} }
+  ]
+});
+
+EVENTS.push({
+  id:"palaceArmory", title:"قاعة الأسلحة", glyph:"🏛️", act:3,
+  text:"صفوف من الأسلحة على الجدران، كلها مصقولة كأنها جديدة. على الرفّ سيفان متشابهان، وفي الزاوية درعٌ ثقيل وصندوق حديد خفيف.",
+  choices:[
+    { label:"خذ السيف واصقل سلاحك", hint:"طوّر بطاقتين من مجموعتك", effect:(run,g)=>{ g.upgradeCardPrompt(()=> g.upgradeCardPrompt()); } },
+    { label:"خذ الدرع", hint:"اكسب 7 حياة قصوى واستعد 7", effect:(run,g)=>{ run.maxHp += 7; g.heal(7); } },
+    { label:"بِع الحديد", hint:"اكسب 55 ذهباً", effect:(run,g)=>{ g.gold(55); } }
+  ]
+});
+
+EVENTS.push({
+  id:"palaceFountain", title:"نافورة القصر", glyph:"⛲", act:3,
+  text:"نافورة تعمل بلا صوت في وسط الصحن، ماؤها صافٍ كأنه زجاج. في قاعها عملات قديمة، وعلى حافتها نقشٌ: «من يشرب ينسى، ومن يغتسل يُنسى».",
+  choices:[
+    { label:"اغتسل في الماء", hint:"احذف بطاقة من مجموعتك", effect:(run,g)=>{ g.removeCardPrompt(); } },
+    { label:"اشرب حتى ترتوي", hint:"استعد 18 نقطة حياة", effect:(run,g)=>{ g.heal(18); } },
+    { label:"ارمِ عملة واستخرج ما في القاع", hint:"احصل على أثر، وافقد 12 نقطة حياة", effect:(run,g)=>{
+        g.run.hp = Math.max(1, g.run.hp - 12); const r = g.pickRelic(); if (r) g.gainRelic(r);
+      } }
+  ]
+});
