@@ -440,6 +440,12 @@ P({ id:"bombPotion", name:"قنبلة صحراوية", glyph:"💣", rarity:"rar
 P({ id:"regenPotion", name:"شراب التجدد", glyph:"🌿", rarity:"uncommon", target:"none",
   desc:"اكسب تجدد 4.", use:(g)=>{ g.status("player","regen",4); } });
 
+P({ id:"reclaimPotion", name:"جرعة الاسترجاع", glyph:"♻️", rarity:"uncommon", target:"none",
+  desc:"أعد بطاقة عشوائية من المستنفد إلى يدك.", use:(g)=>{ const c=g.combat; if(c && c.exhaust && c.exhaust.length){ const i=Math.floor(Math.random()*c.exhaust.length); const card=c.exhaust.splice(i,1)[0]; if(card) c.hand.push(card); } } });
+P({ id:"fortressPotion", name:"جرعة الحصن", glyph:"🏯", rarity:"common", target:"none",
+  desc:"اكسب 12 درعاً واسحب بطاقة.", use:(g)=>{ g.block(12); g.draw(1); } });
+
+
 /* ---------------- الأعداء ---------------- */
 const ENEMIES = {};
 function E(def){ ENEMIES[def.id] = def; }
