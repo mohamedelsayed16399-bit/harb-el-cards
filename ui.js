@@ -795,7 +795,7 @@ Object.assign(UI, {
         const first = hand.querySelector(".card");
         const cardW = first ? first.getBoundingClientRect().width : 94;
         const avail = (hand.clientWidth || 370) - 12;
-        const minStrip = Math.min(cardW - 24, Math.max(46, cardW * 0.52));
+        const minStrip = Math.min(cardW - 24, Math.max(34, cardW * 0.4));
         const needed = cardW - (avail - cardW) / (n - 1);
         const overlap = Math.min(cardW - minStrip, Math.max(0, needed));
         hand.style.setProperty("--ov", Math.round(overlap) + "px");
