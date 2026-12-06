@@ -1562,3 +1562,20 @@ C({ id:"reckoningArrow", name:"سهم الحساب", type:"attack", cost:1, rari
 P({ id:"hunterPotion", name:"جرعة الصيّاد", glyph:"🪃", rarity:"uncommon", target:"none",
   desc:"هشاشة 2 على كل الأعداء، واسحب بطاقة.",
   use:(g)=>{ g.statusAll("vuln",2); g.draw(1); } });
+
+/* ----- بطاقة لكل بطل (v50) ----- */
+C({ id:"bleedingStrike", name:"ضربة الجرح", type:"attack", cost:1, rarity:"uncommon", hero:"warrior", target:"enemy", glyph:"🩸",
+  text:(l,g)=>{const d=13+(l?4:0);return "تفقد <b>4</b> نقاط حياة، وألحق " + dv(g,d) + " ضرراً.";},
+  play:(g,t,l)=>{ g.loseHp(4); g.atk(t, 13+(l?4:0)); } });
+
+C({ id:"risingFlame", name:"لهيب متصاعد", type:"attack", cost:2, rarity:"uncommon", hero:"mage", target:"enemy", glyph:"🪄",
+  text:(l,g)=>{const d=6+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً، ومرّتين إن كان العدو <span class='kw'>محترقاً</span>.";},
+  play:(g,t,l)=>{ const e=(t&&t.statuses)?t:null; const burn=(e&&e.statuses.burn)||0; const d=6+(l?2:0); g.atk(t, burn>0?d*2:d); } });
+
+C({ id:"pickpocket", name:"نشل", type:"attack", cost:1, rarity:"common", hero:"rogue", target:"enemy", glyph:"🗡️",
+  text:(l,g)=>{const d=6+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً واكسب " + (8+(l?4:0)) + " ذهباً.";},
+  play:(g,t,l)=>{ g.atk(t, 6+(l?3:0)); g.gold(8+(l?4:0)); } });
+
+C({ id:"pinningShot", name:"سهم التثبيت", type:"attack", cost:1, rarity:"uncommon", hero:"archer", target:"enemy", glyph:"🕸️",
+  text:(l,g)=>{const d=6+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>ضعف</span> " + (2+(l?1:0)) + ".";},
+  play:(g,t,l)=>{ g.atk(t, 6+(l?3:0)); g.status(t,"weak",2+(l?1:0)); } });
