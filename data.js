@@ -1507,3 +1507,45 @@ R({ id:"scribeLamp", name:"قنديل الكاتب", glyph:"🕯️", rarity:"ra
 R({ id:"siltCenser", name:"مبخرة الطمي", glyph:"🪔", rarity:"rare",
   desc:"ابدأ كل معركة بسم 3 على كل الأعداء.",
   combatStart:(g)=> g.statusAll("poison",3) });
+
+/* ----- الفصل الأول: زعيم بديل + حدثان ----- */
+E({ id:"wellLady", name:"سيدة البئر", glyph:"🕳️", hp:[92,100], tier:"boss", act:1,
+  moves:{
+    wellPull:{ name:"سحب إلى البئر", dmg:12, weak:1 },
+    blackWater:{ name:"ماء أسود", dmg:7, poison:3 },
+    callRats:{ name:"نداء الجرذان", summon:"duneRat", block:8 },
+    murmur:{ name:"همهمة", str:2, block:8 },
+    finalPull:{ name:"السحب الأخير", dmg:20 }
+  },
+  ai:(e,t,r)=>{
+    if (e.hp < e.maxHp * 0.45 && !e.enraged){ e.enraged = true; return "finalPull"; }
+    if (e.turn % 4 === 3 && (e.summoned || 0) < 2){ e.summoned = (e.summoned || 0) + 1; return "callRats"; }
+    if (e.turn % 3 === 2) return "murmur";
+    const p = r();
+    return p < 0.55 ? "wellPull" : "blackWater";
+  } });
+ENCOUNTERS[1].boss.push(["wellLady"]);
+
+EVENTS.push({
+  id:"thirstyTraveler", title:"المسافر العطشان", glyph:"⚱️", act:1,
+  text:"رجلٌ جالس في ظل صخرة، شفتاه متشققتان وقربته فارغة. يمد يده بلا كلام، ويشير إلى قربتك المعلّقة على كتفك.",
+  choices:[
+    { label:"اسقه من قربتك", hint:"تفقد 8 نقاط حياة، وتكسب 5 نقاط حياة قصوى", effect:(run,g)=>{
+        g.loseHp(8); run.maxHp += 5; g.heal(5);
+      } },
+    { label:"خذ متاعه وامضِ", hint:"اكسب 45 ذهباً", effect:(run,g)=>{ g.gold(45); } },
+    { label:"اعتذر وامضِ", hint:"لا شيء", effect:()=>{} }
+  ]
+});
+
+EVENTS.push({
+  id:"sandWager", title:"نرد الرمل", glyph:"🪙", act:1,
+  text:"رجلٌ ملثّم يقلّب حجرين في كفه: أحدهما أبيض والآخر أسود. «اختر، واربح ضعف ما وضعت. أو اخسر وامضِ صامتاً».",
+  choices:[
+    { label:"ضع 25 ذهباً", hint:"نصف فرصة: جرعة عشوائية و40 ذهباً، وإلا خسرت الرهان", cost:25,
+      effect:(run,g)=>{ if (g.rng.chance(0.5)){ g.gainRandomPotion(); g.gold(40); } else { g.toast("خسرت الرهان"); } } },
+    { label:"ضع 60 ذهباً على الأثر", hint:"ثلث فرصة: أثر عشوائي، وإلا خسرت الرهان", cost:60,
+      effect:(run,g)=>{ if (g.rng.chance(0.34)){ const r = g.pickRelic(); if (r) g.gainRelic(r); } else { g.toast("خسرت الرهان"); } } },
+    { label:"لا تراهن", hint:"لا شيء", effect:()=>{} }
+  ]
+});
