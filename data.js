@@ -1171,7 +1171,7 @@ C({ id:"shadowGlide", name:"انزلاق الظل", type:"skill", cost:0, rarity
   text:(l,g)=> "اكسب " + bv(g,4+(l?3:0)) + " درعاً واسحب بطاقة.",
   play:(g,t,l)=>{ g.block(4+(l?3:0)); g.draw(1); } });
 
-C({ id:"sandVeil", name:"حجاب الرمل", type:"skill", cost:1, rarity:"common", hero:"any", target:"none", glyph:"🌫",
+C({ id:"sandMist", name:"حجاب الرمل", type:"skill", cost:1, rarity:"common", hero:"any", target:"none", glyph:"🌫",
   text:(l,g)=> "اكسب " + bv(g,9+(l?4:0)) + " درعاً.",
   play:(g,t,l)=>{ g.block(9+(l?4:0)); } });
 
