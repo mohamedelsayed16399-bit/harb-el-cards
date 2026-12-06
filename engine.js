@@ -314,14 +314,15 @@ const G = {
     run.combat = c;
     // بناء مجموع السحب
     c.draw = this.rng.shuffle(run.deck.map(card => ({ id: card.id, up: card.up || 0, uid: "c" + Math.random().toString(36).slice(2, 9) })));
-    // آثار بداية المعركة
+    this.rollAllIntents();
+    this.startPlayerTurn(true);
+    // آثار بداية المعركة والعهود بعد بدء الدور الأول،
+    // لأن startPlayerTurn يصفّر الدرع — وإلا يضيع درع البداية.
     run.relics.forEach(rid => { const r = RELICS[rid]; if (r && r.combatStart) r.combatStart(this); });
     if (run.pactBlock) this.block(run.pactBlock);
     if (run.pactStr) this.status("player", "str", run.pactStr);
     if (run.pactDex) this.status("player", "dex", run.pactDex);
     if (run.pactPoison) this.status("player", "poison", run.pactPoison);
-    this.rollAllIntents();
-    this.startPlayerTurn(true);
     this.saveRun();
     return c;
   },
@@ -1266,4 +1267,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-}
+       }
