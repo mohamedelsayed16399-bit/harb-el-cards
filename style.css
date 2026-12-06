@@ -501,6 +501,8 @@ b{font-weight:700}
 .shop-section-title{font-size:.78rem;color:var(--muted);font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .shop-grid{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .shop-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.shop-item > .card{flex:0 0 auto;width:94px;height:140px}
+.card-text{min-height:0}
 .price-tag{
   font-size:.66rem;font-weight:800;color:var(--gold-2);
   background:rgba(0,0,0,.5);border:1px solid rgba(232,182,76,.3);
@@ -640,7 +642,7 @@ b{font-weight:700}
 .menu-item.is-danger{color:#ff9b8f;border-color:rgba(224,83,72,.3)}
 
 /* ---------- توست + تأثيرات ---------- */
-#toast-root{position:fixed;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));bottom:auto;z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,420px)}
+#toast-root{position:fixed;left:50%;transform:translateX(-50%);top:calc(2px + env(safe-area-inset-top));bottom:auto;z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,420px)}
 .toast{
   background:rgba(24,19,36,.96);border:1px solid var(--line);color:var(--text);
   padding:10px 16px;border-radius:999px;font-size:.8rem;font-weight:600;
@@ -871,11 +873,16 @@ b{font-weight:700}
 
 /* هاتف ضيق: أظهر اسم كل بطاقة في اليد بدل تراكب يخفي النص */
 @media (max-width:359px){
-  .hand{--ov:18px;min-height:142px;padding:14px 4px 4px}
-  .hand .card{flex:0 0 78px;width:78px;height:118px}
-  .hand .card .card-art{font-size:1.05rem;margin:4px 0 0}
-  .hand .card .card-name{font-size:.6rem}
-  .hand .card .card-text{font-size:.48rem;line-height:1.3}
-  .hand .card .card-cost{width:19px;height:19px;font-size:.62rem}
+  .hand{min-height:150px;padding:14px 4px 4px}
+  .hand .card{flex:0 0 96px;width:96px;height:132px}
+  .hand .card .card-art{font-size:1.15rem;margin:6px 0 1px}
+  .hand .card .card-name{font-size:.62rem}
+  .hand .card .card-text{font-size:.5rem;line-height:1.3}
+  .hand .card .card-cost{width:20px;height:20px;font-size:.64rem}
+  .shop-grid .card{width:88px;height:142px}
 }
-@media (max-width:419px){ .hand{--ov:24px} }
+@media (max-width:419px){
+  .hand .card{align-items:flex-end;text-align:right;padding-right:8px}
+  .hand .card .card-name,.hand .card .card-text{text-align:right;width:100%}
+  .hand .card .card-art{align-self:flex-end;margin-right:2px}
+}
