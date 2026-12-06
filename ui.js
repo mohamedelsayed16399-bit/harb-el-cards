@@ -748,7 +748,11 @@ Object.assign(UI, {
         incEl.className = "incoming-label";
       } else {
         const net = Math.max(0, total - (run.block || 0));
-        if (net > 0){
+        if (net > 0 && net >= run.hp){
+          incEl.textContent = "☠️ " + net;
+          incEl.className = "incoming-label is-lethal";
+          incEl.title = "هذه الضربة تقتلك: " + net + " ضرر وحياتك " + run.hp;
+        } else if (net > 0){
           incEl.textContent = "⚔️ " + net;
           incEl.className = "incoming-label is-danger";
           incEl.title = "الضرر القادم هذا الدور: " + total + (run.block ? " (درعك " + run.block + ")" : "");
