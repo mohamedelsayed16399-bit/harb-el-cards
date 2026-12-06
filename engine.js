@@ -757,6 +757,7 @@ Object.assign(G, {
   },
 
   onEnemyDeath(e){
+    if (this.combat) this.fx("kill", e, 0);
     this.run.kills++;
     if (e.tier === "elite") this.run.elites++;
     this.run.relics.forEach(rid => { const r = RELICS[rid]; if (r && r.enemyKilled) { try { r.enemyKilled(this, e); } catch(err){} } });
