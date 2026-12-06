@@ -433,7 +433,10 @@ Object.assign(G, {
       const absorbed = Math.min(holder.block, dmg);
       holder.block -= absorbed;
       dmg -= absorbed;
-      if (absorbed > 0) this.fx("block", holder, absorbed);
+      if (absorbed > 0){
+        this.fx("block", holder, absorbed);
+        if (holder.block === 0) this.fx("blockbreak", holder, absorbed);
+      }
     }
     if (dmg <= 0) return 0;
     if (isPlayer){
@@ -1267,4 +1270,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-       }
+}
