@@ -97,6 +97,23 @@ C({ id:"whirlwind", name:"إعصار", type:"attack", cost:1, rarity:"common", h
   text:(l,g)=>{const d=5+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً لكل الأعداء.";},
   play:(g,t,l)=>{ g.atkAll(5+(l?2:0)); } });
 
+
+C({ id:"sirocco", name:"سموم الصحراء", type:"attack", cost:1, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🌪️",
+  text:(l,g)=>{const d=4+(l?2:0),q=4+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً و" + q + " <span class=\'kw\'>سم</span>.";},
+  play:(g,t,l)=>{ g.atk(t,4+(l?2:0)); g.status(t,"poison",4+(l?2:0)); } });
+
+C({ id:"mirageWall", name:"سراب", type:"skill", cost:1, rarity:"common", hero:"any", target:"none", glyph:"🌫️",
+  text:(l,g)=>{const b=7+(l?3:0);return "اكسب " + bv(g,b) + " درعاً واسحب بطاقة.";},
+  play:(g,t,l)=>{ g.block(7+(l?3:0)); g.draw(1); } });
+
+C({ id:"oasisRest", name:"واحة", type:"skill", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"🌴", exhaust:true,
+  text:(l,g)=>{const h=6+(l?3:0);return "استعد " + h + " نقطة حياة. <span class=\'kw\'>استنفاد</span>.";},
+  play:(g,t,l)=>{ g.heal(6+(l?3:0)); } });
+
+C({ id:"sandstorm", name:"عاصفة رملية", type:"attack", cost:2, rarity:"rare", hero:"any", target:"none", glyph:"🏜️",
+  text:(l,g)=>{const d=8+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً لكل الأعداء و2 <span class=\'kw\'>ضعف</span>.";},
+  play:(g,t,l)=>{ g.atkAll(8+(l?3:0)); g.statusAll("weak",2); } });
+
 C({ id:"thunderclap", name:"قصف الرعد", type:"attack", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"⚡",
   text:(l)=>{const d=4+(l?2:0);return "ألحق <b>"+d+"</b> ضرراً لكل الأعداء وطبّق <span class='kw'>وهن</span> 1"+(l?" لكل عدو.":" عليهم.");},
   play:(g,t,l)=>{ g.atkAll(4+(l?2:0)); g.statusAll("weak", 1); } });
@@ -1302,3 +1319,23 @@ EVENTS.push({
     { label:"غطِّ المرايا واخرج", hint:"استعد 9 نقاط حياة", cost:0,
       effect:(run,g)=> { g.heal(9); } }
   ] });
+
+EVENTS.push({
+  id:"sandPoet", title:"شاعر الرمال", glyph:"🎻",
+  text:"راعٍ يجلس على كثيب، ينشد أبياتاً عن واحةٍ لم يرها أحد. يقول إن من يسمع القصيدة كاملةً حتى النهاية يخرج أخفّ مما دخل.",
+  choices:[
+    { label:"أنصت حتى آخر بيت", hint:"استعد 12 نقطة حياة", effect:(run,g)=>{ g.heal(12); } },
+    { label:"أعطه 30 ذهباً ليعلّمك بيتاً", hint:"طوّر بطاقة من مجموعتك", cost:30, effect:(run,g)=>{ g.upgradeCardPrompt ? g.upgradeCardPrompt() : g.heal(6); } },
+    { label:"امضِ في طريقك", hint:"لا شيء", effect:()=>{} }
+  ]
+});
+
+EVENTS.push({
+  id:"derelictCaravan", title:"قافلة تائهة", glyph:"🐪",
+  text:"جملان يجرّان عربةً مائلة، وحولها بضائع مبعثرة ولا أحد يحرسها. أثر أقدامٍ كثيرة يبتعد عنها ناحية الشمال.",
+  choices:[
+    { label:"خذ المؤن وسر", hint:"استعد 20 نقطة حياة واكسب 25 ذهباً", effect:(run,g)=>{ g.heal(20); g.gold(25); } },
+    { label:"تتبّع الأثر بحثاً عن أصحابها", hint:"احصل على أثر، وافقد 10 نقاط حياة", effect:(run,g)=>{ g.run.hp = Math.max(1, g.run.hp-10); const r = g.pickRelic(); if(r) g.gainRelic(r); } },
+    { label:"اتركها كما هي", hint:"لا شيء", effect:()=>{} }
+  ]
+});
