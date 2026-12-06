@@ -762,7 +762,7 @@ Object.assign(UI, {
       const hero = HEROES[run.hero];
       const hpPct = Math.max(0, Math.round(run.hp / run.maxHp * 100));
       const potions = run.potions.map((id, i) => {
-        if (!id) return '<div class="potion-slot is-empty" title="جرعة فارغة" aria-hidden="true"></div>';
+        if (!id) return '<div class="potion-slot is-empty" data-idx="' + i + '" title="جرعة فارغة" aria-hidden="true"></div>';
         const p = POTIONS[id];
         return '<div class="potion-slot" data-action="use-potion" data-idx="' + i + '" title="' + p.name + '">' + p.glyph + '</div>';
       }).join("");
@@ -1323,7 +1323,7 @@ Object.assign(UI, {
         btn.onclick = () => {
           const res = G.usePotion(slot, btn.getAttribute("data-uid"));
           self.closeModal();
-          if (res.ok){ Sfx.play("heal"); self.renderCombat(); self.flushFx(); self.afterAction(); }
+          if (res.ok){ Sfx.play("heal"); self.renderCombat(); self.flashPotion(slot); self.flushFx(); self.afterAction(); }
         };
       });
       return;
@@ -1332,9 +1332,17 @@ Object.assign(UI, {
     if (res.ok){
       Sfx.play("heal");
       this.renderCombat();
+      this.flashPotion(slot);
       this.flushFx();
       this.afterAction();
     } else if (res.msg) this.toast(res.msg);
+  },
+
+  flashPotion(slot){
+    const el = document.querySelector('.potion-slot[data-idx="' + slot + '"]');
+    if (!el) return;
+    el.classList.add("is-flash");
+    setTimeout(() => el.classList.remove("is-flash"), 480);
   },
 
   /* ---------------- النهاية ---------------- */
