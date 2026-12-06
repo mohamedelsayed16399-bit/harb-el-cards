@@ -388,7 +388,8 @@ const UI = {
 
   /* ---------------- أدوات واجهة ---------------- */
   toast(msg, kind){
-    if (this.screen === "reward" && (kind === "relic" || kind === "potion" || kind === "gold")) return;
+    // شاشة الغنيمة تعرض الذهب والآثار بنفسها: لا تنبيهات فوقها.
+    if (this.screen === "reward") return;
     const root = this.$("toast-root");
     if (!root) return;
     const el = document.createElement("div");
@@ -398,7 +399,9 @@ const UI = {
     if (kind === "heal") Sfx.play("heal");
     if (kind === "relic" || kind === "upgrade") Sfx.play("upgrade");
     root.appendChild(el);
-    while (root.children.length > 2) root.removeChild(root.firstChild);
+    // في القتال تنبيه واحد فقط، حتى لا يغطي عدّاد الضرر القادم.
+    const maxToasts = this.screen === "combat" ? 1 : 2;
+    while (root.children.length > maxToasts) root.removeChild(root.firstChild);
     setTimeout(() => { el.classList.add("is-out"); setTimeout(() => el.remove(), 320); }, 1500);
   },
 
@@ -779,19 +782,26 @@ Object.assign(UI, {
     const hand = this.$("hand");
     if (hand){
       const n = c.hand.length;
-      const avail = Math.max(300, (hand.clientWidth || 370) - 12);
-      const cardW = 94;
-      const needed = n > 1 ? cardW - (avail - cardW) / (n - 1) : 0;
-      const overlap = n > 1 ? Math.min(30, Math.max(0, needed)) : 0;
-      hand.style.setProperty("--ov", overlap + "px");
       hand.innerHTML = c.hand.map((card, i) => {
-        const def = cardDef(card);
         const affordable = G.canPlay(card);
         const cls = [];
         if (!affordable) cls.push("is-unaffordable");
         if (this.selected === i) cls.push("is-selected");
         return this.cardEl(card, { hand: i, extra: cls.join(" ") });
       }).join("");
+      // التراكب محسوب من عرض البطاقة الحقيقي، مع حد أدنى للشريط الظاهر
+      // حتى يبقى اسم كل بطاقة مقروءاً على الهواتف الضيقة.
+      if (n > 1){
+        const first = hand.querySelector(".card");
+        const cardW = first ? first.getBoundingClientRect().width : 94;
+        const avail = (hand.clientWidth || 370) - 12;
+        const minStrip = Math.min(cardW - 24, Math.max(46, cardW * 0.52));
+        const needed = cardW - (avail - cardW) / (n - 1);
+        const overlap = Math.min(cardW - minStrip, Math.max(0, needed));
+        hand.style.setProperty("--ov", Math.round(overlap) + "px");
+      } else {
+        hand.style.setProperty("--ov", "0px");
+      }
     }
 
     // الطاقات والمجاميع
@@ -1037,6 +1047,8 @@ Object.assign(UI, {
 
   renderReward(){
     const rw = this.rewards;
+    const tr = this.$("toast-root");
+    if (tr) tr.innerHTML = "";
     if (!rw || !G.run) return;
     this.show("reward");
     const title = this.$("reward-title");
