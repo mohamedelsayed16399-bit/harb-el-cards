@@ -1612,3 +1612,8 @@ EVENTS.push({
 P({ id:"sacrificePotion", name:"جرعة التضحية", glyph:"🪓", rarity:"rare", target:"none",
   desc:"افقد 6 نقاط حياة، واكسب قوة 2 ورشاقة 2 بشكل دائم.",
   use:(g)=>{ g.loseHp(6); g.status("player","str",2); g.status("player","dex",2); } });
+
+/* ----- بطاقة شفاء محايدة (v52) ----- */
+C({ id:"smallSpring", name:"نبع صغير", type:"skill", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"🐟",
+  text:(l,g)=>{const h=6+(l?3:0);const b=4+(l?2:0);return "استعد " + h + " نقاط حياة واكسب " + bv(g,b) + " درعاً.";},
+  play:(g,t,l)=>{ g.heal(6+(l?3:0)); g.block(4+(l?2:0)); } });
