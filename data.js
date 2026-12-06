@@ -588,6 +588,23 @@ E({ id:"mirageLord", name:"سيد السراب", glyph:"🌁", hp:[72,80], tier:
   ai:(e,t,r)=> { if(e.turn%4===0) return "veil"; return r()<0.5?"spear":"delusion"; } });
 
 /* ----- الفصل الثالث: قصر الرمال ----- */
+
+E({ id:"palaceLancer", name:"رمّاح القصر", glyph:"🔱", hp:[58,64], tier:"normal", act:3,
+  moves:{
+    thrust:{ name:"طعنة", dmg:11 },
+    brace:{ name:"سند الرمح", block:9, str:1 },
+    impale:{ name:"تسليخ", dmg:7, vuln:2 }
+  },
+  ai:(e,t,r)=> { if(e.turn%3===2) return "impale"; return r()<0.5?"thrust":"brace"; } });
+
+E({ id:"serpentMother", name:"حاضنة الأفاعي", glyph:"🐍", hp:[52,58], tier:"normal", act:3,
+  moves:{
+    brood:{ name:"حضن", block:6, poison:3 },
+    lash:{ name:"صفع مزدوج", dmg:5, times:2 },
+    spit:{ name:"بصق السم", poison:5, weak:1 }
+  },
+  ai:(e,t,r)=> { if(e.turn%4===0) return "brood"; return r()<0.5?"lash":"spit"; } });
+
 E({ id:"sandKnight", name:"فارس الرمال", glyph:"🐎", hp:[54,60], tier:"normal", act:3,
   moves:{ lance:{ name:"طعنة رمح", dmg:16 }, guard:{ name:"درع الفارس", block:14 }, charge:{ name:"اندفاع", dmg:9, str:2 } },
   ai:(e,t,r)=> { if(e.turn%4===3) return "charge"; const p=r(); return p<0.55?"lance":"guard"; } });
@@ -653,7 +670,8 @@ const ENCOUNTERS = {
     normal: [
       ["sandKnight"], ["djinn"], ["sorcerer"], ["stoneSentinel"], ["sandKnight","sorcerer"],
       ["djinn","djinn"], ["stoneSentinel","sorcerer"], ["sandKnight","sandKnight"],
-      ["dunePhantom"], ["dunePhantom","djinn"]
+      ["dunePhantom"], ["dunePhantom","djinn"],
+      ["palaceLancer"], ["serpentMother"], ["palaceLancer","serpentMother"]
     ],
     elite: [["bladeMaster"], ["eclipsePriest"], ["bladeMaster","sorcerer"]],
     boss: [["sandLord"]]
