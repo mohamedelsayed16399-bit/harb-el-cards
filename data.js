@@ -714,7 +714,7 @@ C({ id:"sandBlast", name:"عصف الرمل", type:"attack", cost:1, rarity:"com
   text:(l,g)=>{const d=7+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>هشاشة</span> " + (1+(l?1:0)) + ".";},
   play:(g,t,l)=>{ g.atk(t, 7+(l?3:0)); g.status(t,"vuln",1+(l?1:0)); } });
 
-C({ id:"twinStrike", name:"ضربتان", type:"attack", cost:1, rarity:"common", hero:"any", target:"enemy", glyph:"⚔",
+C({ id:"twinStrike", name:"ضربة مزدوجة", type:"attack", cost:1, rarity:"common", hero:"any", target:"enemy", glyph:"⚔",
   text:(l,g)=>{const d=4+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً مرتين.";},
   play:(g,t,l)=>{ g.atk(t, 4+(l?2:0), 2); } });
 
@@ -1159,7 +1159,7 @@ C({ id:"guardStrike", name:"ضربة الحارس", type:"attack", cost:1, rarit
   text:(l,g)=>{const bonus = g && g.combat ? Math.floor((g.combat.player.block||0)/2) : 0; return "ألحق <b>" + (4+(l?3:0)+bonus) + "</b> ضرراً + نصف درعك.";},
   play:(g,t,l)=>{ g.atk(t, 4+(l?3:0) + Math.floor((g.combat.player.block||0)/2)); } });
 
-C({ id:"piercingShot", name:"سهم نافذ", type:"attack", cost:2, rarity:"uncommon", hero:"archer", target:"enemy", glyph:"🎯",
+C({ id:"piercingShot", name:"سهم خارق", type:"attack", cost:2, rarity:"uncommon", hero:"archer", target:"enemy", glyph:"🎯",
   text:(l)=> "ألحق <b>" + (12+(l?4:0)) + "</b> ضرراً <span class='kw'>يتجاهل الدرع</span>.",
   play:(g,t,l)=>{ g.pierce(t, 12+(l?4:0)); } });
 
