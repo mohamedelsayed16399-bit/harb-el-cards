@@ -388,6 +388,7 @@ const UI = {
 
   /* ---------------- أدوات واجهة ---------------- */
   toast(msg, kind){
+    if (this.screen === "reward" && (kind === "relic" || kind === "potion" || kind === "gold")) return;
     const root = this.$("toast-root");
     if (!root) return;
     const el = document.createElement("div");
@@ -756,7 +757,7 @@ Object.assign(UI, {
       const hero = HEROES[run.hero];
       const hpPct = Math.max(0, Math.round(run.hp / run.maxHp * 100));
       const potions = run.potions.map((id, i) => {
-        if (!id) return '<div class="potion-slot is-empty" title="فارغ">·</div>';
+        if (!id) return '<div class="potion-slot is-empty" title="جرعة فارغة" aria-hidden="true"></div>';
         const p = POTIONS[id];
         return '<div class="potion-slot" data-action="use-potion" data-idx="' + i + '" title="' + p.name + '">' + p.glyph + '</div>';
       }).join("");
