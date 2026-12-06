@@ -990,6 +990,10 @@ const PACTS = [
     apply:(run)=>{ run.pactDraw = (run.pactDraw || 0) + 1; } },
   { id:"pactBlood", name:"عهد الدم", glyph:"🩸", desc:"ابدأ كل معركة بقوة 3، لكن تفقد 10 من حياتك القصوى الآن.",
     apply:(run)=>{ run.pactStr = (run.pactStr || 0) + 3; run.maxHp = Math.max(20, run.maxHp - 10); run.hp = Math.max(1, Math.min(run.hp, run.maxHp) - 10); } },
+  { id:"pactSword", name:"عهد السيف والحجر", glyph:"⚔️", desc:"ابدأ كل معركة بقوة 1 و4 درع، لكن كل ذهب تكسبه يقل 20%.",
+    apply:(run)=>{ run.pactStr = (run.pactStr || 0) + 1; run.pactBlock = (run.pactBlock || 0) + 4; run.pactGold = (run.pactGold || 0) - 0.2; } },
+  { id:"pactMiser", name:"عهد البخيل", glyph:"💰", desc:"كل ذهب تكسبه يزيد 50%، لكن ابدأ كل معركة بسم 2 على نفسك.",
+    apply:(run)=>{ run.pactGold = (run.pactGold || 0) + 0.5; run.pactPoison = (run.pactPoison || 0) + 2; } },
   { id:"pactFury", name:"عهد الغضب", glyph:"🔥", desc:"زد طاقتك القصوى 1، لكن ابدأ كل معركة بسم 3 على نفسك.",
     apply:(run)=>{ run.maxEnergy += 1; run.pactPoison = (run.pactPoison || 0) + 3; } }
 ];
