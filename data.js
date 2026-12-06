@@ -1549,3 +1549,16 @@ EVENTS.push({
     { label:"لا تراهن", hint:"لا شيء", effect:()=>{} }
   ]
 });
+
+/* ----- بطاقتان للقنّاص + جرعة (v49) ----- */
+C({ id:"splitArrow", name:"سهم مشطور", type:"attack", cost:1, rarity:"uncommon", hero:"archer", target:"none", glyph:"🌪️",
+  text:(l,g)=>{const d=4+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً لكل الأعداء.";},
+  play:(g,t,l)=>{ g.atkAll(4+(l?2:0)); } });
+
+C({ id:"reckoningArrow", name:"سهم الحساب", type:"attack", cost:1, rarity:"rare", hero:"archer", target:"enemy", glyph:"🪶",
+  text:(l,g)=>{const n=(g.combat&&g.combat.cardsPlayedThisTurn)||0;const d=4+(l?3:0)+n*2;return "ألحق " + dv(g,d) + " ضرراً زائداً <b>2</b> لكل بطاقة لعبتها هذا الدور.";},
+  play:(g,t,l)=>{ const n=(g.combat&&g.combat.cardsPlayedThisTurn)||0; g.atk(t, 4+(l?3:0)+n*2); } });
+
+P({ id:"hunterPotion", name:"جرعة الصيّاد", glyph:"🪃", rarity:"uncommon", target:"none",
+  desc:"هشاشة 2 على كل الأعداء، واسحب بطاقة.",
+  use:(g)=>{ g.statusAll("vuln",2); g.draw(1); } });
