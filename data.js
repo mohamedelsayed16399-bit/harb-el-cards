@@ -1654,3 +1654,8 @@ EVENTS.push({
       } }
   ]
 });
+
+/* ----- أثر v54 ----- */
+R({ id:"goldRing", name:"خاتم الذهب", glyph:"🪙", rarity:"rare",
+  desc:"كل ذهب تكسبه يزيد 25%.",
+  goldMod:0.25 });
