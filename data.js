@@ -114,6 +114,15 @@ C({ id:"sandstorm", name:"عاصفة رملية", type:"attack", cost:2, rarity:
   text:(l,g)=>{const d=8+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً لكل الأعداء و2 <span class=\'kw\'>ضعف</span>.";},
   play:(g,t,l)=>{ g.atkAll(8+(l?3:0)); g.statusAll("weak",2); } });
 
+
+C({ id:"woundedFury", name:"غضب الجريح", type:"attack", cost:1, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🔥",
+  text:(l,g)=>{const d=4+Math.floor(((g.run.maxHp-g.run.hp))/8)+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً، ويزيد 1 لكل 8 حياة تفقدها.";},
+  play:(g,t,l)=>{ g.atk(t, 4+Math.floor(((g.run.maxHp-g.run.hp))/8)+(l?3:0)); } });
+
+C({ id:"reclaim", name:"استرجاع", type:"skill", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"♻️", exhaust:true,
+  text:(l,g)=> "أعد بطاقة عشوائية من المهملات إلى يدك. <span class=\'kw\'>استنفاد</span>.",
+  play:(g,t,l)=>{ const c=g.combat; if(c && c.discard && c.discard.length){ const i=Math.floor(Math.random()*c.discard.length); const card=c.discard.splice(i,1)[0]; if(card) c.hand.push(card); } } });
+
 C({ id:"thunderclap", name:"قصف الرعد", type:"attack", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"⚡",
   text:(l)=>{const d=4+(l?2:0);return "ألحق <b>"+d+"</b> ضرراً لكل الأعداء وطبّق <span class='kw'>وهن</span> 1"+(l?" لكل عدو.":" عليهم.");},
   play:(g,t,l)=>{ g.atkAll(4+(l?2:0)); g.statusAll("weak", 1); } });
