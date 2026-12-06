@@ -172,6 +172,8 @@ const UI = {
       case "copy-seed": this.copySeed(); break;
       case "share-result": this.shareResult(); break;
       case "new-run-after": this.afterRunAgain(); break;
+      case "retry-hero": this.retryRun(false); break;
+      case "retry-seed": this.retryRun(true); break;
       case "endless-continue": this.continueEndless(); break;
       case "rest-heal": G.restHeal(); this.afterRest(); break;
       case "rest-upgrade": this.openRestUpgrade(); break;
@@ -1429,6 +1431,10 @@ Object.assign(UI, {
         '<div class="end-stat"><div class="k">أفضل نتيجة</div><div class="v">' + fmt(G.meta.bestScore || 0) + '</div></div>' +
         '<div class="end-stat"><div class="k">مرات الفوز</div><div class="v">' + (G.meta.wins || 0) + '</div></div>' +
       '</div>' +
+      '<div class="end-retry-row">' +
+        '<button class="btn btn-resume" data-action="retry-hero">أعد الكرّة بنفس البطل</button>' +
+        '<button class="btn btn-ghost" data-action="retry-seed"' + ((s.seedText || s.seed) ? "" : " disabled") + '>نفس البذرة</button>' +
+      '</div>' +
       (function(){
         const st = s.stats;
         if (!st) return "";
@@ -1459,6 +1465,18 @@ Object.assign(UI, {
     this.heroPick = "warrior";
     this.renderHeroSelect();
     this.show("hero");
+  },
+
+  retryRun(sameSeed){
+    const s = G.lastRunSummary || (G.meta && G.meta.lastRun) || {};
+    const heroId = HEROES[s.hero] ? s.hero : (this.heroPick || "warrior");
+    const seed = sameSeed ? (s.seedText || s.seed || "") : null;
+    if (sameSeed && !seed) return;
+    Sfx.play("click");
+    G.newRun(heroId, seed || null, { difficulty: s.difficulty });
+    this.show("map");
+    this.renderMap();
+    this.toast(sameSeed ? "🔁 نفس البذرة — نفس الخريطة" : "🔁 رحلة جديدة بنفس البطل");
   },
 
   shareResult(){
