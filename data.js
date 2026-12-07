@@ -1685,3 +1685,17 @@ C({ id:"windArrow", name:"سهم الرياح", type:"attack", cost:0, rarity:"c
 C({ id:"duskVolley", name:"وابل الغسق", type:"attack", cost:2, rarity:"rare", hero:"archer", target:"none", glyph:"🌆",
   text:(l,g)=>{const d=4+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً لكل الأعداء <b>مرّتين</b>.";},
   play:(g,t,l)=>{ g.atkAll(4+(l?2:0), 2); } });
+
+/* ----- حدث v57: بائع الماء (الفصل الأول) ----- */
+EVENTS.push({
+  id:"waterSeller", title:"بائع الماء", glyph:"🫙", act:1,
+  text:"غلامٌ يجرّ قربةً على ظهر حمار، والهواء يقتل من ثقله. يبيع الكأس بذهب، ويقايض بالعرق، ولا يعطي شيئاً بلا مقابل. الحمار ينظر إليك كأنه يعرف كم بقي لك.",
+  choices:[
+    { label:"اشترِ كأسين واشرب", hint:"ادفع 25 ذهباً: استعد 12 نقطة حياة", cost:25,
+      effect:(run,g)=>{ run.gold = Math.max(0, run.gold - 25); g.heal(12); } },
+    { label:"اعمل معه ساعة على البئر", hint:"اكسب 40 ذهباً، وافقد 5 نقاط حياة", effect:(run,g)=>{
+        run.hp = Math.max(1, run.hp - 5); g.gold(40);
+      } },
+    { label:"امضِ صامتاً", hint:"لا شيء", effect:()=>{} }
+  ]
+});
