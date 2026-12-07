@@ -1750,3 +1750,12 @@ EVENTS.push({
     { label:"امضِ ولا تدخل", hint:"لا شيء", effect:()=>{} }
   ]
 });
+
+/* ----- عدو v63: عنكبوت المقبرة (الفصل الثاني) ----- */
+E({ id:"graveSpider", name:"عنكبوت المقبرة", glyph:"🕷️", hp:[40,46], tier:"normal", act:2,
+  moves:{
+    bite:{ name:"لدغة مخدّرة", dmg:10 },
+    web:{ name:"شبكة كفن", dmg:4, weak:2 },
+    swarm:{ name:"حشد الصغار", dmg:6, times:2 }
+  },
+  ai:(e,t,r)=> { if(e.turn%3===1) return "web"; const p=r(); return p<0.55?"bite":"swarm"; } });
