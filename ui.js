@@ -988,6 +988,18 @@ Object.assign(UI, {
         const fits = hand.scrollWidth <= hand.clientWidth + 2;
         hand.style.justifyContent = fits ? "" : "flex-start";
         hand.scrollLeft = 0;
+        // تدرّج خفيف على الحد الشمال يقول إن فيه بطاقات تانية تتسحب
+        const zone = hand.parentElement;
+        if (zone){
+          const upd = () => {
+            const more = hand.scrollWidth > hand.clientWidth + 2;
+            const atEnd = hand.scrollLeft <= -hand.scrollWidth + hand.clientWidth + 8;
+            zone.classList.toggle("is-scrollable", more && !atEnd);
+          };
+          if (!hand._ovBound){ hand._ovBound = true; hand.addEventListener("scroll", upd, { passive: true }); }
+          upd();
+          requestAnimationFrame(upd);
+        }
       } else {
         hand.style.setProperty("--ov", "0px");
       }
