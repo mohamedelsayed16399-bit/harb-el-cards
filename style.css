@@ -1065,3 +1065,14 @@ b{font-weight:700}
   box-shadow:0 2px 6px rgba(0,0,0,.5); white-space:nowrap;
 }
 .reward-card-wrap{position:relative}
+
+/* ----- v63: قائمة حركات العدو بالضغط المطوّل ----- */
+.enemy-moves{display:flex;flex-direction:column;gap:8px}
+.enemy-moves-head{text-align:center;font-size:.85rem;color:#ffd9a8;margin-bottom:2px}
+.enemy-move{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);min-height:44px}
+.enemy-move.is-current{background:rgba(190,120,40,.22);border-color:rgba(255,190,120,.6)}
+.enemy-move-name{font-weight:700;font-size:.9rem}
+.enemy-move-now{font-size:.62rem;font-weight:800;color:#1a1206;background:#ffcf87;border-radius:999px;padding:2px 6px}
+.enemy-move-num{font-size:.8rem;color:#ffd9a8;white-space:nowrap}
