@@ -885,6 +885,18 @@ Object.assign(UI, {
     if (pd) pd.innerHTML = "سحب <b>" + c.draw.length + "</b>";
     if (pc) pc.innerHTML = "مهمل <b>" + c.discard.length + "</b>";
     if (pe) pe.innerHTML = "مستنفد <b>" + c.exhaust.length + "</b>";
+    // وميض على الكومة التي تحرّكت فعلاً (سحب أو إهمال) ليعرف اللاعب من أين جاءت البطاقة
+    const prevPiles = this._prevPiles;
+    if (prevPiles && (prevPiles.draw !== c.draw.length || prevPiles.discard !== c.discard.length)){
+      const target = (prevPiles.draw !== c.draw.length) ? pd : pc;
+      if (target){
+        target.classList.remove("is-pulse");
+        void target.offsetWidth;
+        target.classList.add("is-pulse");
+        setTimeout(() => target.classList.remove("is-pulse"), 460);
+      }
+    }
+    this._prevPiles = { draw: c.draw.length, discard: c.discard.length };
 
     const endBtn = this.$("btn-end-turn");
     if (endBtn){
@@ -928,7 +940,17 @@ Object.assign(UI, {
     if (!card) return;
     const def = cardDef(card);
     if (def.unplayable){ this.toast("هذه البطاقة لا تُلعب"); return; }
-    if (!G.canPlay(card)){ this.toast("لا توجد طاقة كافية"); return; }
+    if (!G.canPlay(card)){
+      this.toast("لا توجد طاقة كافية");
+      const el = document.querySelector('.hand .card[data-hand="' + i + '"]');
+      if (el){
+        el.classList.remove("is-denied");
+        void el.offsetWidth;
+        el.classList.add("is-denied");
+        setTimeout(() => el.classList.remove("is-denied"), 340);
+      }
+      return;
+    }
     if (this.selected === i){
       if (def.target === "enemy"){ this.toast("اختر هدفاً"); return; }
       this.playCardAt(i, null);
