@@ -593,7 +593,7 @@ const UI = {
       '<div class="card-art">' + def.glyph + '</div>' +
       '<div class="card-name">' + def.name + (card.up ? "+" : "") + '</div>' +
       '<div class="card-text">' + cardText(card, G.combat) + '</div>' +
-      (opts.need ? '<div class="card-need" title="ينقصك ' + opts.need + ' طاقة">−' + opts.need + '</div>' : "") +
+      (opts.need ? '<div class="card-need" title="ينقصك ' + opts.need + ' طاقة"><span dir="ltr">−' + opts.need + '</span></div>' : "") +
       '<div class="card-type-chip">' + (TYPES[def.type] ? TYPES[def.type].name : "") + '</div>' +
       (card.up ? '<div class="card-up">مطوّرة</div>' : "") +
     '</div>';
@@ -1202,7 +1202,7 @@ Object.assign(UI, {
         else if (f.type === "status"){ return; }
         else if (f.type === "blockbreak"){ Sfx.play("shieldbreak"); return; }
         else if (f.type === "kill"){ Sfx.play("slay"); return; }
-        else div.textContent = "-" + f.amount;
+        else { div.textContent = "-" + f.amount; div.setAttribute("dir","ltr"); }
         const live = this.$("fx-root").querySelectorAll(".dmg-float").length;
         const isP = f.uid === "player";
         let fxLeft, fxTop;
@@ -1684,7 +1684,7 @@ Object.assign(UI, {
       const d = after[k] - before[k];
       if (!d) return;
       const sign = d > 0 ? "+" : "−";
-      parts.push(sign + Math.abs(d) + " " + label);
+      parts.push("<span dir=\"ltr\">" + sign + Math.abs(d) + "</span> " + label);
     };
     num("hp", "حياة");
     num("maxHp", "حياة قصوى");
