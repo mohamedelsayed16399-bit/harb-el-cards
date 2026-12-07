@@ -111,7 +111,7 @@ b{font-weight:700}
 .icon-btn:active{transform:scale(.94);background:rgba(255,255,255,.1)}
 
 /* ---------- الرئيسية ---------- */
-#screen-home{justify-content:center;align-items:center;text-align:center;padding:24px}
+#screen-home{justify-content:flex-start;align-items:center;text-align:center;padding:24px;overflow-y:auto}
 .home-sky{
   position:absolute;inset:0;
   background:
@@ -142,7 +142,7 @@ b{font-weight:700}
   content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:62%;
   background:radial-gradient(100% 100% at 60% 100%,#0a0810 0%,rgba(10,8,16,0) 70%);
 }
-.home-inner{position:relative;z-index:2;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center}
+.home-inner{position:relative;z-index:2;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;margin:auto}
 .logo-mark{position:relative;width:150px;height:96px;margin-bottom:6px}
 .logo-card{
   position:absolute;top:6px;left:50%;
@@ -166,6 +166,12 @@ b{font-weight:700}
 .home-actions{width:100%;display:flex;flex-direction:column;gap:10px}
 .home-actions-row{display:flex;gap:10px}
 .home-actions-row .btn{flex:1;padding:11px 10px;font-size:.85rem}
+.home-goal{width:100%;max-width:330px;margin:0 0 12px;padding:9px 12px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:right}
+.home-goal p{margin:0 0 5px;font-size:.74rem;line-height:1.5;color:#c9c0dc}
+.home-goal p:last-child{margin-bottom:0}
+.home-goal b{color:#f0d79a}
+.home-help{width:100%;max-width:330px;min-height:44px;margin:0 0 12px;font-size:.85rem}
 .home-foot{color:rgba(169,159,189,.55);font-size:.7rem;margin-top:20px}
 
 /* ---------- اختيار المقاتل ---------- */
@@ -776,7 +782,7 @@ b{font-weight:700}
   .home-inner{max-width:520px;padding-bottom:8px}
   .logo-mark{display:none}
   .game-title{font-size:1.45rem;margin-bottom:10px}
-  .game-sub{display:none}
+  .game-sub,.home-goal{display:none}
   .home-actions{gap:7px}
   .home-actions .btn{padding:9px 12px;font-size:.86rem}
   .home-foot{margin-top:8px}
