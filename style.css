@@ -1013,12 +1013,13 @@ b{font-weight:700}
 
 /* ----- v56: بطاقة لا تكفيها الطاقة تقول كم ينقصها ----- */
 .card-need{
-  position:absolute; top:5px; left:5px; z-index:3;
-  font-size:.5rem; font-weight:800; line-height:1;
-  padding:3px 5px; border-radius:6px;
-  color:#ffd9d2; background:rgba(224,83,72,.92);
-  border:1px solid rgba(255,150,140,.7);
-  box-shadow:0 2px 6px rgba(0,0,0,.5);
-  white-space:nowrap;
+  position:absolute; top:23px; right:2px; z-index:4;
+  min-width:17px; text-align:center;
+  font-size:.56rem; font-weight:800; line-height:1.25;
+  padding:0 4px; border-radius:999px;
+  color:#fff; background:rgba(224,83,72,.96);
+  border:1px solid rgba(255,160,150,.75);
+  box-shadow:0 2px 6px rgba(0,0,0,.55);
+  font-variant-numeric:tabular-nums;
 }
 .card.is-unaffordable .card-cost{background:#4a2530;border-color:rgba(224,83,72,.6);color:#ffb9b0}
