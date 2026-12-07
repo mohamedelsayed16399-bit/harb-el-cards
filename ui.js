@@ -243,6 +243,7 @@ const UI = {
       case "open-help": this.openHelp(); break;
       case "open-menu": this.openMenu(); break;
       case "open-deck": this.openDeckView(); break;
+      case "deck-filter": this._deckFilter = el.getAttribute("data-f") || "all"; this.openDeckView(); break;
       case "view-draw": this.openPile("draw"); break;
       case "view-discard": this.openPile("discard"); break;
       case "view-exhaust": this.openPile("exhaust"); break;
@@ -715,9 +716,25 @@ const UI = {
     if (p.avgCost >= 1.6) warns.push("💧 المجموعة مثقلة: متوسط التكلفة " + p.avgCost.toFixed(1) + "، وقد يضيع دورك بلا بطاقات تُلعَب.");
     if (p.n >= 22) warns.push("🂠 المجموعة كبيرة (" + p.n + " بطاقة): تصل البطاقات المفيدة أقل تكراراً.");
     if (p.curse > 0) warns.push("☠ فيها " + p.curse + " لعنة تُبطئ دورك.");
+    const upIdx = new Set((G.upgradableIndexes ? G.upgradableIndexes() : []));
+    const mode = this._deckFilter || "all";
+    const filt = (c, i) => {
+      if (mode === "up") return !c.up && CARDS[c.id] && !CARDS[c.id].unplayable && upIdx.has(i);
+      if (mode === "upgraded") return !!c.up;
+      if (mode === "cheap") return (cardDef(c).cost || 0) === 0;
+      return true;
+    };
+    const shown = deck.filter(filt);
+    const chipBtn = (f, label) => '<button class="deck-filter' + (mode === f ? " is-on" : "") + '" data-action="deck-filter" data-f="' + f + '">' + label + '</button>';
+    const filterRow = '<div class="deck-filters">' +
+      chipBtn("all", "الكل <b>" + deck.length + "</b>") +
+      chipBtn("up", "قابل للتطوير <b>" + upIdx.size + "</b>") +
+      chipBtn("upgraded", "مطوّرة <b>" + deck.filter(c => !!c.up).length + "</b>") +
+      chipBtn("cheap", "بلا تكلفة <b>" + deck.filter(c => (cardDef(c).cost || 0) === 0).length + "</b>") +
+      '</div>';
     const order = ["attack", "skill", "power", "curse"];
     const groups = {};
-    deck.forEach(c => {
+    shown.forEach(c => {
       const d = cardDef(c);
       if (!d) return;
       (groups[d.type] = groups[d.type] || []).push(c);
@@ -727,9 +744,9 @@ const UI = {
       return '<div class="deck-section-title">' + (TYPES[t] ? TYPES[t].glyph + " " + TYPES[t].name : t) + ' (' + list.length + ')</div>' +
         '<div class="deck-grid">' + list.map(c => this.cardEl(c, {})).join("") + '</div>';
     }).join("");
-    const body = stats +
+    const body = stats + filterRow +
       (warns.length ? '<div class="deck-warn">' + warns.map(w => '<div>' + w + '</div>').join("") + '</div>' : "") +
-      sections;
+      (sections || '<p class="reward-note">لا توجد بطاقات في هذا التصنيف.</p>');
     this.modal("مجموعتك", body);
   },
 
