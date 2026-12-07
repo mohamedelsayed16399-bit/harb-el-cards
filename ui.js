@@ -339,6 +339,25 @@ const UI = {
         (function(){ const d = DIFFICULTIES[run.difficulty]; return d && d.id !== "normal" ? '<span class="hud-chip" style="color:' + d.color + '">' + d.glyph + ' ' + d.name + '</span>' : ''; })() +
         (run.pacts || []).map(pid => { const p = PACTS.filter(x => x.id === pid)[0]; return p ? '<span class="hud-chip" title="' + p.name + ': ' + p.desc + '">' + p.glyph + ' ' + p.name + '</span>' : ''; }).join("");
     }
+    const resEl = this.$("map-result");
+    if (resEl){
+      const r = this.eventResult;
+      if (r && r.parts && r.parts.length){
+        resEl.innerHTML = '<span class="mr-title">نتيجة «' + r.title + '»</span>' +
+          r.parts.map(p => '<span class="mr-chip">' + p + '</span>').join("");
+        resEl.classList.add("is-on");
+        clearTimeout(this._resultTimer);
+        this._resultTimer = setTimeout(() => { resEl.classList.remove("is-on"); this.eventResult = null; }, 6000);
+      } else if (r){
+        resEl.innerHTML = '<span class="mr-title">نتيجة «' + r.title + '»</span><span class="mr-chip">لا تغيير</span>';
+        resEl.classList.add("is-on");
+        clearTimeout(this._resultTimer);
+        this._resultTimer = setTimeout(() => { resEl.classList.remove("is-on"); this.eventResult = null; }, 4000);
+      } else {
+        resEl.classList.remove("is-on");
+        resEl.innerHTML = "";
+      }
+    }
     const floorsEl = this.$("map-floors");
     if (!floorsEl) return;
     const reachable = G.reachableNodes().map(n => n.id);
@@ -1391,6 +1410,35 @@ Object.assign(UI, {
       }).join("") + '</div>';
   },
 
+  runSnapshot(){
+    const r = G.run;
+    if (!r) return null;
+    return {
+      hp: r.hp, maxHp: r.maxHp, gold: r.gold,
+      deck: (r.deck || []).length, relics: (r.relics || []).length,
+      potions: (r.potions || []).filter(Boolean).length
+    };
+  },
+
+  diffSnapshot(before){
+    const after = this.runSnapshot();
+    if (!before || !after) return [];
+    const parts = [];
+    const num = (k, label, invert) => {
+      const d = after[k] - before[k];
+      if (!d) return;
+      const sign = d > 0 ? "+" : "−";
+      parts.push(sign + Math.abs(d) + " " + label);
+    };
+    num("hp", "حياة");
+    num("maxHp", "حياة قصوى");
+    num("gold", "ذهب");
+    num("deck", "بطاقة");
+    num("relics", "أثر");
+    num("potions", "جرعة");
+    return parts;
+  },
+
   eventChoice(idx){
     const ev = this.event;
     if (!ev || !ev.choices[idx] || !G.run) return;
@@ -1398,7 +1446,10 @@ Object.assign(UI, {
     if (ch.cost && !G.spendGold(ch.cost)){ this.toast("ذهب غير كافٍ"); return; }
     Sfx.play("click");
     this.event = null;
+    const before = this.runSnapshot();
     try { ch.effect(G.run, G); } catch(e){ console.error("event error", e); }
+    const parts = this.diffSnapshot(before);
+    this.eventResult = { title: ev.title, parts: parts, choice: ch.label };
     setTimeout(() => {
       if (!this.modalOpen) this.afterEvent();
     }, 60);
