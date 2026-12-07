@@ -390,7 +390,7 @@ const UI = {
     if (!run){ this.show("home"); return; }
     const hero = HEROES[run.hero];
     const title = this.$("map-title");
-    if (title) title.textContent = "الفصل " + run.act + " · " + (ACT_NAMES[run.act] || "");
+    if (title) title.innerHTML = "الفصل " + run.act + '<span class="nw"> · ' + (ACT_NAMES[run.act] || "") + '</span>';
     const hud = this.$("map-hud");
     if (hud){
       hud.innerHTML =
@@ -1385,15 +1385,17 @@ Object.assign(UI, {
     if (scr) requestAnimationFrame(() => {
       body.style.paddingBottom = "";
       if (body.scrollHeight <= body.clientHeight + 6) return;
-      body.style.paddingBottom = "42px";
       const cue = document.createElement("div");
       cue.className = "scroll-cue";
       cue.textContent = "▾ مرّر لأسفل";
-      const scrRect = scr.getBoundingClientRect();
-      const bodyRect = body.getBoundingClientRect();
-      cue.style.bottom = Math.max(8, Math.round(scrRect.bottom - bodyRect.bottom) + 4) + "px";
-      scr.appendChild(cue);
-      body.addEventListener("scroll", () => { cue.style.opacity = body.scrollTop > 12 ? "0" : "1"; }, { passive: true });
+      const bottomEl = this.$("reward-bottom");
+      scr.insertBefore(cue, bottomEl || null);
+      const hide = () => {
+        const atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 8;
+        cue.style.opacity = (body.scrollTop > 12 || atEnd) ? "0" : "1";
+      };
+      body.addEventListener("scroll", hide, { passive: true });
+      hide();
     });
     const bottom = this.$("reward-bottom");
     if (bottom){
@@ -1825,7 +1827,7 @@ Object.assign(UI, {
       '<div class="end-sub">' + hero.name + ' · ' + (ACT_NAMES[s.act] || "") + ' · طابق ' + (s.floor + 1) +
         (s.endless ? " · دورة " + s.cycle : "") + (s.daily ? " · تحدي اليوم" : "") +
         (s.difficulty && DIFFICULTIES[s.difficulty] && s.difficulty !== "normal" ? " · " + DIFFICULTIES[s.difficulty].name : "") + '</div>' +
-      (!win && s.deathBy ? '<div class="end-cause">☠️ قتلك: <b>' + s.deathBy.name + '</b> بضربة <b>' + s.deathBy.dmg + '</b> ضرر</div>' : "") +
+      (!win && s.deathBy ? '<div class="end-cause">☠️ قتلك: <b>' + s.deathBy.name + '</b> بضربة قوتها <b>' + s.deathBy.dmg + '</b></div>' : "") +
       this.endChase(s) +
       '<div class="end-stats">' +
         '<div class="end-stat"><div class="k">النتيجة</div><div class="v">' + fmt(s.score || 0) + '</div></div>' +
