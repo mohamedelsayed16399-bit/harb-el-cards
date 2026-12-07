@@ -1598,9 +1598,16 @@ Object.assign(UI, {
     const body = this.$("event-body");
     if (!body) return;
     const gold = G.run ? G.run.gold : 0;
+    const scrEv = this.$("screen-event");
+    let hudEl = scrEv ? scrEv.querySelector(".event-hud") : null;
+    if (scrEv && !hudEl){
+      hudEl = document.createElement("div");
+      hudEl.className = "event-hud";
+      scrEv.insertBefore(hudEl, body);
+    }
+    if (hudEl) hudEl.innerHTML = '<span class="eh">❤️ ' + (G.run ? G.run.hp + '/' + G.run.maxHp : "") + '</span>' +
+      '<span class="eh gold">🪙 ' + (G.run ? G.run.gold : 0) + '</span>';
     body.innerHTML =
-      '<div class="event-hud"><span class="eh">❤️ ' + (G.run ? G.run.hp + '/' + G.run.maxHp : "") + '</span>' +
-        '<span class="eh gold">🪙 ' + (G.run ? G.run.gold : 0) + '</span></div>' +
       '<div class="event-art">' + ev.glyph + '</div>' +
       '<div class="event-title">' + ev.title + '</div>' +
       '<div class="event-text">' + ev.text + '</div>' +
