@@ -848,8 +848,8 @@ Object.assign(UI, {
     if (it.curse) parts.push('<span class="intent debuff">📜</span>');
     if (!parts.length) parts.push('<span class="intent">❔</span>');
     const label = it.name ? '<div class="intent-name">' + it.name + '</div>' : "";
-    return '<div class="intent-wrap" title="' + (it.name || "") + '">' + label +
-      '<div class="intent-row">' + parts.join("") + '</div></div>';
+    return '<div class="intent-wrap" title="' + (it.name || "") + '">' +
+      '<div class="intent-row">' + parts.join("") + '</div>' + label + '</div>';
   },
 
   incomingDamage(){
@@ -1029,33 +1029,38 @@ Object.assign(UI, {
       this._prevHand = c.hand.slice();
       // بلا تراكب: كل بطاقة تبان بعرضها الكامل ونصها كامل،
       // ولو اليد مش داخلة تتسحب أفقيًا بدل ما الكروت تغطي نص بعضها.
-      if (n > 1){
+      if (n > 0){
         hand.style.setProperty("--ov", "0px");
-        // حساب ثابت من عرض الكارت وعدد الكروت (مش من الحالة الحالية) عشان ما يتذبذبش
-        const firstCard = hand.querySelector(".card");
-        const cw = firstCard ? firstCard.getBoundingClientRect().width : 84;
-        const avail = hand.clientWidth - 10;
-        const base = n * cw;
-        let ov = 0;
-        if (base > avail) ov = Math.min(Math.ceil((base - avail) / Math.max(1, n - 1)) + 1, 46);
-        if (ov > 0) hand.style.setProperty("--ov", ov + "px");
-        const fits = (base - ov * (n - 1)) <= avail;
-        hand.style.justifyContent = fits ? "" : "flex-start";
+        const shown = 3;
+        const cs = getComputedStyle(hand);
+        const padR = parseFloat(cs.paddingRight) || 0;
+        const avail = Math.max(180, hand.clientWidth - 40 - padR);
+        const gap = 6;
+        const cw = Math.max(66, Math.floor((avail - gap * (shown - 1)) / shown));
+        // الممر الشمال بيتوسّع بأي فاضل بكسلات، فأول كارت مخفي يختفي تمامًا
+        const leftover = Math.max(0, avail - (cw * shown + gap * (shown - 1)));
+        const gut = 40 + leftover;
+        hand.style.paddingLeft = gut + "px";
+        hand.style.setProperty("--gut", gut + "px");
+        hand.style.setProperty("--cw", cw + "px");
+        hand.style.gap = gap + "px";
+        hand.style.justifyContent = n < shown ? "center" : "flex-start";
         hand.scrollLeft = 0;
-        // تدرّج خفيف على الحد الشمال يقول إن فيه بطاقات تانية تتسحب
         const zone = hand.parentElement;
         if (zone){
+          let chip = zone.querySelector(".hand-more");
+          if (!chip){ chip = document.createElement("div"); chip.className = "hand-more"; zone.appendChild(chip); }
           const upd = () => {
-            const more = hand.scrollWidth > hand.clientWidth + 2;
-            const atEnd = hand.scrollLeft <= -hand.scrollWidth + hand.clientWidth + 8;
-            zone.classList.toggle("is-scrollable", more && !atEnd);
+            const scrolled = Math.round(Math.abs(hand.scrollLeft) / cw);
+            const hidden = Math.max(0, n - shown - scrolled);
+            chip.textContent = hidden > 0 ? "+" + hidden : "";
+            chip.classList.toggle("is-on", hidden > 0);
+            zone.classList.toggle("is-scrollable", n > shown);
           };
           if (!hand._ovBound){ hand._ovBound = true; hand.addEventListener("scroll", upd, { passive: true }); }
           upd();
           requestAnimationFrame(upd);
         }
-      } else {
-        hand.style.setProperty("--ov", "0px");
       }
     }
 
@@ -1208,9 +1213,8 @@ Object.assign(UI, {
           fxLeft = r.left + r.width / 2 + (live % 2 === 0 ? 24 : -24);
           fxTop = r.top - 2 + (live % 3) * 18;
         } else {
-          const side = live % 2 === 0 ? 1 : -1;
-          fxLeft = r.left + r.width / 2 + side * (r.width / 2 + 22);
-          fxTop = r.top + 18 + (live % 3) * 15;
+          fxLeft = r.right + 10;
+          fxTop = r.top + 46 - (live % 3) * 20;
         }
         div.style.left = fxLeft + "px";
         div.style.top = fxTop + "px";
