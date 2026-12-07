@@ -110,6 +110,16 @@ const UI = {
     document.addEventListener("pointerdown", (ev) => {
       const inHand = ev.target.closest && ev.target.closest("[data-hand]");
       const anyCard = !inHand && ev.target.closest && ev.target.closest(".card[data-cid]");
+      const anyEnemy = !inHand && !anyCard && ev.target.closest && ev.target.closest("[data-uid]");
+      if (anyEnemy && this.screen === "combat" && !this.modalOpen){
+        clearTimeout(this.pressTimer);
+        this.pressTimer = setTimeout(() => {
+          this.pressFired = true;
+          this.suppressClick = true;
+          this.previewEnemy(anyEnemy.getAttribute("data-uid"));
+        }, 420);
+        return;
+      }
       if ((!inHand && !anyCard) || this.modalOpen) return;
       this.pressIdx = inHand ? parseInt(inHand.getAttribute("data-hand"), 10) : -1;
       this.pressCard = anyCard || null;
@@ -141,6 +151,37 @@ const UI = {
     const html = '<div class="card-preview">' + this.cardEl({ id: id, up: up ? 1 : 0 }, { big: true }) + '</div>' +
       '<p class="card-preview-hint">اضغط في أي مكان للإغلاق</p>';
     this.modal("معاينة البطاقة", html);
+  },
+
+  previewEnemy(uid){
+    const c = G.combat;
+    if (!c) return;
+    const e = (c.enemies || []).find(x => x.uid === uid);
+    if (!e) return;
+    const def = ENEMIES[e.id];
+    if (!def) return;
+    const curMove = e.intent ? e.intent.moveId : null;
+    const rows = Object.keys(def.moves).map(k => {
+      const m = def.moves[k];
+      const bits = [];
+      if (m.dmg) bits.push("⚔️ <bdi>" + G.enemyAtkValue(e, m.dmg) + (m.times ? "×" + m.times : "") + "</bdi>");
+      if (m.block) bits.push("🛡️ " + m.block);
+      if (m.str) bits.push("💪 " + m.str);
+      if (m.dex) bits.push("🌀 " + m.dex);
+      if (m.heal) bits.push("❤️ " + m.heal);
+      if (m.weak) bits.push("💧 هشاشة " + m.weak);
+      if (m.vuln) bits.push("🎯 تركيز " + m.vuln);
+      if (m.poison) bits.push("☠️ سم " + m.poison);
+      if (m.curse) bits.push("📜 لعنة");
+      if (m.summon) bits.push("👥 استدعاء");
+      return '<div class="enemy-move' + (k === curMove ? " is-current" : "") + '">' +
+        '<div class="enemy-move-name">' + m.name + (k === curMove ? ' <span class="enemy-move-now">الآن</span>' : "") + '</div>' +
+        '<div class="enemy-move-num">' + (bits.join(" · ") || "—") + '</div></div>';
+    }).join("");
+    const html = '<div class="enemy-moves"><div class="enemy-moves-head">❤️ ' + e.hp + '/' + e.maxHp +
+      (e.block ? " · 🛡️ " + e.block : "") + '</div>' + rows +
+      '<p class="card-preview-hint">هذه كل حركاته: التالية معلّمة بـ«الآن». اضغط في أي مكان للإغلاق</p></div>';
+    this.modal("حركات " + def.name, html);
   },
 
   previewHandCard(idx){
