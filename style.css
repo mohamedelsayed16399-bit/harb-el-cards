@@ -1010,3 +1010,15 @@ b{font-weight:700}
   .card.is-drawn{animation:none}
   .player-hp.is-critical .hp-bar{animation:none}
 }
+
+/* ----- v56: بطاقة لا تكفيها الطاقة تقول كم ينقصها ----- */
+.card-need{
+  position:absolute; top:5px; left:5px; z-index:3;
+  font-size:.5rem; font-weight:800; line-height:1;
+  padding:3px 5px; border-radius:6px;
+  color:#ffd9d2; background:rgba(224,83,72,.92);
+  border:1px solid rgba(255,150,140,.7);
+  box-shadow:0 2px 6px rgba(0,0,0,.5);
+  white-space:nowrap;
+}
+.card.is-unaffordable .card-cost{background:#4a2530;border-color:rgba(224,83,72,.6);color:#ffb9b0}
