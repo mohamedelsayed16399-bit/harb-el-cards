@@ -392,7 +392,7 @@ b{font-weight:700}
   padding:6px 20px calc(12px + env(safe-area-inset-bottom));
   position:sticky;bottom:0;z-index:6;
   background:linear-gradient(to top,rgba(11,9,16,.99) 60%,rgba(11,9,16,.82));
-  border-top:1px solid rgba(255,255,255,.05);
+  border-top:0;
 }
 .energy-orb{
   width:64px;height:64px;border-radius:50%;display:grid;place-items:center;position:relative;
@@ -1210,4 +1210,4 @@ b{font-weight:700}
   .combat-bottom{padding-top:0}
   #hand .card{height:126px}
   #hand{min-height:150px;padding-top:12px;padding-bottom:4px}
-}
+   }
