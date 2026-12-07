@@ -909,8 +909,12 @@ Object.assign(UI, {
     if (scrEl) scrEl.classList.toggle("is-teach", !!teach);
     const hintEl = this.$("combat-hint");
     if (hintEl){
-      const first = (c.kind === "elite") ? this.hint("elite") : "";
-      hintEl.innerHTML = first || this.hint("combat");
+      if (teach){
+        hintEl.innerHTML = "";
+      } else {
+        const first = (c.kind === "elite") ? this.hint("elite") : "";
+        hintEl.innerHTML = first || this.hint("combat");
+      }
     }
     const floorEl = this.$("combat-floor");
     if (floorEl) floorEl.textContent = (ACT_NAMES[run.act] || "") + " · طابق " + (run.floor + 1);
