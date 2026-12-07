@@ -1109,3 +1109,7 @@ b{font-weight:700}
 
 /* ----- v69: كم ينقصك في المتجر ----- */
 .price-need{font-size:.58rem;font-weight:800;color:#ffb1a0;margin-top:2px;text-align:center}
+
+/* ----- v70: تنبيه انخفاض الحياة في شاشة الغنيمة ----- */
+.reward-lowhp{margin:2px auto 6px;padding:8px 12px;border-radius:12px;font-size:.78rem;font-weight:700;
+  color:#ffd9d0;background:rgba(170,45,35,.30);border:1px solid rgba(255,140,110,.55);max-width:420px;text-align:center}
