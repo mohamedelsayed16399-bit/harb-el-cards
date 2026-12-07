@@ -349,7 +349,7 @@ b{font-weight:700}
   text-shadow:0 1px 3px rgba(0,0,0,.75);letter-spacing:0;
   transition:opacity .2s ease;
 }
-.combat-log span{opacity:0;animation:logIn .3s ease forwards}
+.combat-log span{opacity:1}
 @keyframes logIn{to{opacity:1}}
 
 .player-row{
@@ -1210,4 +1210,4 @@ b{font-weight:700}
   .combat-bottom{padding-top:0}
   #hand .card{height:126px}
   #hand{min-height:150px;padding-top:12px;padding-bottom:4px}
-           }
+}
