@@ -1076,3 +1076,10 @@ b{font-weight:700}
 .enemy-move-name{font-weight:700;font-size:.9rem}
 .enemy-move-now{font-size:.62rem;font-weight:800;color:#1a1206;background:#ffcf87;border-radius:999px;padding:2px 6px}
 .enemy-move-num{font-size:.8rem;color:#ffd9a8;white-space:nowrap}
+
+/* ----- v64: فلاتر شاشة المجموعة ----- */
+.deck-filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.deck-filter{flex:1 1 auto;min-height:44px;padding:0 10px;border-radius:12px;font:inherit;font-size:.78rem;
+  color:#ffe6c2;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);cursor:pointer}
+.deck-filter b{color:#ffd08a}
+.deck-filter.is-on{background:rgba(200,140,50,.28);border-color:rgba(255,200,130,.75);color:#fff3dc}
