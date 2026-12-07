@@ -251,7 +251,7 @@ b{font-weight:700}
 .top-info{text-align:center;line-height:1.25;padding-top:6px}
 .act-label{font-size:.68rem;color:var(--muted);letter-spacing:0}
 .floor-label{font-size:.85rem;font-weight:700}
-.relic-bar{display:flex;gap:6px;padding:2px 12px 4px;flex-wrap:wrap;min-height:34px;flex:0 0 auto;justify-content:center}
+.relic-bar{display:flex;gap:6px;padding:2px 12px 6px;flex-wrap:wrap;min-height:46px;flex:0 0 auto;justify-content:center}
 .relic{
   width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-size:1rem;
   background:linear-gradient(160deg,rgba(232,182,76,.18),rgba(232,182,76,.04));
@@ -301,7 +301,7 @@ b{font-weight:700}
 .hp-bar .fill{height:100%;background:linear-gradient(180deg,#ff9285,#d9463f);transition:width .3s ease}
 .hp-text{position:absolute;inset:0;font-size:.8rem;line-height:1;font-weight:800;display:grid;place-items:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95)}
 .block-badge{
-  position:absolute;top:auto;bottom:-3px;left:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;
+  position:absolute;top:auto;bottom:3px;left:3px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;
   display:grid;place-items:center;font-size:.55rem;font-weight:800;color:#bfeaff;
   background:linear-gradient(180deg,#3f6f92,#20384a);border:1px solid #6aa7c8;
   box-shadow:0 2px 6px rgba(0,0,0,.5);
@@ -315,12 +315,13 @@ b{font-weight:700}
 .intent.defend{color:#9fd4f0;border-color:rgba(90,169,230,.4)}
 .intent.buff{color:#ffd98a;border-color:rgba(232,182,76,.4)}
 .intent.debuff{color:#c9a7ff;border-color:rgba(155,122,224,.4)}
-.intent-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:48px}
+.intent-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-height:44px}
 .intent-row{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:132px}
 .intent-row .intent{padding:1px 6px;font-size:.66rem;min-height:19px}
 .intent-name{
-  font-size:.54rem;font-weight:700;color:#e8dfc9;opacity:.85;letter-spacing:0;
-  max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;
+  font-size:.68rem;font-weight:800;color:#f4ead2;opacity:1;letter-spacing:0;
+  max-width:170px;overflow:visible;white-space:nowrap;line-height:1.35;
+  padding:1px 6px 2px;margin-top:1px;border-radius:8px;background:rgba(0,0,0,.30);
 }
 .incoming-label{
   display:inline-block;font-size:.6rem;font-weight:800;line-height:1.35;letter-spacing:0;
@@ -344,7 +345,8 @@ b{font-weight:700}
 
 .combat-log{
   flex:0 0 auto;height:22px;display:flex;align-items:center;justify-content:center;
-  font-size:.74rem;color:#e2e8f4;font-weight:800;padding:0 14px;text-align:center;
+  font-size:.84rem;color:#eef4ff;font-weight:800;padding:0 14px;text-align:center;
+  text-shadow:0 1px 3px rgba(0,0,0,.75);letter-spacing:0;
   transition:opacity .2s ease;
 }
 .combat-log span{opacity:0;animation:logIn .3s ease forwards}
@@ -374,8 +376,7 @@ b{font-weight:700}
   display:flex;justify-content:center;align-items:flex-end;gap:0;
   padding:18px 6px 6px;min-height:156px;overflow-x:auto;overflow-y:visible;
   scrollbar-width:none;
-  mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+  scroll-snap-type:x mandatory;
 }
 .hand::-webkit-scrollbar{display:none}
 .hand::-webkit-scrollbar{display:none}
@@ -400,7 +401,7 @@ b{font-weight:700}
   box-shadow:0 0 22px rgba(155,122,224,.25), inset 0 -8px 16px rgba(0,0,0,.4);
   font-variant-numeric:tabular-nums;
 }
-.energy-val{display:flex;align-items:baseline;justify-content:center;line-height:1}
+.energy-val{display:flex;align-items:baseline;justify-content:center;line-height:1;direction:ltr;unicode-bidi:isolate}
 .energy-num{font-size:1.35rem;font-weight:800;color:#e9dcff;line-height:1}
 .energy-cap{position:static;font-size:.78rem;font-weight:700;color:rgba(233,220,255,.72)}
 .btn-end{
@@ -890,8 +891,7 @@ b{font-weight:700}
 /* شاشات قصيرة (320×640): أبقِ زر إنهاء الدور وبطاقات اليد ظاهرة */
 @media (max-height:700px){
   .combat-hint{display:none}
-  .combat-log{display:block;font-size:.72rem;color:#e2e8f4;font-weight:800;padding:0 12px 2px;max-height:22px;overflow:hidden;line-height:1.3;
-    mask-image:linear-gradient(to bottom,transparent 0,#000 34%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%)}
+  .combat-log{display:block;font-size:.84rem;color:#eef4ff;font-weight:800;padding:0 12px 3px;max-height:27px;overflow:visible;line-height:1.4;text-shadow:0 1px 3px rgba(0,0,0,.75)}
   .enemy-row{min-height:124px;padding-bottom:16px}
   .player-row{padding:0 12px 4px}
   .hand-tools{padding:0 14px 2px}
@@ -1177,3 +1177,37 @@ b{font-weight:700}
 .map-scroll.fade-top{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26px);mask-image:linear-gradient(180deg,transparent 0,#000 26px)}
 .map-scroll.fade-bottom{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent 100%)}
 .map-scroll.fade-top.fade-bottom{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
+
+/* v106: ثلاث بطاقات كاملة في الصف + مؤشر +N */
+#hand{min-height:148px;padding-left:40px;mask-image:linear-gradient(to right,transparent 0,transparent calc(var(--gut,40px) - 6px),#000 var(--gut,40px));-webkit-mask-image:linear-gradient(to right,transparent 0,transparent calc(var(--gut,40px) - 6px),#000 var(--gut,40px))}
+#hand .card{flex:0 0 var(--cw,96px);width:var(--cw,96px);height:134px;scroll-snap-align:start}
+.hand-more{
+  position:absolute;left:2px;top:44%;transform:translateY(-50%);z-index:41;display:none;
+  font-size:.7rem;font-weight:800;color:#14101c;background:linear-gradient(180deg,#f3cf7d,#e8b64c);
+  border-radius:999px;padding:3px 6px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.45);
+  line-height:1;
+}
+.hand-more.is-on{display:block}
+
+/* v106: صف العدو بارتفاع أدنى يمنع تداخل نية الهجوم مع شريط الآثار */
+.enemy-row{min-height:196px}
+/* شاشات 320×640: تصغير محسوب يخلي كل حاجة تدخل بلا تراكب */
+@media (max-height:700px){
+  .combat-top{padding:calc(4px + env(safe-area-inset-top)) 12px 0}
+  .top-info{padding-top:2px}
+  .relic-bar{min-height:42px;padding:1px 12px 3px}
+  .relic{width:40px;height:40px;border-radius:10px;font-size:.95rem}
+  .enemy-row{min-height:0;padding-bottom:6px}
+  .enemy.is-boss .enemy-frame{width:80px;height:80px;font-size:2.2rem}
+  .enemy-frame{width:72px;height:72px;font-size:1.9rem}
+  .intent-wrap{min-height:40px;gap:2px}
+  .intent-name{font-size:.62rem;padding:0 5px 1px}
+  .combat-log{padding-top:0;padding-bottom:3px;max-height:24px;margin-bottom:2px}
+  .player-row{padding:0 12px 2px}
+  .hand-zone{padding-bottom:2px}
+  .hand-tools{padding:0 14px 0}
+  .pile-btn{padding:8px 12px;min-height:44px}
+  .combat-bottom{padding-top:0}
+  #hand .card{height:126px}
+  #hand{min-height:150px;padding-top:12px;padding-bottom:4px}
+           }
