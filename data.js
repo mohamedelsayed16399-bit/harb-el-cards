@@ -172,6 +172,10 @@ C({ id:"shieldBash", name:"صدّة بالدرع", type:"attack", cost:1, rarity
   text:(l)=> "ألحق <b>5</b> نقاط ضرر زائداً درعك الحالي"+(l?" مضروباً في 1.5":"")+". لا يزيد عن 24.",
   play:(g,t,l)=>{ const b=g.combat.player.block; g.raw(t, Math.min(24, 5 + Math.floor(b*(l?1.5:1)))); } });
 
+C({ id:"sandBlade", name:"شفرة الرمل", type:"attack", cost:1, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🗡️",
+  text:(l,g)=>{ const n = g && g.combat ? Math.max(1,(g.combat.hand||[]).length - 1) : 3; const per=(l?4:2); const d=Math.max(1, n*per); return "ألحق <b>" + d + "</b> ضرراً (" + per + " لكل بطاقة تبقى في يدك)."; },
+  play:(g,t,l)=>{ const n=(g.combat.hand||[]).length; const per=(l?4:2); g.atk(t, Math.max(1, n*per)); } });
+
 C({ id:"battleCry", name:"صيحة الحرب", type:"power", cost:1, rarity:"uncommon", hero:"warrior", target:"none", glyph:"📢",
   text:(l)=> "اكسب <span class='kw'>قوة</span> "+(2+(l?1:0))+" بشكل دائم.",
   play:(g,t,l)=>{ g.status("player","str",2+(l?1:0)); } });
