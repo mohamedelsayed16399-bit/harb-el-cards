@@ -1785,13 +1785,13 @@ Object.assign(UI, {
     const left = Math.max(0, 14 - floor);
     let missed = "";
     if (win){
-      missed = "خلّصت الفصول الثلاثة. الدورة الجاية بنفس المجموعة وأعداء أقوى — جرّب توصل لزعيمها.";
+      missed = "خلّصت الفصول الثلاثة. الدورة الجاية بنفس المجموعة وأعداء أقوى — جرّب تهزم زعيمها.";
     } else if (left <= 0){
       missed = "كنت على باب الزعيم: الفصل " + (s.act || 1) + " كان على بعد ضربة واحدة.";
     } else if (left <= 2){
-      missed = "كان فاضل " + left + (left === 1 ? " طابق" : " طابقين") + " على زعيم الفصل " + (s.act || 1) + ".";
+      missed = "كان فاضل " + left + (left === 1 ? " طابق" : " طابقين") + " على <span class=\"nw\">زعيم الفصل " + (s.act || 1) + ".</span>";
     } else {
-      missed = "وقفت في الطابق " + (floor + 1) + " من 15 — يعني فاضل " + left + (left <= 10 ? " طوابق" : " طابقًا") + " على زعيم الفصل " + (s.act || 1) + ".";
+      missed = "وقفت في الطابق " + (floor + 1) + " من 15 — يعني فاضل " + left + (left <= 10 ? " طوابق" : " طابقًا") + " على <span class=\"nw\">زعيم الفصل " + (s.act || 1) + ".</span>";
     }
     // أقرب إنجاز
     const st = s.stats || {};
@@ -1833,10 +1833,6 @@ Object.assign(UI, {
         '<div class="end-stat"><div class="k">أفضل نتيجة</div><div class="v">' + fmt(G.meta.bestScore || 0) + '</div></div>' +
         '<div class="end-stat"><div class="k">مرات الفوز</div><div class="v">' + (G.meta.wins || 0) + '</div></div>' +
       '</div>' +
-      '<div class="end-retry-row">' +
-        '<button class="btn btn-resume" data-action="retry-hero">أعد الكرّة بنفس البطل</button>' +
-        '<button class="btn btn-ghost" data-action="retry-seed"' + ((s.seedText || s.seed) ? "" : " disabled") + '>نفس البذرة</button>' +
-      '</div>' +
       (function(){
         const st = s.stats;
         if (!st) return "";
@@ -1855,7 +1851,8 @@ Object.assign(UI, {
       })() +
       '<div class="end-actions">' +
         '<button class="btn btn-primary btn-wide btn-replay" data-action="retry-hero">رحلة جديدة بنفس البطل</button>' +
-        '<button class="btn btn-primary btn-wide" data-action="new-run-after">رحلة جديدة</button>' +
+        '<button class="btn btn-ghost btn-wide" data-action="retry-seed"' + ((s.seedText || s.seed) ? "" : " disabled") + '>نفس البذرة</button>' +
+        '<button class="btn btn-ghost btn-wide" data-action="new-run-after">رحلة جديدة (اختيار بطل)</button>' +
         '<button class="btn btn-resume btn-wide" data-action="share-result">شارك نتيجتك</button>' +
         '<button class="btn btn-ghost btn-wide" data-action="copy-seed">انسخ بذرة الرحلة وشاركها</button>' +
         '<button class="btn btn-ghost btn-wide" data-action="go-home">الرئيسية</button>' +
