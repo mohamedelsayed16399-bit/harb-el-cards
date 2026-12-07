@@ -1331,6 +1331,20 @@ Object.assign(UI, {
     if (adv && adv.skip) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> ' + adv.why + '.</div>');
     else if (adv) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> «' + adv.name + '» — ' + adv.why + '.</div>');
     body.innerHTML = rows.join("");
+    const scr = this.$("screen-reward");
+    const oldCue = scr ? scr.querySelector(".scroll-cue") : null;
+    if (oldCue) oldCue.remove();
+    if (scr) requestAnimationFrame(() => {
+      if (body.scrollHeight <= body.clientHeight + 6) return;
+      const cue = document.createElement("div");
+      cue.className = "scroll-cue";
+      cue.textContent = "▾ مرّر لأسفل";
+      const scrRect = scr.getBoundingClientRect();
+      const bodyRect = body.getBoundingClientRect();
+      cue.style.bottom = Math.max(8, Math.round(scrRect.bottom - bodyRect.bottom) + 6) + "px";
+      scr.appendChild(cue);
+      body.addEventListener("scroll", () => { cue.style.opacity = body.scrollTop > 12 ? "0" : "1"; }, { passive: true });
+    });
     const bottom = this.$("reward-bottom");
     if (bottom){
       const price = G.rerollPrice(rw.kind);
