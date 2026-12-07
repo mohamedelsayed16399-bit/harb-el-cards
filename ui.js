@@ -838,7 +838,7 @@ Object.assign(UI, {
             (c.player.block > 0 ? '<span class="block-badge">' + c.player.block + '</span>' : "") +
           '</div>' +
         '</div>' +
-        '<div class="player-hp">' +
+        '<div class="player-hp' + (hpPct <= 30 ? " is-critical" : "") + '">' +
           '<div class="hp-bar"><div class="fill" style="width:' + hpPct + '%"></div></div>' +
           '<div class="hp-num">❤️ <b>' + run.hp + '</b> / ' + run.maxHp + ' · 🪙 ' + run.gold + '</div>' +
           '<div class="player-status">' + this.statusChips(c.player.statuses) + '</div>' +
@@ -849,13 +849,16 @@ Object.assign(UI, {
     const hand = this.$("hand");
     if (hand){
       const n = c.hand.length;
+      const prevHand = this._prevHand || [];
       hand.innerHTML = c.hand.map((card, i) => {
         const affordable = G.canPlay(card);
         const cls = [];
         if (!affordable) cls.push("is-unaffordable");
         if (this.selected === i) cls.push("is-selected");
+        if (prevHand.indexOf(card) < 0) cls.push("is-drawn");
         return this.cardEl(card, { hand: i, extra: cls.join(" ") });
       }).join("");
+      this._prevHand = c.hand.slice();
       // التراكب محسوب من عرض البطاقة الحقيقي، مع حد أدنى للشريط الظاهر
       // حتى يبقى اسم كل بطاقة مقروءاً على الهواتف الضيقة.
       if (n > 1){
