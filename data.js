@@ -1699,3 +1699,8 @@ EVENTS.push({
     { label:"امضِ صامتاً", hint:"لا شيء", effect:()=>{} }
   ]
 });
+
+/* ----- جرعة v58 ----- */
+P({ id:"sandFlask", name:"قارورة الرمل", glyph:"🏺", rarity:"uncommon", target:"none",
+  desc:"اكسب 10 درعاً، وطبّق هشاشة 2 على كل الأعداء.",
+  use:(g)=>{ g.block(10); g.statusAll("vuln",2); } });
