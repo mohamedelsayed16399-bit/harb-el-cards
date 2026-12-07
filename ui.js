@@ -1384,7 +1384,9 @@ Object.assign(UI, {
     if (oldCue) oldCue.remove();
     if (scr) requestAnimationFrame(() => {
       body.style.paddingBottom = "";
+      body.classList.remove("is-faded");
       if (body.scrollHeight <= body.clientHeight + 6) return;
+      body.classList.add("is-faded");
       const cue = document.createElement("div");
       cue.className = "scroll-cue";
       cue.textContent = "▾ مرّر لأسفل";
@@ -1393,6 +1395,7 @@ Object.assign(UI, {
       const hide = () => {
         const atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 8;
         cue.style.opacity = (body.scrollTop > 12 || atEnd) ? "0" : "1";
+        body.classList.toggle("is-faded", !atEnd);
       };
       body.addEventListener("scroll", hide, { passive: true });
       hide();
