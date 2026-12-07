@@ -1659,3 +1659,20 @@ EVENTS.push({
 R({ id:"goldRing", name:"خاتم الذهب", glyph:"🪙", rarity:"rare",
   desc:"كل ذهب تكسبه يزيد 25%.",
   goldMod:0.25 });
+
+/* ----- حدث v55: سوق الغرقى (الفصل الثاني) ----- */
+EVENTS.push({
+  id:"drownedMarket", title:"سوق الغرقى", glyph:"🛶", act:2,
+  text:"أكشاك خشبية عائمة على ماء ساكن، والباعة يبيعون ما انتُشل من بيوت غرقى: زجاجات هواء، صناديق مغلقة، وبطاقات مبللة ما زال حبرها ظاهراً. لا أحد يسأل من أنت، ولا أحد ينظر في عينيك.",
+  choices:[
+    { label:"اشترِ زجاجة هواء", hint:"ادفع 40 ذهباً: استعد 18 حياة و+4 حياة قصوى", effect:(run,g)=>{
+        run.gold = Math.max(0, run.gold - 40); run.maxHp += 4; g.heal(18);
+      } },
+    { label:"بِع بطاقة من مجموعتك", hint:"احذف بطاقة واكسب 55 ذهباً", effect:(run,g)=>{
+        g.gold(55); g.removeCardPrompt();
+      } },
+    { label:"افتح صندوقاً مغلقاً", hint:"احصل على أثر، وافقد 10 نقاط حياة", effect:(run,g)=>{
+        run.hp = Math.max(1, run.hp - 10); const r = g.pickRelic(); if (r) g.gainRelic(r);
+      } }
+  ]
+});
