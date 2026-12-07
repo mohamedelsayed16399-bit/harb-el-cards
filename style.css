@@ -1106,3 +1106,6 @@ b{font-weight:700}
 .card.is-lethal::after{content:"☠️";position:absolute;inset:auto;top:2px;left:2px;width:auto;height:auto;
   font-size:.72rem;line-height:1;background:rgba(120,20,10,.92);border:1px solid rgba(255,140,110,.8);
   border-radius:999px;padding:2px 5px;z-index:6}
+
+/* ----- v69: كم ينقصك في المتجر ----- */
+.price-need{font-size:.58rem;font-weight:800;color:#ffb1a0;margin-top:2px;text-align:center}
