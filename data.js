@@ -255,7 +255,7 @@ C({ id:"plagueCloud", name:"سحابة الطاعون", type:"power", cost:2, ra
 
 /* ---------- الظل ---------- */
 C({ id:"quickDraw", name:"سحب سريع", type:"skill", cost:1, rarity:"basic", hero:"rogue", target:"none", glyph:"🃏",
-  text:(l)=> "اسحب "+(2+(l?1:0))+" بطاقات.",
+  text:(l)=> l ? "اسحب 3 بطاقات." : "اسحب بطاقتين.",
   play:(g,t,l)=>{ g.draw(2+(l?1:0)); } });
 
 C({ id:"shadowStep", name:"خطوة الظل", type:"skill", cost:1, rarity:"basic", hero:"rogue", target:"none", glyph:"🌑",
@@ -368,7 +368,7 @@ R({ id:"ironBelt", name:"حزام حديدي", glyph:"🥋", rarity:"common",
   desc:"زد حياة قصوى بمقدار 10 عند الالتقاط.",
   onPickup:(run)=> { run.maxHp += 10; run.hp += 10; } });
 R({ id:"thornCloak", name:"عباءة الأشواك", glyph:"🌵", rarity:"uncommon",
-  desc:"ابدأ كل معركة بـ 2 أشواك.",
+  desc:"ابدأ كل معركة بشوكتين.",
   combatStart:(g)=> g.status("player","thorns",2) });
 R({ id:"goldIdol", name:"صنم الذهب", glyph:"🗿", rarity:"uncommon",
   desc:"تحصل على 30% ذهب إضافي من كل مصدر.",
@@ -912,7 +912,7 @@ R({ id:"phoenixFeather", name:"ريشة العنقاء", glyph:"🪶", rarity:"r
 
 /* ---------------- جرعات جديدة ---------------- */
 P({ id:"swiftPotion", name:"شراب العجلة", glyph:"⚡", rarity:"uncommon", target:"none",
-  desc:"اكسب 1 طاقة واسحب 2 بطاقات.", use:(g)=>{ g.energy(1); g.draw(2); } });
+  desc:"اكسب 1 طاقة واسحب بطاقتين.", use:(g)=>{ g.energy(1); g.draw(2); } });
 P({ id:"thornPotion", name:"قارورة الأشواك", glyph:"🌵", rarity:"uncommon", target:"none",
   desc:"اكسب 4 أشواك.", use:(g)=> g.status("player","thorns",4) });
 P({ id:"venomFlask", name:"قارورة السموم", glyph:"🧪", rarity:"rare", target:"none",
