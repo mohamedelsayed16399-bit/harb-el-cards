@@ -1734,3 +1734,19 @@ EVENTS.push({
 R({ id:"ghoulFang", name:"ناب الغول", glyph:"🦷", rarity:"rare",
   desc:"عند قتل عدو، اكسب 1 قوة في هذه المعركة.",
   enemyKilled:(g)=>{ try { g.status("player","str",1); } catch(e){} } });
+
+/* ----- حدث v62: عتبة الفجر (الفصل الثالث) ----- */
+EVENTS.push({
+  id:"dawnGate", title:"عتبة الفجر", glyph:"🌅", act:3,
+  text:"بابٌ من حجر أبيض في نهاية ممر طويل، عليه نقش: «من دخل خفيفاً خرج ثقيلاً، ومن دخل ثقيلاً خرج خفيفاً». خلفه ضوء لا يشبه شمس الصحراء، ولا يرمي ظلاً.",
+  choices:[
+    { label:"اترك سلاحك عند العتبة", hint:"احذف بطاقة من مجموعتك، واستعد 15 نقطة حياة", effect:(run,g)=>{
+        g.heal(15); g.removeCardPrompt();
+      } },
+    { label:"ادخل بما معك", hint:"تفقد 10 من حياتك القصوى، وتأخذ أثراً", effect:(run,g)=>{
+        run.maxHp = Math.max(20, run.maxHp - 10); run.hp = Math.min(run.hp, run.maxHp);
+        const r = g.pickRelic(); if (r) g.gainRelic(r);
+      } },
+    { label:"امضِ ولا تدخل", hint:"لا شيء", effect:()=>{} }
+  ]
+});
