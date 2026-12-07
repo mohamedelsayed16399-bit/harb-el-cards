@@ -1447,6 +1447,19 @@ EVENTS.push({
 });
 
 
+EVENTS.push({
+  id:"drownedLamp", title:"مصباح الغريق", glyph:"🪔", act:2,
+  text:"مصباحٌ نحاسي يطفو على وجه الماء العكر، وشعلته ما زالت حيّة رغم الغرق. تحت الماء ظلٌّ يده ممدودة نحو المقبض، لا يتحرك.",
+  choices:[
+    { label:"اسحب المصباح من يده", hint:"احصل على أثر نادر، واحتمال أن تصيبك لعنة", cost:0,
+      effect:(run,g)=> { const r = g.pickRelic("rare"); if (r) g.gainRelic(r);
+        if (g.rng.chance(0.5)) { g.addCardToDeck("cursePain"); g.toast("الظل لمس يدك: لعنة دخلت مجموعتك", "bad"); }
+        else g.toast("خرج المصباح بلا ثمن", "relic"); } },
+    { label:"أطفئ الشعلة وامضِ", hint:"استعد 10 نقاط حياة وأزل لعنة من مجموعتك", cost:0,
+      effect:(run,g)=> { g.heal(10); g.removeCardPrompt ? g.removeCardPrompt() : null; } },
+    { label:"اتركه في مكانه", hint:"لا شيء", cost:0, effect:()=>{} }
+  ] });
+
 /* ----- الفصل الثالث: زعيم بديل ----- */
 E({ id:"sealKeeper", name:"حارس الأختام", glyph:"👁️", hp:[168,180], tier:"boss", act:3,
   moves:{
