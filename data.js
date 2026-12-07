@@ -1796,3 +1796,8 @@ E({ id:"sandHyena", name:"ضبع الرمال", glyph:"🐺", hp:[27,32], tier:"
     frenzy:{ name:"نوبة", dmg:4, times:2 }
   },
   ai:(e,t,r)=> { if(e.turn%3===2) return "cackle"; const p=r(); return p<0.55?"bite":"frenzy"; } });
+
+/* ----- أثر v69: قلب الصحراء ----- */
+R({ id:"desertHeart", name:"قلب الصحراء", glyph:"🫀", rarity:"uncommon",
+  desc:"إذا كانت حياتك تحت النصف، هجماتك تلحق +2 ضرر.",
+  lowHpAtk:2 });
