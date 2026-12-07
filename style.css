@@ -1023,3 +1023,10 @@ b{font-weight:700}
   font-variant-numeric:tabular-nums;
 }
 .card.is-unaffordable .card-cost{background:#4a2530;border-color:rgba(224,83,72,.6);color:#ffb9b0}
+
+/* ----- v57: ردّ فعل ملموس على اللمس والسحب ----- */
+.card.is-denied{animation:denyShake .32s ease-in-out;border-color:rgba(224,83,72,.85)!important}
+@keyframes denyShake{0%,100%{transform:translateX(0)}22%{transform:translateX(5px)}44%{transform:translateX(-5px)}66%{transform:translateX(3px)}88%{transform:translateX(-2px)}}
+.pile-btn.is-pulse{animation:pilePulse .45s ease-out;border-color:rgba(232,182,76,.8);color:#ffe6b8}
+@keyframes pilePulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(232,182,76,.55)}45%{transform:scale(1.06);box-shadow:0 0 0 7px rgba(232,182,76,.12)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(232,182,76,0)}}
+@media (prefers-reduced-motion:reduce){ .card.is-denied{animation:none} .pile-btn.is-pulse{animation:none} }
