@@ -866,6 +866,7 @@ Object.assign(UI, {
   statusChips(statuses){
     const out = [];
     STATUS_KEYS.forEach(k => {
+      if (k === "block") return; // الدرع له شارة على الإطار، ما يتكررش كنص
       const v = statuses[k] || 0;
       if (v > 0){
         const kw = KEYWORDS[k] || { name: k, icon: "" };
