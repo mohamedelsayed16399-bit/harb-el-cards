@@ -996,3 +996,17 @@ b{font-weight:700}
 @keyframes cuePulse{ 0%,100%{ transform:translateY(0);filter:brightness(1) } 50%{ transform:translateY(-2px);filter:brightness(1.12) } }
 @keyframes fadeIn{ from{ opacity:0 } to{ opacity:1 } }
 @media (prefers-reduced-motion: reduce){ .btn.is-cue{ animation:none } .btn-end.is-cue{animation:none} }
+
+/* ----- v55: سحب البطاقات يظهر، والخطر ينبض ----- */
+.card.is-drawn{animation:drawIn .26s cubic-bezier(.2,.8,.3,1) both}
+@keyframes drawIn{from{opacity:0;transform:translateY(16px) scale(.93)}to{opacity:1;transform:translateY(0) scale(1)}}
+.player-hp.is-critical .hp-bar{
+  box-shadow:0 0 0 1px rgba(224,83,72,.65),0 0 12px rgba(224,83,72,.45);
+  animation:hpDanger 1.5s ease-in-out infinite;
+}
+.player-hp.is-critical .hp-num b{color:#ff9b8f}
+@keyframes hpDanger{0%,100%{opacity:1}50%{opacity:.62}}
+@media (prefers-reduced-motion:reduce){
+  .card.is-drawn{animation:none}
+  .player-hp.is-critical .hp-bar{animation:none}
+}
