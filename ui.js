@@ -981,24 +981,10 @@ Object.assign(UI, {
         return this.cardEl(card, { hand: i, extra: cls.join(" "), need: deficit });
       }).join("");
       this._prevHand = c.hand.slice();
-      // التراكب محسوب من عرض البطاقة الحقيقي، مع حد أدنى للشريط الظاهر
-      // حتى يبقى اسم كل بطاقة مقروءاً على الهواتف الضيقة.
+      // بلا تراكب: كل بطاقة تبان بعرضها الكامل ونصها كامل،
+      // ولو اليد مش داخلة تتسحب أفقيًا بدل ما الكروت تغطي نص بعضها.
       if (n > 1){
-        const first = hand.querySelector(".card");
-        const cardW = first ? first.getBoundingClientRect().width : 94;
-        const avail = (hand.clientWidth || 370) - 12;
-        const minStrip = Math.min(cardW - 20, Math.max(56, cardW * 0.62));
-        const needed = cardW - (avail - cardW) / (n - 1);
-        let overlap = Math.min(cardW - minStrip, Math.max(0, needed));
-        hand.style.setProperty("--ov", Math.round(overlap) + "px");
-        // ضمان إن كل الكروت تبان كاملة حتى على أضيق شاشة
-        let guard = 0;
-        while (hand.scrollWidth > hand.clientWidth + 2 && guard++ < 40 && overlap < cardW - 56){
-          overlap += 4;
-          hand.style.setProperty("--ov", Math.round(overlap) + "px");
-        }
-        // لو اليد مش داخلة: صفّ البطاقات من أولها (يمين RTL) بدل التوسيط،
-        // عشان البطاقة الأولى تبان كاملة والباقي يتسحب لليسار.
+        hand.style.setProperty("--ov", "0px");
         const fits = hand.scrollWidth <= hand.clientWidth + 2;
         hand.style.justifyContent = fits ? "" : "flex-start";
         hand.scrollLeft = 0;
