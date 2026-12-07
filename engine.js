@@ -448,7 +448,12 @@ Object.assign(G, {
         c.firstHitTaken = true;
         c.powers.forEach(pw => { if (pw.firstHit) { try { pw.firstHit(this, dmg, opts.src); } catch(err){} } });
       }
-      if (this.run.hp <= 0){ this.run.hp = 0; this.defeat(); return dmg; }
+      if (this.run.hp <= 0){
+        this.run.hp = 0;
+        this.run.deathBy = { name: (opts.src && opts.src.name) ? opts.src.name : (opts.pierce ? "سمّ" : "ضربة"), dmg: dmg };
+        this.defeat();
+        return dmg;
+      }
     } else {
       holder.hp -= dmg;
       this.fx("dmg", holder, dmg);
@@ -577,6 +582,7 @@ Object.assign(G, {
       const disc = this.relicSum("firstTurnDiscount");
       cost = Math.max(0, cost - disc);
     }
+    if (this.combat && !this.combat.firstCardUsed && this.relicSum("firstCardFree") > 0) cost = 0;
     return Math.max(0, cost);
   },
 
@@ -604,6 +610,7 @@ Object.assign(G, {
     }
     c.hand.splice(handIndex, 1);
     c.energy -= cost;
+    c.firstCardUsed = true;
     c.cardsPlayedThisTurn++;
     c.cardsPlayedTotal++;
     if (!this.run.stats) this.run.stats = {};
@@ -648,6 +655,7 @@ Object.assign(G, {
     if (healPerTurn > 0) this.heal(healPerTurn);
     c.cardsPlayedThisTurn = 0;
     c.attackCardsThisTurn = 0;
+    c.firstCardUsed = false;
     c.powers.forEach(pw => { if (pw.turnStart) { try { pw.turnStart(this); } catch(e){} } });
     const extra = this.relicSum("turnStartDraw") + (this.run.pactDraw || 0);
     this.draw(5 + extra);
@@ -1195,6 +1203,7 @@ Object.assign(G, {
       seed: run.seed,
       relics: (run.relics || []).length,
       deck: (run.deck || []).length,
+      deathBy: run.deathBy || null,
       stats: {
         damageDealt: st.damageDealt || 0, damageTaken: st.damageTaken || 0,
         cardsPlayed: st.cardsPlayed || 0, turns: st.turns || 0,
@@ -1272,4 +1281,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-}
+                       }
