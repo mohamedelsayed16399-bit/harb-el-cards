@@ -488,7 +488,7 @@ const UI = {
       '<div class="card-art">' + def.glyph + '</div>' +
       '<div class="card-name">' + def.name + (card.up ? "+" : "") + '</div>' +
       '<div class="card-text">' + cardText(card, G.combat) + '</div>' +
-      (opts.need ? '<div class="card-need">ينقصك ' + opts.need + ' طاقة</div>' : "") +
+      (opts.need ? '<div class="card-need" title="ينقصك ' + opts.need + ' طاقة">−' + opts.need + '</div>' : "") +
       '<div class="card-type-chip">' + (TYPES[def.type] ? TYPES[def.type].name : "") + '</div>' +
       (card.up ? '<div class="card-up">مطوّرة</div>' : "") +
     '</div>';
