@@ -632,7 +632,7 @@ const UI = {
       '<div class="kv"><span class="k">📅</span><span>تحدي اليوم يستخدم نفس البذرة لكل اللاعبين. العب كل يوم لتزيد سلسلتك.</span></div>' +
       '<div class="kv"><span class="k">🏅</span><span>هناك ' + ACHIEVEMENTS.length + ' إنجازاً تُفتح مع تقدمك وتُحفظ على جهازك.</span></div>' +
       '<p class="reward-note">الفوز يحتاج ترتيب مجموعتك، لا الضغط السريع.</p>';
-    this.modal("كيف تلعب", body);
+    this.modal("إزاي تلعب؟", body);
   },
 
   openSettings(){
@@ -664,7 +664,7 @@ const UI = {
     const body =
       '<div class="menu-list">' +
         '<button class="menu-item" data-action="open-deck"><span class="mi-icon">🂠</span> مجموعتك (' + (G.run ? G.run.deck.length : 0) + ')</button>' +
-        '<button class="menu-item" data-action="open-help"><span class="mi-icon">❔</span> كيف تلعب</button>' +
+        '<button class="menu-item" data-action="open-help"><span class="mi-icon">❔</span> إزاي تلعب؟</button>' +
         '<button class="menu-item" data-action="open-settings"><span class="mi-icon">⚙️</span> الإعدادات</button>' +
         '<button class="menu-item" data-action="save-quit"><span class="mi-icon">💾</span> حفظ والخروج للرئيسية</button>' +
         '<button class="menu-item is-danger" data-action="abandon-run"><span class="mi-icon">🚪</span> التخلي عن الرحلة</button>' +
@@ -882,9 +882,9 @@ Object.assign(UI, {
   },
 
   teachHtml(){
-    return '<span class="teach-step"><b>١</b> اضغط بطاقة</span>' +
+    return '<span class="teach-step"><b>1</b> اضغط بطاقة</span>' +
       '<span class="teach-arrow">←</span>' +
-      '<span class="teach-step"><b>٢</b> ثم اضغط العدو</span>';
+      '<span class="teach-step"><b>2</b> ثم اضغط العدو</span>';
   },
 
   clearTeach(){
