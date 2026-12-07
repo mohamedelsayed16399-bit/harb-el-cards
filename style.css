@@ -1083,3 +1083,12 @@ b{font-weight:700}
   color:#ffe6c2;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);cursor:pointer}
 .deck-filter b{color:#ffd08a}
 .deck-filter.is-on{background:rgba(200,140,50,.28);border-color:rgba(255,200,130,.75);color:#fff3dc}
+
+/* ----- v65: سبب الخسارة في شاشة النهاية ----- */
+.end-cause{margin:6px auto 10px;max-width:420px;padding:9px 12px;border-radius:12px;
+  font-size:.82rem;color:#ffd9d0;background:rgba(160,40,30,.28);border:1px solid rgba(255,130,110,.5)}
+.end-cause b{color:#fff1ec}
+
+/* ----- v65: شاشة النهاية قابلة للتمرير على الشاشات القصيرة ----- */
+#screen-end{overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start}
+#screen-end .end-body{margin:0 auto;padding:14px 12px 22px;flex:0 0 auto}
