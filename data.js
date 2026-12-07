@@ -1704,3 +1704,12 @@ EVENTS.push({
 P({ id:"sandFlask", name:"قارورة الرمل", glyph:"🏺", rarity:"uncommon", target:"none",
   desc:"اكسب 10 درعاً، وطبّق هشاشة 2 على كل الأعداء.",
   use:(g)=>{ g.block(10); g.statusAll("vuln",2); } });
+
+/* ----- عدو v59: سحلية الشمس (الفصل الأول) ----- */
+E({ id:"sunLizard", name:"سحلية الشمس", glyph:"🦎", hp:[26,30], tier:"normal", act:1,
+  moves:{
+    tail:{ name:"ذيل قاطع", dmg:9 },
+    glare:{ name:"وهج", dmg:4, vuln:2 },
+    shed:{ name:"انسلاخ", block:8, str:1 }
+  },
+  ai:(e,t,r)=> { const p = r(); if(e.turn%3===2) return "glare"; return p<0.62?"tail":p<0.88?"glare":"shed"; } });
