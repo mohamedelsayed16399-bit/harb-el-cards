@@ -734,6 +734,7 @@ b{font-weight:700}
 }
 .potion-slot:active{transform:scale(.92)}
 .potion-slot.is-empty{opacity:.3;border-style:dashed;background:none}
+@media (max-height:700px){ .potion-slot.is-empty{display:none} .potion-row{gap:4px} }
 .potion-slot.is-flash{animation:potionFlash .46s ease-out}
 @keyframes potionFlash{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(232,182,76,.9)}35%{transform:scale(1.22);box-shadow:0 0 0 6px rgba(232,182,76,.28)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(232,182,76,0)}}
 
