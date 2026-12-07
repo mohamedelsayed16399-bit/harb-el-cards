@@ -1779,6 +1779,8 @@ R({ id:"duskRing", name:"خاتم الغسق", glyph:"💍", rarity:"rare",
   firstCardFree:1 });
 
 /* ----- جرعة v66: زيت الغسق ----- */
+P({ id:"mudFlask", name:"قارورة الوحل", glyph:"🟤", rarity:"uncommon", target:"none",
+  desc:"طبّق 3 هشاشة و3 وهن على كل الأعداء.", use:(g)=>{ g.statusAll("vuln",3); g.statusAll("weak",3); } });
 P({ id:"duskOil", name:"زيت الغسق", glyph:"🫗", rarity:"uncommon", target:"none",
   desc:"اسحب 3 بطاقات، واحصل على نقطة طاقة إضافية.",
   use:(g)=>{ g.draw(3); if (g.combat) g.combat.energy += 1; } });
