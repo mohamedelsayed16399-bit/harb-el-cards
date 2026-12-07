@@ -1,5 +1,7 @@
 /* حرب البطاقات — عمل بلا إنترنت */
-const CACHE = "harb-el-cards-v107";
+const CACHE = "harb-el-cards-v108";
+/* بادئة كاشات اللعبة بس: أصل github.io مشترك بين كل تطبيقات المستخدم */
+const CACHE_PREFIX = "harb-el-cards-";
 const ASSETS = [
   "./",
   "index.html",
@@ -20,7 +22,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
