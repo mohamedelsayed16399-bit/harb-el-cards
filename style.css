@@ -1156,3 +1156,7 @@ b{font-weight:700}
 
 .nw{white-space:nowrap}
 .btn-replay{white-space:nowrap}
+
+/* v95: تلاشي طرف المحتوى القابل للتمرير بدل قصّ السطر نصفين */
+.reward-body.is-faded{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent 100%);
+  mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent 100%)}
