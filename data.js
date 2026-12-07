@@ -316,7 +316,7 @@ C({ id:"goldRush", name:"اندفاع الذهب", type:"skill", cost:1, rarity:
   play:(g,t,l)=>{ g.gold(22+(l?12:0)); } });
 
 C({ id:"battleFocus", name:"تركيز القتال", type:"power", cost:2, rarity:"rare", hero:"any", target:"none", glyph:"🎯",
-  text:(l)=> "اسحب بطاقة إضافية في بداية كل دور"+(l?" واسحب بطاقتين":"")+".",
+  text:(l)=> "في بداية كل دور، اسحب "+(l?"بطاقتين إضافيتين":"بطاقة إضافية أخرى")+".",
   play:(g,t,l)=>{ g.addPower({ id:"battleFocus", name:"تركيز القتال", glyph:"🎯", turnStart:(c)=>c.draw(l?2:1) }); } });
 
 C({ id:"siphon", name:"نزف", type:"attack", cost:1, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🩹",
@@ -436,7 +436,7 @@ P({ id:"blockPotion", name:"شراب الدرع", glyph:"🛡️", rarity:"commo
 P({ id:"poisonPotion", name:"قارورة السم", glyph:"☠️", rarity:"uncommon", target:"enemy",
   desc:"طبّق 8 سم على عدو.", use:(g,t)=>{ g.status(t,"poison",8); } });
 P({ id:"firePotion", name:"قارورة النار", glyph:"🔥", rarity:"rare", target:"enemy",
-  desc:"ألحق 22 ضرراً لعدو.", use:(g,t)=>{ g.raw(t,22); } });
+  desc:"أوقع 22 ضرراً على عدو.", use:(g,t)=>{ g.raw(t,22); } });
 P({ id:"drawPotion", name:"شراب البصيرة", glyph:"🔮", rarity:"common", target:"none",
   desc:"اسحب 3 بطاقات.", use:(g)=>{ g.draw(3); } });
 P({ id:"bombPotion", name:"قنبلة صحراوية", glyph:"💣", rarity:"rare", target:"none",
@@ -1455,8 +1455,8 @@ EVENTS.push({
       effect:(run,g)=> { const r = g.pickRelic("rare"); if (r) g.gainRelic(r);
         if (g.rng.chance(0.5)) { g.addCardToDeck("cursePain"); g.toast("الظل لمس يدك: لعنة دخلت مجموعتك", "bad"); }
         else g.toast("خرج المصباح بلا ثمن", "relic"); } },
-    { label:"أطفئ الشعلة وامضِ", hint:"استعد 10 نقاط حياة وأزل لعنة من مجموعتك", cost:0,
-      effect:(run,g)=> { g.heal(10); g.removeCardPrompt ? g.removeCardPrompt() : null; } },
+    { label:"أطفئ الشعلة وامضِ", hint:"استعد 8 نقاط حياة وأزل بطاقة من مجموعتك", cost:0,
+      effect:(run,g)=> { g.heal(8); g.removeCardPrompt(); } },
     { label:"اتركه في مكانه", hint:"لا شيء", cost:0, effect:()=>{} }
   ] });
 
