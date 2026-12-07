@@ -1729,3 +1729,8 @@ EVENTS.push({
       } }
   ]
 });
+
+/* ----- أثر v61 ----- */
+R({ id:"ghoulFang", name:"ناب الغول", glyph:"🦷", rarity:"rare",
+  desc:"عند قتل عدو، اكسب 1 قوة في هذه المعركة.",
+  enemyKilled:(g)=>{ try { g.status("player","str",1); } catch(e){} } });
