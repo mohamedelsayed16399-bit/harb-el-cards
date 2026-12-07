@@ -1779,6 +1779,39 @@ Object.assign(UI, {
     this.toast("الفصل " + G.run.act + ": " + (ACT_NAMES[G.run.act] || ""), "relic");
   },
 
+  endChase(s){
+    const win = !!s.win;
+    const floor = (typeof s.floor === "number") ? s.floor : 0;
+    const left = Math.max(0, 14 - floor);
+    let missed = "";
+    if (win){
+      missed = "خلّصت الفصول الثلاثة. الدورة الجاية بنفس المجموعة وأعداء أقوى — جرّب توصل لزعيمها.";
+    } else if (left <= 0){
+      missed = "كنت على باب الزعيم: الفصل " + (s.act || 1) + " كان على بعد ضربة واحدة.";
+    } else if (left <= 2){
+      missed = "كان فاضل " + left + (left === 1 ? " طابق" : " طابقين") + " على زعيم الفصل " + (s.act || 1) + ".";
+    } else {
+      missed = "وقفت في الطابق " + (floor + 1) + " من 15 — يعني فاضل " + left + (left <= 10 ? " طوابق" : " طابقًا") + " على زعيم الفصل " + (s.act || 1) + ".";
+    }
+    // أقرب إنجاز
+    const st = s.stats || {};
+    const cand = [
+      { n: "جامع الآثار", have: (s.relics || 0), need: 12, unit: "أثر" },
+      { n: "مكتبة متنقلة", have: (s.deck || 0), need: 30, unit: "بطاقة" },
+      { n: "صيّاد", have: (s.kills || 0), need: 40, unit: "قتلة" },
+      { n: "كاسر النخبة", have: (st.elites || 0), need: 5, unit: "نخبة" }
+    ].filter(c => c.have > 0 && c.have < c.need);
+    cand.sort((a, b) => (b.have / b.need) - (a.have / a.need));
+    const near = cand[0];
+    const nearLine = near
+      ? '<div class="chase-line"><span class="chase-k">قربت من</span> <b>' + near.n + '</b> — ' + near.have + '/' + near.need + ' ' + near.unit + '</div>'
+      : (win ? "" : '<div class="chase-line"><span class="chase-k">أول فوز</span> بيفتح إنجاز <b>بطل</b> ويفتح الشخصيات الجديدة.</div>');
+    return '<div class="end-chase">' +
+      '<div class="chase-line"><span class="chase-k">' + (win ? "اللي جاي" : "اللي فاتك") + '</span> ' + missed + '</div>' +
+      nearLine +
+      '</div>';
+  },
+
   renderEnd(summary){
     this.show("end");
     const body = this.$("end-body");
@@ -1793,6 +1826,7 @@ Object.assign(UI, {
         (s.endless ? " · دورة " + s.cycle : "") + (s.daily ? " · تحدي اليوم" : "") +
         (s.difficulty && DIFFICULTIES[s.difficulty] && s.difficulty !== "normal" ? " · " + DIFFICULTIES[s.difficulty].name : "") + '</div>' +
       (!win && s.deathBy ? '<div class="end-cause">☠️ قتلك: <b>' + s.deathBy.name + '</b> بضربة <b>' + s.deathBy.dmg + '</b> ضرر</div>' : "") +
+      this.endChase(s) +
       '<div class="end-stats">' +
         '<div class="end-stat"><div class="k">النتيجة</div><div class="v">' + fmt(s.score || 0) + '</div></div>' +
         '<div class="end-stat"><div class="k">القتلات</div><div class="v">' + (s.kills || 0) + '</div></div>' +
@@ -1820,6 +1854,7 @@ Object.assign(UI, {
           '</div>';
       })() +
       '<div class="end-actions">' +
+        '<button class="btn btn-primary btn-wide btn-replay" data-action="retry-hero">رحلة جديدة بنفس البطل</button>' +
         '<button class="btn btn-primary btn-wide" data-action="new-run-after">رحلة جديدة</button>' +
         '<button class="btn btn-resume btn-wide" data-action="share-result">شارك نتيجتك</button>' +
         '<button class="btn btn-ghost btn-wide" data-action="copy-seed">انسخ بذرة الرحلة وشاركها</button>' +
