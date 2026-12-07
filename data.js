@@ -1787,3 +1787,12 @@ EVENTS.push({
     { label:"امضِ", hint:"لا شيء", effect:()=>{} }
   ]
 });
+
+/* ----- عدو v68: ضبع الرمال (الفصل الأول) ----- */
+E({ id:"sandHyena", name:"ضبع الرمال", glyph:"🐺", hp:[27,32], tier:"normal", act:1,
+  moves:{
+    bite:{ name:"عضّة", dmg:9 },
+    cackle:{ name:"قهقهة", dmg:4, weak:1 },
+    frenzy:{ name:"نوبة", dmg:4, times:2 }
+  },
+  ai:(e,t,r)=> { if(e.turn%3===2) return "cackle"; const p=r(); return p<0.55?"bite":"frenzy"; } });
