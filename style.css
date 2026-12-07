@@ -1113,3 +1113,9 @@ b{font-weight:700}
 /* ----- v70: تنبيه انخفاض الحياة في شاشة الغنيمة ----- */
 .reward-lowhp{margin:2px auto 6px;padding:8px 12px;border-radius:12px;font-size:.78rem;font-weight:700;
   color:#ffd9d0;background:rgba(170,45,35,.30);border:1px solid rgba(255,140,110,.55);max-width:420px;text-align:center}
+
+/* ----- v71: دلالة إن في محتوى تحت في شاشة الغنيمة ----- */
+.reward-body{padding-bottom:20px}
+.scroll-cue{position:absolute;left:50%;transform:translateX(-50%);z-index:5;font-size:.66rem;font-weight:700;
+  color:#ffd9a8;background:rgba(18,12,26,.92);border:1px solid rgba(255,200,140,.4);border-radius:999px;
+  padding:3px 10px;pointer-events:none;transition:opacity .2s}
