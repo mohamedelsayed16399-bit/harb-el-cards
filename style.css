@@ -62,7 +62,7 @@ b{font-weight:700}
   display:flex;align-items:center;justify-content:space-between;
   gap:10px;padding:12px 14px 6px;flex:0 0 auto;
 }
-.screen-title{font-size:1.05rem;font-weight:700;letter-spacing:.2px}
+.screen-title{font-size:1.05rem;font-weight:700;letter-spacing:0}
 .top-spacer{width:38px;flex:0 0 38px}
 .screen-hint{color:var(--muted);font-size:.82rem;line-height:1.7;padding:0 18px 10px;text-align:center}
 .screen-bottom{
@@ -101,7 +101,7 @@ b{font-weight:700}
   border-color:rgba(70,194,180,.45);
   flex-direction:column;gap:2px;line-height:1.2;
 }
-.btn-sub{font-size:.7rem;font-weight:500;opacity:.72;letter-spacing:.3px}
+.btn-sub{font-size:.7rem;font-weight:500;opacity:.72;letter-spacing:0}
 .icon-btn{
   width:44px;height:44px;flex:0 0 44px;border-radius:12px;
   display:grid;place-items:center;font-size:1.05rem;
@@ -157,7 +157,7 @@ b{font-weight:700}
 .logo-card-b{transform:translateX(-50%) translateY(-8px);z-index:2}
 .logo-card-c{transform:translateX(-50%) rotate(16deg) translateX(34px);color:#7f8ce8;border-color:rgba(127,140,232,.5)}
 .game-title{
-  font-size:2.15rem;font-weight:800;letter-spacing:.5px;
+  font-size:2.15rem;font-weight:800;letter-spacing:0;
   background:linear-gradient(180deg,#fff7e2,#e8b64c 55%,#a67f2c);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 4px 14px rgba(232,182,76,.22));
@@ -249,7 +249,7 @@ b{font-weight:700}
 #screen-combat{gap:0;overflow-y:auto;overscroll-behavior:contain}
 .combat-top{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 2px;flex:0 0 auto}
 .top-info{text-align:center;line-height:1.25;padding-top:6px}
-.act-label{font-size:.68rem;color:var(--muted);letter-spacing:.5px}
+.act-label{font-size:.68rem;color:var(--muted);letter-spacing:0}
 .floor-label{font-size:.85rem;font-weight:700}
 .relic-bar{display:flex;gap:6px;padding:2px 12px 4px;flex-wrap:wrap;min-height:34px;flex:0 0 auto;justify-content:center}
 .relic{
@@ -319,11 +319,11 @@ b{font-weight:700}
 .intent-row{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:132px}
 .intent-row .intent{padding:1px 6px;font-size:.66rem;min-height:19px}
 .intent-name{
-  font-size:.54rem;font-weight:700;color:#e8dfc9;opacity:.85;letter-spacing:.2px;
+  font-size:.54rem;font-weight:700;color:#e8dfc9;opacity:.85;letter-spacing:0;
   max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;
 }
 .incoming-label{
-  display:inline-block;font-size:.6rem;font-weight:800;line-height:1.35;letter-spacing:.3px;
+  display:inline-block;font-size:.6rem;font-weight:800;line-height:1.35;letter-spacing:0;
   padding:1px 8px;border-radius:999px;margin-top:2px;border:1px solid transparent;
 }
 .incoming-label:empty{display:none}
@@ -374,6 +374,8 @@ b{font-weight:700}
   display:flex;justify-content:center;align-items:flex-end;gap:0;
   padding:18px 6px 6px;min-height:156px;overflow-x:auto;overflow-y:visible;
   scrollbar-width:none;
+  mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
 }
 .hand::-webkit-scrollbar{display:none}
 .hand::-webkit-scrollbar{display:none}
@@ -385,8 +387,8 @@ b{font-weight:700}
 .pile-btn b{color:var(--text)}
 
 .combat-bottom{
-  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:6px 16px calc(12px + env(safe-area-inset-bottom));
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:6px 18px calc(12px + env(safe-area-inset-bottom));
   position:sticky;bottom:0;z-index:6;
   background:linear-gradient(to top,rgba(11,9,16,.99) 60%,rgba(11,9,16,.82));
   border-top:1px solid rgba(255,255,255,.05);
@@ -402,7 +404,7 @@ b{font-weight:700}
 .energy-num{font-size:1.35rem;font-weight:800;color:#e9dcff;line-height:1}
 .energy-cap{position:static;font-size:.78rem;font-weight:700;color:rgba(233,220,255,.72)}
 .btn-end{
-  flex:1;max-width:210px;padding:15px 18px;min-height:50px;font-weight:800;font-size:1rem;
+  flex:1;max-width:196px;padding:15px 18px;min-height:50px;font-weight:800;font-size:1rem;
   background:linear-gradient(180deg,#f3cf7d,var(--gold) 45%,#b6862e);
   color:#231705;border:1px solid #f7e3ae;
   box-shadow:0 6px 18px rgba(232,182,76,.25), inset 0 1px 0 rgba(255,255,255,.5);
@@ -473,7 +475,7 @@ b{font-weight:700}
 .card-text .kw{color:var(--gold-2);font-weight:700}
 .card-up{position:absolute;bottom:2px;left:4px;font-size:.5rem;color:var(--gold);font-weight:800}
 .card-type-chip{
-  position:absolute;bottom:2px;right:5px;font-size:.45rem;color:rgba(255,255,255,.42);letter-spacing:.3px;
+  position:absolute;bottom:2px;right:5px;font-size:.45rem;color:rgba(255,255,255,.42);letter-spacing:0;
   background:linear-gradient(to left,rgba(10,8,16,.9),rgba(10,8,16,0));padding:1px 3px;border-radius:4px;
 }
 .card.card-big{flex:0 0 128px;width:128px;height:184px}
@@ -680,7 +682,7 @@ b{font-weight:700}
 .dmg-float.block{color:#9fd4f0;font-size:.85rem}
 .dmg-float.heal{color:#8ff0a8;font-size:.88rem}
 .dmg-float.poison{color:#a8e86a;font-size:1.1rem}
-.dmg-float.blockbreak{color:#cfe9ff;font-size:.92rem;letter-spacing:.4px;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 10px rgba(120,190,240,.55)}
+.dmg-float.blockbreak{color:#cfe9ff;font-size:.6rem;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(20,34,48,.92);border:1px solid #6aa7c8;letter-spacing:0;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 10px rgba(120,190,240,.55)}
 @keyframes dmgFloat{
   0%{opacity:0;transform:translate(-50%,0) scale(.6)}
   18%{opacity:1;transform:translate(-50%,-9px) scale(1.1)}
@@ -770,7 +772,7 @@ b{font-weight:700}
 @media(min-width:520px){.ach-grid{grid-template-columns:1fr 1fr}}
 
 /* ---------- المساعدة والسلسلة ---------- */
-.help-sec{margin:14px 0 6px;font-size:.78rem;font-weight:800;letter-spacing:.02em;color:#e8b64c;text-transform:none}
+.help-sec{margin:14px 0 6px;font-size:.78rem;font-weight:800;letter-spacing:0;color:#e8b64c;text-transform:none}
 .help-sec:first-child{margin-top:0}
 .help-kw{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;line-height:1.55;color:#cfd6e4;margin-bottom:6px}
 .help-kw-icon{flex:0 0 auto;width:1.3rem;text-align:center}
@@ -831,7 +833,7 @@ b{font-weight:700}
 .bmon-moves{display:flex;flex-direction:column;gap:3px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.08)}
 .bmove{display:flex;justify-content:space-between;gap:8px;font-size:.68rem}
 .bmove-name{color:#e8dfc9;font-weight:700}
-.bmove-fx{color:#c9bff0;letter-spacing:.2px;direction:ltr}
+.bmove-fx{color:#c9bff0;letter-spacing:0;direction:ltr}
 .bmove-locked{color:var(--muted);font-size:.64rem;justify-content:flex-start}
 .bestiary-act-count{color:var(--muted);font-weight:600;font-size:.72rem}
 
@@ -1024,7 +1026,7 @@ b{font-weight:700}
 
 /* ----- v56: بطاقة لا تكفيها الطاقة تقول كم ينقصها ----- */
 .card-need{
-  position:absolute; top:23px; right:2px; z-index:4;
+  position:absolute; top:auto; bottom:22px; left:3px; right:auto; z-index:4;
   min-width:17px; text-align:center;
   font-size:.56rem; font-weight:800; line-height:1.25;
   padding:0 4px; border-radius:999px;
@@ -1127,7 +1129,7 @@ b{font-weight:700}
 
 /* ----- v71: دلالة إن في محتوى تحت في شاشة الغنيمة ----- */
 .reward-body{padding-bottom:20px}
-.scroll-cue{flex:0 0 auto;text-align:center;font-size:.68rem;font-weight:800;letter-spacing:.02em;
+.scroll-cue{flex:0 0 auto;text-align:center;font-size:.68rem;font-weight:800;letter-spacing:0;
   color:#ffd9a8;padding:2px 0 6px;pointer-events:none;transition:opacity .2s;
   background:linear-gradient(180deg,rgba(30,21,44,0) 0%,rgba(30,21,44,.55) 100%)}
 
