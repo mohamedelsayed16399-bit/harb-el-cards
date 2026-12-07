@@ -390,7 +390,7 @@ const UI = {
     if (!run){ this.show("home"); return; }
     const hero = HEROES[run.hero];
     const title = this.$("map-title");
-    if (title) title.innerHTML = "الفصل " + run.act + '<span class="nw"> · ' + (ACT_NAMES[run.act] || "") + '</span>';
+    if (title) title.innerHTML = '<span class="mt-act">الفصل ' + run.act + '</span><span class="mt-name">' + (ACT_NAMES[run.act] || "") + '</span>';
     const hud = this.$("map-hud");
     if (hud){
       hud.innerHTML =
@@ -1599,6 +1599,8 @@ Object.assign(UI, {
     if (!body) return;
     const gold = G.run ? G.run.gold : 0;
     body.innerHTML =
+      '<div class="event-hud"><span class="eh">❤️ ' + (G.run ? G.run.hp + '/' + G.run.maxHp : "") + '</span>' +
+        '<span class="eh gold">🪙 ' + (G.run ? G.run.gold : 0) + '</span></div>' +
       '<div class="event-art">' + ev.glyph + '</div>' +
       '<div class="event-title">' + ev.title + '</div>' +
       '<div class="event-text">' + ev.text + '</div>' +
