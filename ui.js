@@ -975,6 +975,13 @@ Object.assign(UI, {
       }
     }
 
+    // تلميح أثر «خاتم الغسق»: البطاقة الأولى هذا الدور مجانية
+    const rh = this.$("relic-hint");
+    if (rh){
+      const on = G.relicSum("firstCardFree") > 0 && !c.firstCardUsed;
+      rh.textContent = on ? "💍 البطاقة الأولى مجاناً" : "";
+      rh.className = "relic-hint" + (on ? " is-on" : "");
+    }
     // الطاقات والمجاميع
     const en = this.$("energy-num");
     if (en) en.textContent = c.energy;
