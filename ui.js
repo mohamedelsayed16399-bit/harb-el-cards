@@ -1230,11 +1230,14 @@ Object.assign(UI, {
     }
     rows.push('<p class="reward-note">اختر بطاقة تنضم إلى مجموعتك</p>');
     const adv = this.advisorFor(rw.cards);
-    rows.push('<div class="reward-row' + (adv ? " has-advisor" : "") + '">' + rw.cards.map((id, i) =>
-      '<div class="reward-card-wrap' + (adv && adv.idx === i ? " is-advised" : "") + '" data-action="reward-take" data-idx="' + i + '">' +
+    const ownCount = (id) => (G.run.deck || []).filter(c => c.id === id).length;
+    rows.push('<div class="reward-row' + (adv ? " has-advisor" : "") + '">' + rw.cards.map((id, i) => {
+      const own = ownCount(id);
+      return '<div class="reward-card-wrap' + (adv && adv.idx === i ? " is-advised" : "") + '" data-action="reward-take" data-idx="' + i + '">' +
         (adv && adv.idx === i ? '<span class="advisor-badge">🧭 مرشَّح</span>' : "") +
-        this.cardEl({ id: id, up: 0 }, { big: true }) + '</div>'
-    ).join("") + '</div>');
+        (own ? '<span class="own-badge">لديك ' + own + '</span>' : "") +
+        this.cardEl({ id: id, up: 0 }, { big: true }) + '</div>';
+    }).join("") + '</div>');
     if (rw.rerollNote) rows.push('<p class="reward-note">' + rw.rerollNote + '</p>');
     rows.push(this.hint("reroll"));
     if (adv && adv.skip) rows.push('<div class="advisor-note">🧭 <b>المستشار:</b> ' + adv.why + '.</div>');
