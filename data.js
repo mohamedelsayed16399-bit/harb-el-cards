@@ -1801,3 +1801,8 @@ E({ id:"sandHyena", name:"ضبع الرمال", glyph:"🐺", hp:[27,32], tier:"
 R({ id:"desertHeart", name:"قلب الصحراء", glyph:"🫀", rarity:"uncommon",
   desc:"إذا كانت حياتك تحت النصف، هجماتك تلحق +2 ضرر.",
   lowHpAtk:2 });
+
+/* ----- بطاقة v70: قربان الرمل ----- */
+C({ id:"sandOffering", name:"قربان الرمل", type:"skill", cost:0, rarity:"uncommon", hero:"any", target:"none", glyph:"🩸",
+  text:(l,g)=>{ const b=8+(l?3:0); return "افقد 3 نقاط حياة، واكسب " + bv(g,b) + " درعاً."; },
+  play:(g,t,l)=>{ const run=g.run; if(run) run.hp=Math.max(1, run.hp-3); g.block(8+(l?3:0)); } });
