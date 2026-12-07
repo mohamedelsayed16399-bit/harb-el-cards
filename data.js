@@ -1713,3 +1713,19 @@ E({ id:"sunLizard", name:"سحلية الشمس", glyph:"🦎", hp:[26,30], tier
     shed:{ name:"انسلاخ", block:8, str:1 }
   },
   ai:(e,t,r)=> { const p = r(); if(e.turn%3===2) return "glare"; return p<0.62?"tail":p<0.88?"glare":"shed"; } });
+
+/* ----- حدث v60: حارس العبّارة (الفصل الثاني) ----- */
+EVENTS.push({
+  id:"ferryKeeper", title:"حارس العبّارة", glyph:"⛵", act:2,
+  text:"رجل طويل واقف في ماءٍ يصل إلى ركبتيه، يمسك حبلاً مربوطاً بعبّارة خشبية. «العبور بثمنه»، يقول، ولا يشرح ما الثمن. العبّارة تتسع لشخص واحد، والماء خلفها أسود تماماً.",
+  choices:[
+    { label:"ادفع الأجرة", hint:"ادفع 35 ذهباً: بطاقة نادرة عشوائية تنضم لمجموعتك", cost:35,
+      effect:(run,g)=>{ const pool = g.cardPool().filter(c => c.rarity === "rare"); const pick = pool.length ? g.rng.pick(pool) : null; if (pick) g.addCardToDeck(pick.id); } },
+    { label:"اعمل مجدّفاً مكانه", hint:"اكسب 50 ذهباً، وافقد 8 نقاط حياة", effect:(run,g)=>{
+        run.hp = Math.max(1, run.hp - 8); g.gold(50);
+      } },
+    { label:"اقفز واسبح", hint:"افقد 12 نقطة حياة، واكسب 6 حياة قصوى وشفاء 6", effect:(run,g)=>{
+        run.hp = Math.max(1, run.hp - 12); run.maxHp += 6; g.heal(6);
+      } }
+  ]
+});
