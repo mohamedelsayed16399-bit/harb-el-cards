@@ -480,6 +480,14 @@ E({ id:"vulture", name:"نسر جارح", glyph:"🦅", hp:[22,26], tier:"normal
   moves:{ peck:{ name:"نقر مزدوج", dmg:5, times:2 }, screech:{ name:"صراخ", dmg:4, weak:1 }, soar:{ name:"تحليق", str:2, block:4 } },
   ai:(e,t,r)=> { if(e.turn===0) return "soar"; const p=r(); return p<0.6?"peck":"screech"; } });
 
+E({ id:"sandLizard", name:"سحلية الرمل", glyph:"🦎", hp:[28,32], tier:"normal", act:1,
+  moves:{
+    lash:{ name:"ذيل سريع", dmg:5, times:2 },
+    bite:{ name:"عضّة", dmg:9 },
+    harden:{ name:"تقشّر", block:7, str:1 }
+  },
+  ai:(e,t,r)=> { if(e.turn%4===3) return "harden"; return r()<0.5 ? "lash" : "bite"; } });
+
 E({ id:"sandGolem", name:"رمل متحجر", glyph:"🗿", hp:[44,50], tier:"normal", act:1,
   moves:{ smash:{ name:"هرسة", dmg:14 }, harden:{ name:"تصلّب", block:12 }, quake:{ name:"زلزال", dmg:8, weak:1 } },
   ai:(e,t,r)=> { if(e.turn%3===0) return "harden"; return e.turn%3===2?"quake":"smash"; } });
