@@ -1189,11 +1189,15 @@ Object.assign(UI, {
         else if (f.type === "blockbreak"){ div.classList.add("blockbreak"); div.textContent = "🛡 انكسر"; Sfx.play("shieldbreak"); }
         else if (f.type === "kill"){ Sfx.play("slay"); return; }
         else div.textContent = "-" + f.amount;
-        div.style.left = (r.left + r.width / 2) + "px";
-        div.style.top = (r.top + r.height * 0.15 + (i % 4) * 17) + "px";
+        const live = this.$("fx-root").querySelectorAll(".dmg-float").length;
+        const dx = f.uid === "player" ? (live % 2 === 0 ? 22 : -22) : 0;
+        div.style.left = (r.left + r.width / 2 + dx) + "px";
+        div.style.top = (f.uid === "player" ? (r.top - 2 + (live % 3) * 18) : (r.top + 6 + (live % 3) * 16)) + "px";
         div.style.animationDelay = (i * 60) + "ms";
         this.$("fx-root").appendChild(div);
-        setTimeout(() => div.remove(), 1200 + i * 60);
+        const shown = this.$("fx-root").querySelectorAll(".dmg-float");
+        if (shown.length > 3) Array.prototype.slice.call(shown, 0, shown.length - 3).forEach(x => x.remove());
+        setTimeout(() => div.remove(), 900 + i * 60);
         if (f.type === "dmg"){
           el.classList.add("hit-flash");
           setTimeout(() => el.classList.remove("hit-flash"), 260);
