@@ -508,18 +508,21 @@ E({ id:"scorpionQueen", name:"ملكة العقارب", glyph:"🦂", hp:[60,66]
   },
   ai:(e,t,r)=> { if(e.turn%3===0) return "venomSpray"; return r()<0.6?"tail":"brood"; } });
 
-E({ id:"gateKeeper", name:"حارس البوابة", glyph:"👹", hp:[84,90], tier:"boss", act:1,
+E({ id:"gateKeeper", name:"حارس البوابة", glyph:"👹", hp:[92,98], tier:"boss", act:1,
   moves:{
-    slam:{ name:"هرسة الأرض", dmg:16 },
+    slam:{ name:"هرسة الأرض", dmg:17 },
+    quake:{ name:"زلزلة", dmg:19, block:4 },
     fortify:{ name:"تحصين", block:16 },
     sandstorm:{ name:"عاصفة رملية", dmg:8, weak:2 },
-    rage:{ name:"غضب", str:3, block:6 }
+    rage:{ name:"غضب", str:3, block:6 },
+    press:{ name:"ضغط متزايد", dmg:10, str:2 }
   },
   ai:(e,t,r)=> {
     if(e.hp < e.maxHp*0.5 && !e.enraged) { e.enraged = true; return "rage"; }
-    if(e.turn%3===0) return "fortify";
+    if(e.turn>=8 && e.turn%2===0) return "press";
+    if(e.turn%4===0) return "fortify";
     const p=r();
-    return p<0.55?"slam":p<0.8?"sandstorm":"fortify";
+    return p<0.5?"slam":p<0.78?"quake":"sandstorm";
   } });
 
 
