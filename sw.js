@@ -1,5 +1,5 @@
 /* حرب البطاقات — عمل بلا إنترنت */
-const CACHE = "harb-el-cards-v108";
+const CACHE = "harb-el-cards-v109";
 /* بادئة كاشات اللعبة بس: أصل github.io مشترك بين كل تطبيقات المستخدم */
 const CACHE_PREFIX = "harb-el-cards-";
 const ASSETS = [
