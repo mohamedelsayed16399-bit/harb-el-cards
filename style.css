@@ -1129,3 +1129,17 @@ b{font-weight:700}
 .scroll-cue{position:absolute;left:0;right:0;z-index:6;text-align:center;font-size:.66rem;font-weight:800;letter-spacing:.02em;
   color:#ffd9a8;padding:20px 0 7px;pointer-events:none;transition:opacity .2s;
   background:linear-gradient(180deg,rgba(30,21,44,0) 0%,rgba(30,21,44,.86) 55%,rgba(30,21,44,.98) 100%)}
+
+/* v89: تلميح أول دور */
+.combat-log.is-teach{color:#ffd98a;font-weight:700;gap:6px;background:rgba(255,196,86,.10);
+  border-radius:10px;margin:0 10px;padding:0 8px;font-size:.72rem;line-height:1.25}
+.combat-log.is-teach .teach-step{display:inline-flex;align-items:center;gap:4px}
+.combat-log.is-teach .teach-step b{display:inline-flex;align-items:center;justify-content:center;
+  width:15px;height:15px;border-radius:50%;background:#ffc456;color:#20160a;font-size:.6rem;font-weight:800;flex:0 0 auto}
+.combat-log.is-teach .teach-arrow{color:rgba(255,217,138,.85);font-size:.85rem;line-height:1}
+@keyframes teachPulse{0%,100%{outline-color:rgba(255,196,86,0)}50%{outline-color:rgba(255,196,86,.95)}}
+#screen-combat.is-teach #hand .card{outline:2px solid transparent;outline-offset:2px;animation:teachPulse 1.9s ease-in-out infinite}
+#screen-combat.is-teach .enemy-row .enemy{outline:2px solid transparent;outline-offset:3px;border-radius:14px;animation:teachPulse 1.9s ease-in-out .7s infinite}
+@media (prefers-reduced-motion:reduce){
+  #screen-combat.is-teach #hand .card,#screen-combat.is-teach .enemy-row .enemy{animation:none;outline-color:rgba(255,196,86,.75)}
+}
