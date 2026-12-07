@@ -644,18 +644,20 @@ E({ id:"eclipsePriest", name:"كاهن الكسوف", glyph:"🌑", hp:[88,96], 
   moves:{ eclipse:{ name:"كسوف", vuln:3, weak:2 }, voidBolt:{ name:"سهم العدم", dmg:17 }, drainLife:{ name:"امتصاص", dmg:11, heal:11 } },
   ai:(e,t,r)=> { if(e.turn%4===0) return "eclipse"; const p=r(); return p<0.55?"voidBolt":"drainLife"; } });
 
-E({ id:"sandLord", name:"سيد الرمال", glyph:"👑", hp:[192,204], tier:"boss", act:3,
+E({ id:"sandLord", name:"سيد الرمال", glyph:"👑", hp:[222,232], tier:"boss", act:3,
   moves:{
     sweep:{ name:"كنس مزدوج", dmg:12, times:2 },
     sandstorm:{ name:"عاصفة كبرى", dmg:9, weak:2, vuln:1 },
     armor:{ name:"درع الرمال", block:18 },
-    crush:{ name:"سحق", dmg:22 },
+    crush:{ name:"سحق", dmg:23 },
     summon:{ name:"استدعاء", summon:"sandKnight", block:8 },
-    rage:{ name:"غضب الصحراء", str:4, block:10 }
+    rage:{ name:"غضب الصحراء", str:4, block:10 },
+    press:{ name:"ضغط متزايد", dmg:10, str:2 }
   },
   ai:(e,t,r)=> {
     if(e.hp < e.maxHp*0.55 && !e.enraged) { e.enraged=true; return "rage"; }
-    if(e.turn%5===4 && e.summoned < 2) { e.summoned = (e.summoned||0)+1; return "summon"; }
+    if(e.turn>=6 && e.turn%2===0) return "press";
+    if(e.turn%5===4 && e.summoned < 3) { e.summoned = (e.summoned||0)+1; return "summon"; }
     if(e.turn%4===3) return "armor";
     const p=r();
     return p<0.4?"sweep":p<0.7?"crush":"sandstorm";
@@ -1069,14 +1071,16 @@ E({ id:"drownedPharaoh", name:"الفرعون الغريق", glyph:"🧟‍♂�
     return p < 0.5 ? "flood" : "curse";
   } });
 
-E({ id:"mirageSultan", name:"سلطان السراب", glyph:"🧞", hp:[138,148], tier:"boss", act:3,
+E({ id:"mirageSultan", name:"سلطان السراب", glyph:"🧞", hp:[216,228], tier:"boss", act:3,
   moves:{
     blades:{ name:"شفرة السراب", dmg:11, times:2 },
     illusions:{ name:"أوهام", block:14, dex:2 },
-    sandstorm:{ name:"عاصفة", dmg:16, weak:2 },
-    summonWisp:{ name:"استدعاء", summon:"sandWisp", block:8 }
+    sandstorm:{ name:"عاصفة", dmg:17, weak:2 },
+    summonWisp:{ name:"استدعاء", summon:"sandWisp", block:8 },
+    mirrorBlades:{ name:"شفرات مرايا", dmg:11, str:2 }
   },
   ai:(e,t,r)=> {
+    if (e.turn>=6 && e.turn%2===0) return "mirrorBlades";
     if (e.turn % 5 === 2 && e.hp < e.maxHp * 0.7) return "summonWisp";
     if (e.turn % 4 === 0) return "illusions";
     const p = r();
