@@ -1513,8 +1513,8 @@ C({ id:"drownVenom", name:"سُمّ الغرق", type:"attack", cost:1, rarity:"
   play:(g,t,l)=>{ g.atk(t, 6+(l?2:0)); g.status(t, "poison", 2+(l?1:0)); } });
 
 C({ id:"venomTrap", name:"استغلال السم", type:"attack", cost:1, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🪤",
-  text:(l,g)=>{const d=5+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً زائداً <b>2</b> لكل نقطة <span class='kw'>سم</span> على العدو.";},
-  play:(g,t,l)=>{ const e = (t && t.statuses) ? t : (g.enemyByUid ? g.enemyByUid(t) : null); const p = (e && e.statuses && e.statuses.poison) || 0; g.atk(t, 5+(l?3:0)+p*2); } });
+  text:(l,g)=>{const d=5+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً زائداً <b>2</b> لكل نقطة <span class='kw'>سم</span> على العدو، ثم طبّق <b>1</b> سم.";},
+  play:(g,t,l)=>{ const e = (t && t.statuses) ? t : (g.enemyByUid ? g.enemyByUid(t) : null); const p = (e && e.statuses && e.statuses.poison) || 0; g.atk(t, 5+(l?3:0)+p*2); g.status(t,"poison",1); } });
 
 /* ----- آثار v47 ----- */
 R({ id:"patienceBracelet", name:"سِوار الصبر", glyph:"⛓️", rarity:"uncommon",
