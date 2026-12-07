@@ -1186,13 +1186,25 @@ Object.assign(UI, {
         else if (f.type === "heal"){ div.classList.add("heal"); div.textContent = "+" + f.amount; }
         else if (f.type === "blockgain"){ div.classList.add("block"); div.textContent = "+" + f.amount + " 🛡"; }
         else if (f.type === "status"){ return; }
-        else if (f.type === "blockbreak"){ div.classList.add("blockbreak"); div.textContent = "🛡 انكسر"; Sfx.play("shieldbreak"); }
+        else if (f.type === "blockbreak"){ Sfx.play("shieldbreak"); return; }
         else if (f.type === "kill"){ Sfx.play("slay"); return; }
         else div.textContent = "-" + f.amount;
         const live = this.$("fx-root").querySelectorAll(".dmg-float").length;
-        const dx = f.uid === "player" ? (live % 2 === 0 ? 22 : -22) : 0;
-        div.style.left = (r.left + r.width / 2 + dx) + "px";
-        div.style.top = (f.uid === "player" ? (r.top - 2 + (live % 3) * 18) : (r.top + 6 + (live % 3) * 16)) + "px";
+        const isP = f.uid === "player";
+        let fxLeft, fxTop;
+        if (f.type === "blockbreak"){
+          fxLeft = r.left + 2;
+          fxTop = r.bottom - 10;
+        } else if (isP){
+          fxLeft = r.left + r.width / 2 + (live % 2 === 0 ? 24 : -24);
+          fxTop = r.top - 2 + (live % 3) * 18;
+        } else {
+          const side = live % 2 === 0 ? 1 : -1;
+          fxLeft = r.left + r.width / 2 + side * (r.width / 2 + 22);
+          fxTop = r.top + 18 + (live % 3) * 15;
+        }
+        div.style.left = fxLeft + "px";
+        div.style.top = fxTop + "px";
         div.style.animationDelay = (i * 60) + "ms";
         this.$("fx-root").appendChild(div);
         const shown = this.$("fx-root").querySelectorAll(".dmg-float");
