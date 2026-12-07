@@ -1314,6 +1314,8 @@ Object.assign(UI, {
       const p = POTIONS[rw.potion];
       rows.push('<p class="reward-note">🧪 جرعة: ' + p.name + ' — ' + p.desc + '</p>');
     }
+    const lowHp = G.run.maxHp > 0 && G.run.hp * 10 < G.run.maxHp * 3;
+    if (lowHp) rows.push('<div class="reward-lowhp">⚠️ حياتك منخفضة: ' + G.run.hp + '/' + G.run.maxHp + ' — فكّر في المخيم قبل المعركة الجاية</div>');
     rows.push('<p class="reward-note">اختر بطاقة تنضم إلى مجموعتك</p>');
     const adv = this.advisorFor(rw.cards);
     const ownCount = (id) => (G.run.deck || []).filter(c => c.id === id).length;
