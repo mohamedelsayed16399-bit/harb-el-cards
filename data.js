@@ -1676,3 +1676,12 @@ EVENTS.push({
       } }
   ]
 });
+
+/* ----- بطاقات v56: تعميق بطل القوس (كان أقل الأبطال بطاقات) ----- */
+C({ id:"windArrow", name:"سهم الرياح", type:"attack", cost:0, rarity:"common", hero:"archer", target:"enemy", glyph:"🌬️",
+  text:(l,g)=>{const d=3+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً، واسحب بطاقة.";},
+  play:(g,t,l)=>{ g.atk(t, 3+(l?2:0)); g.draw(1); } });
+
+C({ id:"duskVolley", name:"وابل الغسق", type:"attack", cost:2, rarity:"rare", hero:"archer", target:"none", glyph:"🌆",
+  text:(l,g)=>{const d=4+(l?2:0);return "ألحق " + dv(g,d) + " ضرراً لكل الأعداء <b>مرّتين</b>.";},
+  play:(g,t,l)=>{ g.atkAll(4+(l?2:0), 2); } });
