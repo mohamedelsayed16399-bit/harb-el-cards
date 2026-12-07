@@ -399,7 +399,15 @@ const UI = {
         '<span class="hud-chip">' + hero.glyph + ' ' + hero.name + '</span>' +
         (run.cycle > 1 ? '<span class="hud-chip" style="color:#c9a7ff">♾️ دورة ' + run.cycle + '</span>' : '') +
         (function(){ const d = DIFFICULTIES[run.difficulty]; return d && d.id !== "normal" ? '<span class="hud-chip" style="color:' + d.color + '">' + d.glyph + ' ' + d.name + '</span>' : ''; })() +
-        (run.pacts || []).map(pid => { const p = PACTS.filter(x => x.id === pid)[0]; return p ? '<span class="hud-chip" title="' + p.name + ': ' + p.desc + '">' + p.glyph + ' ' + p.name + '</span>' : ''; }).join("");
+        (run.pacts || []).map(pid => { const p = PACTS.filter(x => x.id === pid)[0]; return p ? '<span class="hud-chip" title="' + p.name + ': ' + p.desc + '">' + p.glyph + ' ' + p.name + '</span>' : ''; }).join("") +
+        (function(){
+          const total = (run.map && run.map.floors) ? run.map.floors.length : 0;
+          if (!total) return "";
+          const left = (total - 1) - (run.floor || 0);
+          if (left > 2 || left < 1) return "";
+          const txt = left === 1 ? "الزعيم بعد طابق" : "الزعيم بعد طابقين";
+          return '<span class="hud-chip boss-soon" title="آخر طابق في الفصل فيه الزعيم">👑 ' + txt + '</span>';
+        })();
     }
     const resEl = this.$("map-result");
     if (resEl){
