@@ -288,12 +288,12 @@ b{font-weight:700}
 }
 .enemy.is-boss .enemy-frame{width:100px;height:100px;font-size:2.7rem;border-color:rgba(224,83,72,.55)}
 .enemy.is-boss{width:120px}
-.enemy-name{font-size:.66rem;color:var(--muted);text-align:center;line-height:1.2;max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hp-bar{width:84px;height:13px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;position:relative;
-  border:1px solid rgba(0,0,0,.45)}
-.enemy.is-boss .hp-bar{width:104px;height:15px}
-.hp-bar .fill{height:100%;background:linear-gradient(90deg,#e05348,#ff8a7a);transition:width .3s ease}
-.hp-text{position:absolute;inset:0;font-size:.58rem;font-weight:800;display:grid;place-items:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+.enemy-name{font-size:.72rem;color:var(--muted);text-align:center;line-height:1.25;max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-bar{width:84px;height:17px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;position:relative;
+  border:1px solid rgba(0,0,0,.45);flex:0 0 auto}
+.enemy.is-boss .hp-bar{width:104px}
+.hp-bar .fill{height:100%;background:linear-gradient(180deg,#ff9285,#d9463f);transition:width .3s ease}
+.hp-text{position:absolute;inset:0;font-size:.62rem;line-height:1;font-weight:800;display:grid;place-items:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95)}
 .block-badge{
   position:absolute;top:-2px;left:-2px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;
   display:grid;place-items:center;font-size:.62rem;font-weight:800;color:#bfeaff;
@@ -356,13 +356,14 @@ b{font-weight:700}
   box-shadow:0 8px 20px rgba(0,0,0,.5);
 }
 .player-hp{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:96px}
-.player-hp .hp-bar{width:104px;height:13px}
-.player-hp .hp-bar .fill{background:linear-gradient(90deg,#d9463f,#ff8a7a)}
+.player-hp .hp-bar{width:104px}
 .player-hp .hp-num{font-size:.68rem;color:var(--muted);margin-top:1px}
 .player-hp .hp-num b{color:#ffd7d2}
 .player-status{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:140px}
 
-.hand-zone{flex:0 0 auto;padding:0 0 4px}
+.hand-zone{flex:0 0 auto;padding:0 0 4px;position:relative}
+.hand-zone::after{content:"";position:absolute;top:0;bottom:4px;left:0;width:26px;pointer-events:none;z-index:3;background:linear-gradient(to right,rgba(11,9,16,.96),rgba(11,9,16,0));opacity:0;transition:opacity .18s ease}
+.hand-zone.is-scrollable::after{opacity:1}
 .hand{
   display:flex;justify-content:center;align-items:flex-end;gap:0;
   padding:18px 6px 6px;min-height:156px;overflow-x:auto;overflow-y:visible;
