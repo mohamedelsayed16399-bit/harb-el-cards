@@ -411,11 +411,17 @@ const UI = {
     }
     const scEl = this.$("map-scroll");
     if (scEl){
+      const syncFade = () => {
+        const atTop = scEl.scrollTop <= 6;
+        const atEnd = scEl.scrollTop + scEl.clientHeight >= scEl.scrollHeight - 6;
+        scEl.classList.toggle("fade-top", !atTop);
+        scEl.classList.toggle("fade-bottom", !atEnd);
+      };
       if (!scEl._fadeBound){
         scEl._fadeBound = true;
-        scEl.addEventListener("scroll", () => { scEl.classList.toggle("is-scrolled", scEl.scrollTop > 6); }, { passive: true });
+        scEl.addEventListener("scroll", syncFade, { passive: true });
       }
-      scEl.classList.toggle("is-scrolled", scEl.scrollTop > 6);
+      syncFade();
     }
     const resEl = this.$("map-result");
     if (resEl){
