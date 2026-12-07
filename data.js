@@ -85,8 +85,8 @@ C({ id:"ward", name:"حاجز", type:"skill", cost:1, rarity:"basic", hero:"mage
   play:(g,t,l)=>{ g.block(5+(l?3:0)); } });
 
 C({ id:"stab", name:"طعنة", type:"attack", cost:1, rarity:"basic", hero:"rogue", target:"enemy", glyph:"🔪",
-  text:(l,g)=>{const d=5+(l?3:0);return "ألحق " + dv(g,d) + " ضرر.";},
-  play:(g,t,l)=>{ g.atk(t, 5+(l?3:0)); } });
+  text:(l,g)=>{const d=6+(l?3:0);return "ألحق " + dv(g,d) + " ضرر.";},
+  play:(g,t,l)=>{ g.atk(t, 6+(l?3:0)); } });
 
 C({ id:"dodge", name:"تفادي", type:"skill", cost:1, rarity:"basic", hero:"rogue", target:"none", glyph:"💨",
   text:(l,g)=>{const b=5+(l?3:0);return "اكسب " + bv(g,b) + " درعاً.";},
@@ -132,8 +132,8 @@ C({ id:"secondWind", name:"نفس ثانٍ", type:"skill", cost:1, rarity:"commo
   play:(g,t,l)=>{ g.heal(6+(l?4:0)); } });
 
 C({ id:"ironResolve", name:"عزيمة", type:"skill", cost:1, rarity:"common", hero:"any", target:"none", glyph:"🗿",
-  text:(l,g)=> "اكسب " + bv(g,5+(l?2:0)) + " درعاً واسحب بطاقة.",
-  play:(g,t,l)=>{ g.block(5+(l?2:0)); g.draw(1); } });
+  text:(l,g)=> "اكسب " + bv(g,4+(l?2:0)) + " درعاً واسحب بطاقة.",
+  play:(g,t,l)=>{ g.block(4+(l?2:0)); g.draw(1); } });
 
 C({ id:"nileFlood", name:"فيضان النيل", type:"attack", cost:2, rarity:"uncommon", hero:"any", target:"enemy", glyph:"🌊",
   text:(l,g)=>{const d=10+(l?4:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>هشاشة</span> 2.";},
@@ -206,8 +206,8 @@ C({ id:"curseOfNile", name:"لعنة النيل", type:"skill", cost:1, rarity:"
   play:(g,t,l)=>{ g.status(t,"poison",5+(l?3:0)); } });
 
 C({ id:"insight", name:"بصيرة", type:"skill", cost:1, rarity:"basic", hero:"mage", target:"none", glyph:"👁️",
-  text:(l)=> "اسحب "+(2+(l?1:0))+" بطاقات.",
-  play:(g,t,l)=>{ g.draw(2+(l?1:0)); } });
+  text:(l,g)=> "اسحب "+(2+(l?1:0))+" بطاقات واكسب " + bv(g,3) + " درعاً.",
+  play:(g,t,l)=>{ g.draw(2+(l?1:0)); g.block(3); } });
 
 C({ id:"flameLance", name:"رمح اللهب", type:"attack", cost:2, rarity:"common", hero:"mage", target:"enemy", glyph:"🔥",
   text:(l,g)=>{const d=10+(l?3:0);return "ألحق " + dv(g,d) + " ضرراً وطبّق <span class='kw'>حرق</span> "+(3+(l?1:0))+".";},
@@ -838,8 +838,8 @@ C({ id:"twinStrike", name:"ضربة مزدوجة", type:"attack", cost:1, rarity
   play:(g,t,l)=>{ g.atk(t, 4+(l?2:0), 2); } });
 
 C({ id:"whirlingSand", name:"زوبعة", type:"skill", cost:1, rarity:"common", hero:"any", target:"none", glyph:"🌀",
-  text:(l,g)=> "اكسب " + bv(g,4+(l?2:0)) + " درعاً وطبّق <span class='kw'>وهن</span> 1 على كل الأعداء.",
-  play:(g,t,l)=>{ g.block(4+(l?2:0)); g.statusAll("weak",1); } });
+  text:(l,g)=> "اكسب " + bv(g,6+(l?2:0)) + " درعاً وطبّق <span class='kw'>وهن</span> 1 على كل الأعداء.",
+  play:(g,t,l)=>{ g.block(6+(l?2:0)); g.statusAll("weak",1); } });
 
 C({ id:"mirrorImage", name:"صورة مرآة", type:"skill", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"🪞",
   text:(l,g)=> "اكسب " + bv(g,7+(l?3:0)) + " درعاً واسحب بطاقة.",
@@ -1641,7 +1641,7 @@ P({ id:"sacrificePotion", name:"جرعة التضحية", glyph:"🪓", rarity:"
 /* ----- بطاقة شفاء محايدة (v52) ----- */
 C({ id:"smallSpring", name:"نبع صغير", type:"skill", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"🐟",
   text:(l,g)=>{const h=6+(l?3:0);const b=4+(l?2:0);return "استعد " + h + " نقاط حياة واكسب " + bv(g,b) + " درعاً.";},
-  play:(g,t,l)=>{ g.heal(6+(l?3:0)); g.block(4+(l?2:0)); } });
+  play:(g,t,l)=>{ g.heal(6+(l?3:0)); g.block(6+(l?2:0)); } });
 
 /* ----- أحداث الفصل الثالث (v53) ----- */
 EVENTS.push({
