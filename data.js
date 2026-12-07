@@ -1774,3 +1774,16 @@ R({ id:"duskRing", name:"خاتم الغسق", glyph:"💍", rarity:"rare",
 P({ id:"duskOil", name:"زيت الغسق", glyph:"🫗", rarity:"uncommon", target:"none",
   desc:"اسحب 3 بطاقات، واحصل على نقطة طاقة إضافية.",
   use:(g)=>{ g.draw(3); if (g.combat) g.combat.energy += 1; } });
+
+/* ----- حدث v67: خيّاط الأكفان (الفصل الأول) ----- */
+EVENTS.push({
+  id:"shroudTailor", title:"خيّاط الأكفان", glyph:"🧵", act:1,
+  text:"رجل يجلس على حجر، يخيط كفناً أبيض بإبرة عظمية. يرفع عينيه فقط حين تقترب: «كل من مرّ من هنا احتاج واحداً. بعضهم اشتراه مقدّماً». ثم يعود للخياطة.",
+  choices:[
+    { label:"اشترِ كفناً مقدّماً", hint:"ادفع 25 ذهباً: احذف بطاقة من مجموعتك", cost:25,
+      effect:(run,g)=>{ if (g.removeCardPrompt) g.removeCardPrompt(); } },
+    { label:"اعمل عنده ساعة", hint:"اكسب 18 ذهباً، واخسر 3 نقاط حياة من الإبرة",
+      effect:(run,g)=>{ run.hp = Math.max(1, run.hp - 3); g.gold(18); } },
+    { label:"امضِ", hint:"لا شيء", effect:()=>{} }
+  ]
+});
