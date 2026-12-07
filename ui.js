@@ -944,13 +944,13 @@ Object.assign(UI, {
       } else {
         const net = Math.max(0, total - (run.block || 0));
         if (net > 0 && net >= run.hp){
-          incEl.textContent = "☠️ " + net;
+          incEl.textContent = "☠️ خطر";
           incEl.className = "incoming-label is-lethal";
           incEl.title = "هذه الضربة تقتلك: " + net + " ضرر وحياتك " + run.hp;
         } else if (net > 0){
-          incEl.textContent = "⚔️ " + net;
-          incEl.className = "incoming-label is-danger";
-          incEl.title = "الضرر القادم هذا الدور: " + total + (run.block ? " (درعك " + run.block + ")" : "");
+          // الرقم نفسه ظاهر في شارة نية العدو — مش بنكرره فوق
+          incEl.textContent = "";
+          incEl.className = "incoming-label";
         } else {
           incEl.textContent = "🛡️ محجوب";
           incEl.className = "incoming-label is-safe";
@@ -1212,6 +1212,9 @@ Object.assign(UI, {
         } else if (isP){
           fxLeft = r.left + r.width / 2 + (live % 2 === 0 ? 24 : -24);
           fxTop = r.top - 2 + (live % 3) * 18;
+        } else if (f.type === "block" || f.type === "blockgain" || f.type === "heal"){
+          fxLeft = r.left - 14;
+          fxTop = r.top + 34 - (live % 3) * 20;
         } else {
           fxLeft = r.right + 10;
           fxTop = r.top + 46 - (live % 3) * 20;
