@@ -1408,27 +1408,30 @@ Object.assign(UI, {
       const cls = ["shop-item"];
       if (item.sold) cls.push("is-sold");
       if (G.run.gold < item.price) cls.push("is-poor");
+      const need = (!item.sold && G.run.gold < item.price) ? '<div class="price-need">ينقصك ' + (item.price - G.run.gold) + ' ذهباً</div>' : "";
       return '<div class="' + cls.join(" ") + '" data-action="buy-card" data-idx="' + i + '">' +
         this.cardEl({ id: item.id, up: 0 }, {}) +
-        '<div class="price-tag' + (item.sold ? " is-sold" : "") + '">🪙 ' + item.price + '</div></div>';
+        '<div class="price-tag' + (item.sold ? " is-sold" : "") + '">🪙 ' + item.price + '</div>' + need + '</div>';
     }).join("");
     const relicHtml = shop.relics.map((item, i) => {
       const r = RELICS[item.id];
       const cls = ["shop-item", "relic-item"];
       if (item.sold) cls.push("is-sold");
       if (G.run.gold < item.price) cls.push("is-poor");
+      const needR = (!item.sold && G.run.gold < item.price) ? '<div class="price-need">ينقصك ' + (item.price - G.run.gold) + ' ذهباً</div>' : "";
       return '<div class="' + cls.join(" ") + '" data-action="buy-relic" data-idx="' + i + '">' +
         '<div class="relic-icon">' + r.glyph + '</div><div class="relic-name">' + r.name + '</div>' +
-        '<div class="price-tag' + (item.sold ? " is-sold" : "") + '">🪙 ' + item.price + '</div></div>';
+        '<div class="price-tag' + (item.sold ? " is-sold" : "") + '">🪙 ' + item.price + '</div>' + needR + '</div>';
     }).join("");
     const potionHtml = shop.potions.map((item, i) => {
       const p = POTIONS[item.id];
       const cls = ["shop-item", "potion-item"];
       if (item.sold) cls.push("is-sold");
       if (G.run.gold < item.price) cls.push("is-poor");
+      const needP = (!item.sold && G.run.gold < item.price) ? '<div class="price-need">ينقصك ' + (item.price - G.run.gold) + ' ذهباً</div>' : "";
       return '<div class="' + cls.join(" ") + '" data-action="buy-potion" data-idx="' + i + '">' +
         '<div class="relic-icon">' + p.glyph + '</div><div class="relic-name">' + p.name + '</div>' +
-        '<div class="price-tag' + (item.sold ? " is-sold" : "") + '">🪙 ' + item.price + '</div></div>';
+        '<div class="price-tag' + (item.sold ? " is-sold" : "") + '">🪙 ' + item.price + '</div>' + needP + '</div>';
     }).join("");
     body.innerHTML = this.hint("shop") +
       '<div><div class="shop-section-title"><span>بطاقات</span><span>' + shop.cards.filter(c => !c.sold).length + ' متاحة</span></div><div class="shop-grid">' + cardHtml + '</div></div>' +
