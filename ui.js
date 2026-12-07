@@ -620,9 +620,9 @@ const UI = {
       '<div class="kv"><span class="k">1</span><span>اضغط البطاقة ثم العدو لاستخدامها. اضغط البطاقة مرة أخرى لتلعبها إن لم تحتج هدفاً.</span></div>' +
       '<div class="kv"><span class="k">2</span><span>كل بطاقة تستهلك طاقة، وطاقتك تُعاد في بداية كل دور.</span></div>' +
       '<div class="kv"><span class="k">3</span><span>الدرع يمتص الضرر ويختفي في بداية دورك التالي — اجمع درعاً قبل الهجمات الكبيرة.</span></div>' +
-      '<div class="kv"><span class="k">4</span><span>نيّة العدو فوق رأسه تحمل اسم حركته وأثرها: السيف = الضرر، الدرع = تحصّنه، والأيقونات = ما سيطبّقه عليك (سم، ضعف، هشاشة، لعنة) أو على نفسه (قوة، رشاقة، شفاء، استدعاء).</span></div>' +
-      '<div class="kv"><span class="k">⚔️</span><span>الرقم الأحمر أعلى الشاشة = مجموع الضرر القادم في هذا الدور بعد درعك الحالي. إن صار «محجوب» فدرعك يكفي.</span></div>' +
-      '<div class="kv"><span class="k">5</span><span>بعد كل معركة اختر بطاقة لمجموعتك، وفي المخيم طوّر بطاقة أو استرح.</span></div>' +
+      '<div class="kv"><span class="k">4</span><span>الشارة فوق رأس العدو تحمل اسم حركته وأثرها: السيف = ضرر عليك، والدرع = يزيد تحصينه، والأيقونات = ما سيطبّقه عليك (سم، ضعف، هشاشة، لعنة) أو على نفسه (قوة، رشاقة، شفاء، استدعاء).</span></div>' +
+      '<div class="kv"><span class="k">5</span><span>الرقم الأحمر أعلى الشاشة = مجموع الضرر القادم في هذا الدور بعد درعك الحالي. وإن ظهر «محجوب» فدرعك يكفي لصدّ كل الضرر.</span></div>' +
+      '<div class="kv"><span class="k">6</span><span>بعد كل معركة اختر بطاقة لمجموعتك، وفي المخيم طوّر بطاقة أو استرح.</span></div>' +
       '<div class="help-sec">الحالات</div>' + kw +
       '<div class="help-sec">الصعوبة</div>' + diffs +
       '<div class="help-sec">بعد كل زعيم</div>' +
@@ -873,6 +873,30 @@ Object.assign(UI, {
     return c.enemies.some(e => e.alive && dmg >= (e.hp + (e.block || 0)));
   },
 
+  teachActive(){
+    const c = G.combat;
+    if (!c || !G.meta) return false;
+    G.meta.hints = G.meta.hints || {};
+    if (G.meta.hints.teachDone) return false;
+    return c.turn === 1 && c.phase === "player" && !c.ended && (c.cardsPlayedTotal || 0) === 0;
+  },
+
+  teachHtml(){
+    return '<span class="teach-step"><b>١</b> اضغط بطاقة</span>' +
+      '<span class="teach-arrow">←</span>' +
+      '<span class="teach-step"><b>٢</b> ثم اضغط العدو</span>';
+  },
+
+  clearTeach(){
+    if (!G.meta) return;
+    G.meta.hints = G.meta.hints || {};
+    if (G.meta.hints.teachDone) return;
+    G.meta.hints.teachDone = Date.now();
+    G.saveMeta();
+    const scrEl = this.$("screen-combat");
+    if (scrEl) scrEl.classList.remove("is-teach");
+  },
+
   renderCombat(){
     const c = G.combat;
     if (!c || !G.run){ this.show("map"); return; }
@@ -880,6 +904,9 @@ Object.assign(UI, {
     // العنوان
     const actEl = this.$("combat-act");
     if (actEl) actEl.textContent = "الفصل " + run.act + (run.cycle > 1 ? " · دورة " + run.cycle : "");
+    const teach = this.teachActive();
+    const scrEl = this.$("screen-combat");
+    if (scrEl) scrEl.classList.toggle("is-teach", !!teach);
     const hintEl = this.$("combat-hint");
     if (hintEl){
       const first = (c.kind === "elite") ? this.hint("elite") : "";
@@ -1065,8 +1092,14 @@ Object.assign(UI, {
       hint.hidden = !needsTarget;
     }
     const log = this.$("combat-log");
-    if (log && c.log.length){
-      log.innerHTML = '<span>' + c.log[c.log.length - 1] + '</span>';
+    if (log){
+      if (teach){
+        log.classList.add("is-teach");
+        log.innerHTML = this.teachHtml();
+      } else {
+        log.classList.remove("is-teach");
+        if (c.log.length) log.innerHTML = '<span>' + c.log[c.log.length - 1] + '</span>';
+      }
     }
   },
 
@@ -1108,6 +1141,7 @@ Object.assign(UI, {
   playCardAt(i, uid){
     const res = G.playCard(i, uid);
     if (!res.ok){ this.toast(res.msg || "تعذر لعب البطاقة"); return; }
+    this.clearTeach();
     this.selected = -1;
     Sfx.play("hit");
     this.vibrate(14);
@@ -1165,6 +1199,7 @@ Object.assign(UI, {
 
   endTurn(){
     if (this.busy || !G.combat || G.combat.phase !== "player" || G.combat.ended) return;
+    this.clearTeach();
     this.selected = -1;
     G.endTurn();
     Sfx.play("click");
