@@ -108,20 +108,39 @@ const UI = {
     document.addEventListener("keydown", (ev) => this.onKey(ev));
     // ضغط مطوّل على بطاقة في اليد: معاينة كاملة بنص غير مقصوص
     document.addEventListener("pointerdown", (ev) => {
-      const card = ev.target.closest && ev.target.closest("[data-hand]");
-      if (!card || this.modalOpen) return;
-      this.pressIdx = parseInt(card.getAttribute("data-hand"), 10);
+      const inHand = ev.target.closest && ev.target.closest("[data-hand]");
+      const anyCard = !inHand && ev.target.closest && ev.target.closest(".card[data-cid]");
+      if ((!inHand && !anyCard) || this.modalOpen) return;
+      this.pressIdx = inHand ? parseInt(inHand.getAttribute("data-hand"), 10) : -1;
+      this.pressCard = anyCard || null;
       this.pressFired = false;
       clearTimeout(this.pressTimer);
       this.pressTimer = setTimeout(() => {
         this.pressFired = true;
-        this.previewHandCard(this.pressIdx);
+        if (this.pressIdx >= 0) this.previewHandCard(this.pressIdx);
+        else if (this.pressCard){
+          this.previewCardById(this.pressCard.getAttribute("data-cid"), this.pressCard.getAttribute("data-cup") === "1");
+          this.suppressClick = true;
+        }
       }, 420);
     }, { passive: true });
+    document.addEventListener("click", (ev) => {
+      if (!this.suppressClick) return;
+      this.suppressClick = false;
+      ev.stopPropagation();
+      ev.preventDefault();
+    }, true);
     const cancelPress = () => { clearTimeout(this.pressTimer); };
     document.addEventListener("pointerup", cancelPress, { passive: true });
     document.addEventListener("pointercancel", cancelPress, { passive: true });
     document.addEventListener("pointermove", cancelPress, { passive: true });
+  },
+
+  previewCardById(id, up){
+    if (!id || !CARDS[id]) return;
+    const html = '<div class="card-preview">' + this.cardEl({ id: id, up: up ? 1 : 0 }, { big: true }) + '</div>' +
+      '<p class="card-preview-hint">اضغط في أي مكان للإغلاق</p>';
+    this.modal("معاينة البطاقة", html);
   },
 
   previewHandCard(idx){
@@ -499,6 +518,8 @@ const UI = {
     if (opts.big) cls.push("card-big");
     if (opts.extra) cls.push(opts.extra);
     const attrs = [];
+    attrs.push('data-cid="' + def.id + '"');
+    if (card.up) attrs.push('data-cup="1"');
     if (opts.hand !== undefined) attrs.push('data-hand="' + opts.hand + '"');
     if (opts.action) attrs.push('data-action="' + opts.action + '"');
     if (opts.idx !== undefined) attrs.push('data-idx="' + opts.idx + '"');
