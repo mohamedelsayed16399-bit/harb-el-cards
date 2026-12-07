@@ -1171,4 +1171,6 @@ b{font-weight:700}
 .event-hud .eh.gold{color:#ffd98a;border-color:rgba(255,196,86,.28);background:rgba(255,196,86,.10)}
 
 /* v99: تلاشي أعلى الخريطة لما تكون متسكرلة */
-.map-scroll.is-scrolled{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26px);mask-image:linear-gradient(180deg,transparent 0,#000 26px)}
+.map-scroll.fade-top{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26px);mask-image:linear-gradient(180deg,transparent 0,#000 26px)}
+.map-scroll.fade-bottom{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent 100%)}
+.map-scroll.fade-top.fade-bottom{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
