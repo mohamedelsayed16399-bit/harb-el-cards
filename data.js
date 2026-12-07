@@ -1505,8 +1505,12 @@ R({ id:"patienceBracelet", name:"سِوار الصبر", glyph:"⛓️", rarity:
   combatStart:(g)=> g.status("player","dex",2) });
 
 R({ id:"scribeLamp", name:"قنديل الكاتب", glyph:"🕯️", rarity:"rare",
-  desc:"اسحب بطاقة إضافية في بداية كل دور.",
-  turnStartDraw:1 });
+  desc:"اسحب بطاقة إضافية في بداية كل دور، وفي دورك الأول طاقة إضافية.",
+  turnStartDraw:1, startEnergy:1 });
+
+R({ id:"zealRing", name:"خاتم العزم", glyph:"💠", rarity:"uncommon",
+  desc:"في دورك الأول من كل معركة، اكسب طاقة إضافية واحدة.",
+  startEnergy:1 });
 
 R({ id:"siltCenser", name:"مبخرة الطمي", glyph:"🪔", rarity:"rare",
   desc:"ابدأ كل معركة بسم 3 على كل الأعداء.",
