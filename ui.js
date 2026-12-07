@@ -207,6 +207,7 @@ const UI = {
       case "view-exhaust": this.openPile("exhaust"); break;
       case "end-turn": this.endTurn(); break;
       case "leave-shop": this.leaveShop(); break;
+      case "leave-shop-now": this._shopLeaveConfirmed = true; this.closeModal(); this.leaveShop(); break;
       case "pick-hero": this.heroPick = el.getAttribute("data-hero"); this.renderHeroSelect(); Sfx.play("click"); break;
       case "pick-diff": G.setDifficulty(el.getAttribute("data-diff")); this.renderHeroSelect(); Sfx.play("click"); break;
       case "pick-pact": this.choosePact(el.getAttribute("data-pact")); break;
@@ -1360,6 +1361,22 @@ Object.assign(UI, {
     G.removeCardPrompt(() => { this.renderShop(); });
   },
   leaveShop(){
+    // تحذير قبل الخروج بذهب متبقٍ يمكن صرفه في المتجر
+    const run = G.run;
+    const left = run ? run.gold : 0;
+    const shop = G.shop || (run && run.shop);
+    const anythingLeft = !!(shop && ((shop.cards || []).some(c => !c.sold) || (shop.relics || []).some(r => !r.sold) || (shop.potions || []).some(p => !p.sold)));
+    if (left >= 60 && anythingLeft && !this._shopLeaveConfirmed){
+      this._shopLeaveConfirmed = false;
+      this.modal("تخرج من المتجر؟",
+        '<p class="reward-note">معك <b>' + left + '</b> ذهباً، وما زال في المتجر ما يمكن شراؤه.</p>' +
+        '<div style="display:flex;gap:8px;margin-top:6px">' +
+          '<button class="btn btn-ghost" style="flex:1" data-action="close-modal">ابقَ</button>' +
+          '<button class="btn btn-primary" style="flex:1" data-action="leave-shop-now">اخرج</button>' +
+        '</div>');
+      return;
+    }
+    this._shopLeaveConfirmed = false;
     G.completeNode();
     this.show("map");
   },
