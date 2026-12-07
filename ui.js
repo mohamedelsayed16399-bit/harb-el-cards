@@ -1335,13 +1335,15 @@ Object.assign(UI, {
     const oldCue = scr ? scr.querySelector(".scroll-cue") : null;
     if (oldCue) oldCue.remove();
     if (scr) requestAnimationFrame(() => {
+      body.style.paddingBottom = "";
       if (body.scrollHeight <= body.clientHeight + 6) return;
+      body.style.paddingBottom = "42px";
       const cue = document.createElement("div");
       cue.className = "scroll-cue";
       cue.textContent = "▾ مرّر لأسفل";
       const scrRect = scr.getBoundingClientRect();
       const bodyRect = body.getBoundingClientRect();
-      cue.style.bottom = Math.max(8, Math.round(scrRect.bottom - bodyRect.bottom) + 6) + "px";
+      cue.style.bottom = Math.max(8, Math.round(scrRect.bottom - bodyRect.bottom) + 4) + "px";
       scr.appendChild(cue);
       body.addEventListener("scroll", () => { cue.style.opacity = body.scrollTop > 12 ? "0" : "1"; }, { passive: true });
     });
