@@ -1153,3 +1153,6 @@ b{font-weight:700}
   background:rgba(255,196,86,.18);color:#ffd98a;font-weight:800;font-size:.68rem}
 .chase-line b{color:#ffe6b0}
 .btn-replay{box-shadow:0 6px 18px rgba(255,196,86,.22)}
+
+.nw{white-space:nowrap}
+.btn-replay{white-space:nowrap}
