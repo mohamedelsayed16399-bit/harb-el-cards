@@ -1877,9 +1877,14 @@ Object.assign(UI, {
   pickCard(opts){
     if (!G.run) return;
     const indexes = opts.deckIndexes || [];
+    const upNote = (card) => {
+      if (!opts.previewUp) return "";
+      const after = cardText({ id: card.id, up: 1 }, G.combat);
+      return after ? '<div class="up-preview"><span>بعد التطوير:</span> ' + after + '</div>' : "";
+    };
     const body = indexes.length
-      ? '<p class="reward-note">' + (opts.title || "") + '</p><div class="deck-grid">' +
-        indexes.map(i => '<div data-pick="' + i + '">' + this.cardEl(G.run.deck[i], {}) + '</div>').join("") + '</div>'
+      ? '<p class="reward-note">' + (opts.title || "") + '</p><div class="deck-grid' + (opts.previewUp ? " pick-grid" : "") + '">' +
+        indexes.map(i => '<div data-pick="' + i + '">' + this.cardEl(G.run.deck[i], {}) + upNote(G.run.deck[i]) + '</div>').join("") + '</div>'
       : '<p class="reward-note">لا توجد بطاقات مناسبة.</p>';
     this.modal(opts.title || "اختر بطاقة", body);
     document.querySelectorAll("[data-pick]").forEach(el => {
