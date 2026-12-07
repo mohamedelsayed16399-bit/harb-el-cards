@@ -358,7 +358,7 @@ b{font-weight:700}
 .player-hp{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:96px}
 .player-hp .hp-bar{width:104px;height:13px}
 .player-hp .hp-bar .fill{background:linear-gradient(90deg,#d9463f,#ff8a7a)}
-.player-hp .hp-num{font-size:.68rem;color:var(--muted)}
+.player-hp .hp-num{font-size:.68rem;color:var(--muted);margin-top:1px}
 .player-hp .hp-num b{color:#ffd7d2}
 .player-status{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:140px}
 
@@ -453,8 +453,8 @@ b{font-weight:700}
 .card-cost.free{background:linear-gradient(180deg,#2b6f66,#153f39);color:#d6fff7}
 .card-art{font-size:1.5rem;line-height:1;margin:10px 0 4px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
 .card-name{
-  font-size:.7rem;font-weight:800;text-align:center;line-height:1.25;
-  margin-bottom:3px;letter-spacing:.1px;
+  font-size:.64rem;font-weight:800;text-align:center;line-height:1.2;
+  margin-bottom:3px;letter-spacing:0;overflow-wrap:break-word;hyphens:auto;
   background:linear-gradient(180deg,#fff,#e5d9c4);-webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .card-text{
