@@ -838,7 +838,7 @@ C({ id:"twinStrike", name:"ضربة مزدوجة", type:"attack", cost:1, rarity
   play:(g,t,l)=>{ g.atk(t, 4+(l?2:0), 2); } });
 
 C({ id:"whirlingSand", name:"زوبعة", type:"skill", cost:1, rarity:"common", hero:"any", target:"none", glyph:"🌀",
-  text:(l,g)=> "اكسب " + bv(g,6+(l?2:0)) + " درعاً وطبّق <span class='kw'>وهن</span> 1 على كل الأعداء.",
+  text:(l,g)=> "اكسب " + bv(g,6+(l?2:0)) + " درعاً، ثم ضع على كل الأعداء وهناً 1.",
   play:(g,t,l)=>{ g.block(6+(l?2:0)); g.statusAll("weak",1); } });
 
 C({ id:"mirrorImage", name:"صورة مرآة", type:"skill", cost:1, rarity:"uncommon", hero:"any", target:"none", glyph:"🪞",
