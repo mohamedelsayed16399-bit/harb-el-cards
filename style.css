@@ -344,7 +344,7 @@ b{font-weight:700}
 
 .combat-log{
   flex:0 0 auto;height:22px;display:flex;align-items:center;justify-content:center;
-  font-size:.7rem;color:var(--muted);padding:0 14px;text-align:center;
+  font-size:.74rem;color:#e2e8f4;font-weight:800;padding:0 14px;text-align:center;
   transition:opacity .2s ease;
 }
 .combat-log span{opacity:0;animation:logIn .3s ease forwards}
@@ -387,8 +387,8 @@ b{font-weight:700}
 .pile-btn b{color:var(--text)}
 
 .combat-bottom{
-  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:6px 18px calc(12px + env(safe-area-inset-bottom));
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:6px 20px calc(12px + env(safe-area-inset-bottom));
   position:sticky;bottom:0;z-index:6;
   background:linear-gradient(to top,rgba(11,9,16,.99) 60%,rgba(11,9,16,.82));
   border-top:1px solid rgba(255,255,255,.05);
@@ -890,7 +890,7 @@ b{font-weight:700}
 /* شاشات قصيرة (320×640): أبقِ زر إنهاء الدور وبطاقات اليد ظاهرة */
 @media (max-height:700px){
   .combat-hint{display:none}
-  .combat-log{display:block;font-size:.68rem;padding:0 12px 2px;max-height:22px;overflow:hidden;line-height:1.3;
+  .combat-log{display:block;font-size:.72rem;color:#e2e8f4;font-weight:800;padding:0 12px 2px;max-height:22px;overflow:hidden;line-height:1.3;
     mask-image:linear-gradient(to bottom,transparent 0,#000 34%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%)}
   .enemy-row{min-height:124px;padding-bottom:16px}
   .player-row{padding:0 12px 4px}
@@ -910,8 +910,8 @@ b{font-weight:700}
 
 /* هاتف ضيق: أظهر اسم كل بطاقة في اليد بدل تراكب يخفي النص */
 @media (max-width:359px){
-  .hand{min-height:150px;padding:14px 4px 4px}
-  .hand .card{flex:0 0 96px;width:96px;height:132px}
+  .hand{min-height:142px;padding:14px 4px 4px;--ov:36px}
+  .hand .card{flex:0 0 84px;width:84px;height:120px}
   .hand .card .card-art{font-size:1.15rem;margin:6px 0 1px}
   .hand .card .card-name{font-size:.62rem}
   .hand .card .card-text{font-size:.56rem;line-height:1.28}
