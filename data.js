@@ -1759,3 +1759,8 @@ E({ id:"graveSpider", name:"عنكبوت المقبرة", glyph:"🕷️", hp:[4
     swarm:{ name:"حشد الصغار", dmg:6, times:2 }
   },
   ai:(e,t,r)=> { if(e.turn%3===1) return "web"; const p=r(); return p<0.55?"bite":"swarm"; } });
+
+/* ----- بطاقة v64: زوبعة اليد (المحارب) ----- */
+C({ id:"handStorm", name:"زوبعة اليد", type:"attack", cost:2, rarity:"uncommon", hero:"warrior", target:"enemy", glyph:"🌀",
+  text:(l,g)=>{ const per = l?5:4; return "ألحق <b>" + per + "</b> ضرراً عن كل بطاقة في يدك."; },
+  play:(g,t,l)=>{ const per = l?5:4; const n = g.combat ? g.combat.hand.length : 0; g.atk(t, per * n); } });
