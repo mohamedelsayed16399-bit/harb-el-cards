@@ -861,6 +861,18 @@ Object.assign(UI, {
     return out.join("");
   },
 
+  cardIsLethal(card){
+    const c = G.combat;
+    if (!c || !c.enemies) return false;
+    const def = cardDef(card);
+    if (!def || def.type !== "attack" || def.target !== "enemy") return false;
+    const txt = (typeof cardText === "function" ? cardText(card, G) : "") || "";
+    const m = /ألحق\s*<b>(\d+)<\/b>/.exec(txt);
+    if (!m) return false;
+    const dmg = parseInt(m[1], 10);
+    return c.enemies.some(e => e.alive && dmg >= (e.hp + (e.block || 0)));
+  },
+
   renderCombat(){
     const c = G.combat;
     if (!c || !G.run){ this.show("map"); return; }
@@ -965,6 +977,7 @@ Object.assign(UI, {
         if (this.selected === i) cls.push("is-selected");
         if (prevHand.indexOf(card) < 0) cls.push("is-drawn");
         const deficit = affordable ? 0 : Math.max(0, G.cardCost(card) - c.energy);
+        if (this.cardIsLethal(card)) cls.push("is-lethal");
         return this.cardEl(card, { hand: i, extra: cls.join(" "), need: deficit });
       }).join("");
       this._prevHand = c.hand.slice();
