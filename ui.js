@@ -1695,6 +1695,7 @@ Object.assign(UI, {
       '<div class="end-sub">' + hero.name + ' · ' + (ACT_NAMES[s.act] || "") + ' · طابق ' + (s.floor + 1) +
         (s.endless ? " · دورة " + s.cycle : "") + (s.daily ? " · تحدي اليوم" : "") +
         (s.difficulty && DIFFICULTIES[s.difficulty] && s.difficulty !== "normal" ? " · " + DIFFICULTIES[s.difficulty].name : "") + '</div>' +
+      (!win && s.deathBy ? '<div class="end-cause">☠️ قتلك: <b>' + s.deathBy.name + '</b> بضربة <b>' + s.deathBy.dmg + '</b> ضرر</div>' : "") +
       '<div class="end-stats">' +
         '<div class="end-stat"><div class="k">النتيجة</div><div class="v">' + fmt(s.score || 0) + '</div></div>' +
         '<div class="end-stat"><div class="k">القتلات</div><div class="v">' + (s.kills || 0) + '</div></div>' +
