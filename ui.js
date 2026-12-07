@@ -1031,7 +1031,15 @@ Object.assign(UI, {
       // ولو اليد مش داخلة تتسحب أفقيًا بدل ما الكروت تغطي نص بعضها.
       if (n > 1){
         hand.style.setProperty("--ov", "0px");
-        const fits = hand.scrollWidth <= hand.clientWidth + 2;
+        // حساب ثابت من عرض الكارت وعدد الكروت (مش من الحالة الحالية) عشان ما يتذبذبش
+        const firstCard = hand.querySelector(".card");
+        const cw = firstCard ? firstCard.getBoundingClientRect().width : 84;
+        const avail = hand.clientWidth - 10;
+        const base = n * cw;
+        let ov = 0;
+        if (base > avail) ov = Math.min(Math.ceil((base - avail) / Math.max(1, n - 1)) + 1, 46);
+        if (ov > 0) hand.style.setProperty("--ov", ov + "px");
+        const fits = (base - ov * (n - 1)) <= avail;
         hand.style.justifyContent = fits ? "" : "flex-start";
         hand.scrollLeft = 0;
         // تدرّج خفيف على الحد الشمال يقول إن فيه بطاقات تانية تتسحب
