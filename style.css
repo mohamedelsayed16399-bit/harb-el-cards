@@ -459,7 +459,7 @@ b{font-weight:700}
 }
 .card-text{
   font-size:.56rem;line-height:1.45;color:#d8cfe8;text-align:center;
-  flex:1;overflow:hidden;padding:0 1px 11px;
+  flex:1;overflow:hidden;padding:0 1px 8px;overflow-wrap:anywhere;word-break:normal;
 }
 .card-text b{color:#fff}
 .card-text .kw{color:var(--gold-2);font-weight:700}
