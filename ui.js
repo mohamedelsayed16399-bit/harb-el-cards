@@ -409,6 +409,14 @@ const UI = {
           return '<span class="hud-chip boss-soon" title="آخر طابق في الفصل فيه الزعيم">👑 ' + txt + '</span>';
         })();
     }
+    const scEl = this.$("map-scroll");
+    if (scEl){
+      if (!scEl._fadeBound){
+        scEl._fadeBound = true;
+        scEl.addEventListener("scroll", () => { scEl.classList.toggle("is-scrolled", scEl.scrollTop > 6); }, { passive: true });
+      }
+      scEl.classList.toggle("is-scrolled", scEl.scrollTop > 6);
+    }
     const resEl = this.$("map-result");
     if (resEl){
       const r = this.eventResult;
