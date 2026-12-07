@@ -1806,3 +1806,17 @@ R({ id:"desertHeart", name:"قلب الصحراء", glyph:"🫀", rarity:"uncomm
 C({ id:"sandOffering", name:"قربان الرمل", type:"skill", cost:0, rarity:"uncommon", hero:"any", target:"none", glyph:"🩸",
   text:(l,g)=>{ const b=8+(l?3:0); return "افقد 3 نقاط حياة، واكسب " + bv(g,b) + " درعاً."; },
   play:(g,t,l)=>{ const run=g.run; if(run) run.hp=Math.max(1, run.hp-3); g.block(8+(l?3:0)); } });
+
+/* ----- عدو v71: أمير الطمي (نخبة الفصل الثاني) ----- */
+E({ id:"siltPrince", name:"أمير الطمي", glyph:"🟤", hp:[80,88], tier:"elite", act:2,
+  moves:{
+    siltLash:{ name:"سوط الطمي", dmg:13 },
+    drown:{ name:"غمر", dmg:7, times:2 },
+    mudArmor:{ name:"درع الطين", block:14, str:1 },
+    mire:{ name:"وحل", weak:2, vuln:2 }
+  },
+  ai:(e,t,r)=> {
+    if (e.turn % 4 === 1) return "mudArmor";
+    const p = r();
+    return p < 0.4 ? "drown" : p < 0.75 ? "siltLash" : "mire";
+  } });
