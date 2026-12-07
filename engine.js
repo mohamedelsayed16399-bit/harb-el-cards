@@ -1249,6 +1249,7 @@ Object.assign(G, {
     UI.pickCard({
       title: "اختر بطاقة لتطويرها",
       deckIndexes: indexes,
+      previewUp: true,
       onPick: (index) => {
         self.upgradeCardInDeck(index);
         self.toast("طُوّرت البطاقة");
