@@ -1764,3 +1764,8 @@ E({ id:"graveSpider", name:"عنكبوت المقبرة", glyph:"🕷️", hp:[4
 C({ id:"handStorm", name:"زوبعة اليد", type:"attack", cost:2, rarity:"uncommon", hero:"warrior", target:"enemy", glyph:"🌀",
   text:(l,g)=>{ const per = l?5:4; return "ألحق <b>" + per + "</b> ضرراً عن كل بطاقة في يدك."; },
   play:(g,t,l)=>{ const per = l?5:4; const n = g.combat ? g.combat.hand.length : 0; g.atk(t, per * n); } });
+
+/* ----- أثر v65: خاتم الغسق ----- */
+R({ id:"duskRing", name:"خاتم الغسق", glyph:"💍", rarity:"rare",
+  desc:"أول بطاقة تلعبها في كل دور لا تكلّف طاقة.",
+  firstCardFree:1 });
