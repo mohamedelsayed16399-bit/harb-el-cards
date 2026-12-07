@@ -713,6 +713,15 @@ const EVENTS = [
     ]
   },
   {
+    id:"wishWell", title:"بئر الأمنيات", glyph:"🕳️",
+    text:"بئر حجري قديم في وسط الرمال، حوله ألواح منقوشة تقول إن من يرمي فيه شيئاً ثميناً يعود إليه بشيءٍ أعظم. في القاع لمعة معدنية، ولا أحد يعرف كم عمقه.",
+    choices:[
+      { label:"ارمِ 60 ذهباً", hint:"تحصل على أثر عشوائي (تحتاج 60 ذهباً)", effect:(run,g)=> { if(run.gold < 60){ g.toast("لا تملك 60 ذهباً"); return; } run.gold = run.gold - 60; const id = g.pickRelic(); if (id) g.gainRelic(id); } },
+      { label:"ارمِ 8 من حياتك", hint:"تحصل على أثر عشوائي مقابل دمك", effect:(run,g)=> { g.run.hp = Math.max(1, g.run.hp - 8); const id = g.pickRelic(); if (id) g.gainRelic(id); } },
+      { label:"امضِ في طريقك", hint:"لا شيء", effect:()=>{} }
+    ]
+  },
+  {
     id:"travelMerchant", title:"تاجر متجول", glyph:"🧳",
     text:"رجلٌ عجوز يجلس على صندوقٍ خشبي، يعرض عليك قطعةً أثرية واحدة بثمنٍ بخس. يقول إنها «تجلب الحظ»، لكن عينيه لا تثبتان.",
     choices:[
