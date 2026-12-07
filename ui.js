@@ -488,6 +488,7 @@ const UI = {
       '<div class="card-art">' + def.glyph + '</div>' +
       '<div class="card-name">' + def.name + (card.up ? "+" : "") + '</div>' +
       '<div class="card-text">' + cardText(card, G.combat) + '</div>' +
+      (opts.need ? '<div class="card-need">ينقصك ' + opts.need + ' طاقة</div>' : "") +
       '<div class="card-type-chip">' + (TYPES[def.type] ? TYPES[def.type].name : "") + '</div>' +
       (card.up ? '<div class="card-up">مطوّرة</div>' : "") +
     '</div>';
@@ -856,7 +857,8 @@ Object.assign(UI, {
         if (!affordable) cls.push("is-unaffordable");
         if (this.selected === i) cls.push("is-selected");
         if (prevHand.indexOf(card) < 0) cls.push("is-drawn");
-        return this.cardEl(card, { hand: i, extra: cls.join(" ") });
+        const deficit = affordable ? 0 : Math.max(0, G.cardCost(card) - c.energy);
+        return this.cardEl(card, { hand: i, extra: cls.join(" "), need: deficit });
       }).join("");
       this._prevHand = c.hand.slice();
       // التراكب محسوب من عرض البطاقة الحقيقي، مع حد أدنى للشريط الظاهر
