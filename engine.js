@@ -381,6 +381,8 @@ const G = {
     const c = this.combat;
     let d = base + (c ? c.player.statuses.str : 0);
     if (c && c.player.statuses.weak > 0) d = Math.floor(d * 0.75);
+    const lowBonus = this.relicSum("lowHpAtk");
+    if (lowBonus > 0 && this.run && this.run.maxHp > 0 && this.run.hp * 2 < this.run.maxHp) d += lowBonus;
     return Math.max(0, d);
   },
   calcBlock(base){
@@ -1281,4 +1283,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-                       }
+}
