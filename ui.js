@@ -637,6 +637,7 @@ const UI = {
       '<div class="kv"><span class="k">4</span><span>الشارة فوق رأس العدو تحمل اسم حركته وأثرها: السيف = ضرر عليك، والدرع = يزيد تحصينه، والأيقونات = ما سيطبّقه عليك (سم، ضعف، هشاشة، لعنة) أو على نفسه (قوة، رشاقة، شفاء، استدعاء).</span></div>' +
       '<div class="kv"><span class="k">5</span><span>الرقم الأحمر أعلى الشاشة = مجموع الضرر القادم في هذا الدور بعد درعك الحالي. وإن ظهر «محجوب» فدرعك يكفي لصدّ كل الضرر.</span></div>' +
       '<div class="kv"><span class="k">6</span><span>بعد كل معركة اختر بطاقة لمجموعتك، وفي المخيم طوّر بطاقة أو استرح.</span></div>' +
+      '<div class="kv"><span class="k">7</span><span>لو لعبت في الدور نفسه بطاقة هجوم وبطاقة مهارة، تحصل على +1 طاقة في الدور التالي، مرة كل دورين. تظهر «+1 خلط» بجانب كرة الطاقة وتتحول الطاقة للأخضر لما تفعّل.</span></div>' +
       '<div class="help-sec">الحالات</div>' + kw +
       '<div class="help-sec">الصعوبة</div>' + diffs +
       '<div class="help-sec">بعد كل زعيم</div>' +
@@ -1071,6 +1072,15 @@ Object.assign(UI, {
       rh.textContent = on ? "💍 البطاقة الأولى مجاناً" : "";
       rh.className = "relic-hint" + (on ? " is-on" : "");
     }
+    // مؤشر مكافأة الخلط: يظهر فقط في الدور الذي كسب فيه اللاعب الطاقة الإضافية
+    const mb = this.$("mix-badge");
+    const mixOn = !!(c.mixGained === 1 && c.phase === "player" && !c.ended);
+    if (mb){
+      mb.textContent = mixOn ? "+1 خلط" : "";
+      mb.classList.toggle("is-on", mixOn);
+    }
+    const orbEl = this.$("energy-orb");
+    if (orbEl) orbEl.classList.toggle("is-bonus", mixOn);
     // الطاقات والمجاميع
     const en = this.$("energy-num");
     if (en) en.textContent = c.energy;
