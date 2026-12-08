@@ -41,10 +41,6 @@ function todayKey(d){
   return x.getFullYear() + "-" + m + "-" + day;
 }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
-/* SIM-FIX-6: stored state must be a plain object — a bare-string seed like "12345"
-   used to survive JSON.parse and then throw on property assignment in strict mode
-   ("Cannot create property 'heroes' on string '12345'"). Discard anything else. */
-function isPlainObj(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
 function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 
 const STATUS_KEYS = ["str","dex","vuln","weak","poison","burn","regen","thorns"];
@@ -64,13 +60,12 @@ const G = {
 
   /* ---------- الحفظ ---------- */
   loadMeta(){
-    try { const m = JSON.parse(localStorage.getItem(META_KEY)); this.meta = isPlainObj(m) ? m : null; } catch(e){ this.meta = null; }
+    try { this.meta = JSON.parse(localStorage.getItem(META_KEY)) || null; } catch(e){ this.meta = null; }
     if (!this.meta){
       this.meta = { runs: 0, wins: 0, bestScore: 0, bestFloor: 0, kills: 0, heroes: {}, daily: {}, version: 1 };
     }
-    ["runs","wins","bestScore","bestFloor","kills"].forEach(k => { if (typeof this.meta[k] !== "number" || !Number.isFinite(this.meta[k])) this.meta[k] = 0; });
-    if (!isPlainObj(this.meta.heroes)) this.meta.heroes = {};
-    if (!isPlainObj(this.meta.daily)) this.meta.daily = {};
+    if (!this.meta.heroes) this.meta.heroes = {};
+    if (!this.meta.daily) this.meta.daily = {};
     if (!this.meta.bestiary || typeof this.meta.bestiary !== "object") this.meta.bestiary = {};
     if (!this.meta.hints || typeof this.meta.hints !== "object") this.meta.hints = {};
     return this.meta;
@@ -90,11 +85,8 @@ const G = {
   },
   bestiarySeen(){ return Object.keys((this.meta && this.meta.bestiary) || {}).filter(id => ENEMIES[id]); },
   loadSettings(){
-    try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY)); this.settings = isPlainObj(s) ? s : null; } catch(e){ this.settings = null; }
+    try { this.settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || null; } catch(e){ this.settings = null; }
     if (!this.settings) this.settings = { sound: true, vibrate: true, fast: false, advisor: true };
-    if (typeof this.settings.sound !== "boolean") this.settings.sound = true;
-    if (typeof this.settings.vibrate !== "boolean") this.settings.vibrate = true;
-    if (typeof this.settings.fast !== "boolean") this.settings.fast = false;
     if (this.settings.advisor === undefined) this.settings.advisor = true;
     return this.settings;
   },
@@ -112,9 +104,7 @@ const G = {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       const r = JSON.parse(raw);
-      if (!isPlainObj(r) || !r.hero || !HEROES[r.hero]) return null;
-      if (!Array.isArray(r.deck) || typeof r.hp !== "number" || typeof r.maxHp !== "number") return null;
-      if (r.combat !== undefined && r.combat !== null && !isPlainObj(r.combat)) r.combat = null;
+      if (!r || !r.hero || !HEROES[r.hero]) return null;
       return r;
     } catch(e){ return null; }
   },
@@ -403,7 +393,7 @@ const G = {
   enemyAtkValue(e, base){
     let d = base + (e.statuses.str || 0) + (e.strBonus || 0);
     if (e.statuses.weak > 0) d = Math.floor(d * 0.75);
-    d = d * this.diff().enemyDmgMul * (e.dmgMul || 1);
+    d = d * this.diff().enemyDmgMul * (e.dmgMul || 1) * (e.tier === "boss" ? 1.12 : 1);
     return Math.max(0, Math.round(d));
   },
 
@@ -628,6 +618,7 @@ Object.assign(G, {
     if (!this.run.stats) this.run.stats = {};
     this.run.stats.cardsPlayed = (this.run.stats.cardsPlayed || 0) + 1;
     if (def.type === "attack") c.attackCardsThisTurn++;
+    if (def.type === "skill") c.skillCardsThisTurn = (c.skillCardsThisTurn || 0) + 1;
     c.powers.forEach(p => { if (p.cardPlayed) { try { p.cardPlayed(this, def); } catch(e){} } });
     const seal = this.relicSum("counterAttack");
     if (seal > 0 && c.cardsPlayedThisTurn % 3 === 0) this.aliveEnemies().forEach(e => this.raw(e, seal));
@@ -662,11 +653,15 @@ Object.assign(G, {
     }
     if (p.regen > 0) this.heal(p.regen);
     if (this.run.hp <= 0) return;
-    c.energy = c.maxEnergy + (first ? this.relicSum("startEnergy") : 0);
+    let mixBonus = (!first && c.attackCardsThisTurn > 0 && (c.skillCardsThisTurn || 0) > 0 && c.turn % 2 === 0) ? 1 : 0;
+    c.mixGained = mixBonus;
+    if (mixBonus) this.log("مكافأة الخلط: +1 طاقة");
+    c.energy = c.maxEnergy + (first ? this.relicSum("startEnergy") : 0) + mixBonus;
     const healPerTurn = this.relicSum("turnStartHeal");
     if (healPerTurn > 0) this.heal(healPerTurn);
     c.cardsPlayedThisTurn = 0;
     c.attackCardsThisTurn = 0;
+    c.skillCardsThisTurn = 0;
     c.firstCardUsed = false;
     c.powers.forEach(pw => { if (pw.turnStart) { try { pw.turnStart(this); } catch(e){} } });
     const extra = this.relicSum("turnStartDraw") + (this.run.pactDraw || 0);
@@ -1179,7 +1174,7 @@ Object.assign(G, {
     meta.bestScore = Math.max(meta.bestScore || 0, run.score);
     meta.bestFloor = Math.max(meta.bestFloor || 0, (run.act - 1) * 15 + (run.floor || 0));
     meta.kills = (meta.kills || 0) + run.kills;
-    if (!isPlainObj(meta.heroes[run.hero])) meta.heroes[run.hero] = { runs: 0, wins: 0, best: 0 };
+    meta.heroes[run.hero] = meta.heroes[run.hero] || { runs: 0, wins: 0, best: 0 };
     meta.heroes[run.hero].runs++;
     if (win) meta.heroes[run.hero].wins++;
     meta.heroes[run.hero].best = Math.max(meta.heroes[run.hero].best, run.score);
@@ -1293,4 +1288,4 @@ function cardName(card){ const d = cardDef(card); return d.name + (card.up ? "+"
 function cardText(card, g){
   const d = cardDef(card);
   try { return d.text(card.up || 0, g || null); } catch(e){ return ""; }
-}
+  }
