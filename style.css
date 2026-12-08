@@ -1210,4 +1210,17 @@ b{font-weight:700}
   .combat-bottom{padding-top:0}
   #hand .card{height:126px}
   #hand{min-height:150px;padding-top:12px;padding-bottom:4px}
-   }
+}
+
+/* ----- v110: مؤشر مكافأة الخلط ----- */
+.combat-hints{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1 1 auto;min-width:0}
+.mix-badge{
+  font-size:.6rem;font-weight:800;line-height:1.1;color:#9df3c9;white-space:nowrap;
+  padding:0;border:1px solid transparent;border-radius:999px;
+  opacity:0;transform:translateY(2px);transition:opacity .18s ease,transform .18s ease;
+  pointer-events:none;
+}
+.mix-badge.is-on{opacity:1;transform:none;padding:2px 7px;background:rgba(70,190,140,.20);border-color:rgba(140,240,200,.55);direction:ltr;unicode-bidi:isolate}
+.energy-orb.is-bonus{border-color:rgba(140,240,200,.8);box-shadow:0 0 24px rgba(90,230,170,.40), inset 0 -8px 16px rgba(0,0,0,.4)}
+.energy-orb.is-bonus .energy-num{color:#9df3c9}
+.energy-orb.is-bonus .energy-cap{color:rgba(157,243,201,.85)}
