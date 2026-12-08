@@ -61,13 +61,17 @@ const G = {
   /* ---------- الحفظ ---------- */
   loadMeta(){
     try { this.meta = JSON.parse(localStorage.getItem(META_KEY)) || null; } catch(e){ this.meta = null; }
-    if (!this.meta){
+    /* SIM-FIX-12: a wrong-shape stored value (e.g. the string "12345") is truthy
+       but not an object — assigning this.meta.heroes on it throws TypeError in
+       strict mode and kills the boot. Reset any non-object value to defaults. */
+    if (!this.meta || typeof this.meta !== "object" || Array.isArray(this.meta)){
       this.meta = { runs: 0, wins: 0, bestScore: 0, bestFloor: 0, kills: 0, heroes: {}, daily: {}, version: 1 };
     }
-    if (!this.meta.heroes) this.meta.heroes = {};
-    if (!this.meta.daily) this.meta.daily = {};
+    if (!this.meta.heroes || typeof this.meta.heroes !== "object" || Array.isArray(this.meta.heroes)) this.meta.heroes = {};
+    if (!this.meta.daily || typeof this.meta.daily !== "object" || Array.isArray(this.meta.daily)) this.meta.daily = {};
     if (!this.meta.bestiary || typeof this.meta.bestiary !== "object") this.meta.bestiary = {};
     if (!this.meta.hints || typeof this.meta.hints !== "object") this.meta.hints = {};
+    if (this.meta.history !== undefined && !Array.isArray(this.meta.history)) this.meta.history = [];
     return this.meta;
   },
   saveMeta(){ try { localStorage.setItem(META_KEY, JSON.stringify(this.meta)); } catch(e){} },
@@ -86,7 +90,9 @@ const G = {
   bestiarySeen(){ return Object.keys((this.meta && this.meta.bestiary) || {}).filter(id => ENEMIES[id]); },
   loadSettings(){
     try { this.settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || null; } catch(e){ this.settings = null; }
-    if (!this.settings) this.settings = { sound: true, vibrate: true, fast: false, advisor: true };
+    /* SIM-FIX-12: same wrong-shape class as loadMeta — a truthy non-object
+       (e.g. "12345") would throw on `this.settings.advisor = ...` below. */
+    if (!this.settings || typeof this.settings !== "object" || Array.isArray(this.settings)) this.settings = { sound: true, vibrate: true, fast: false, advisor: true };
     if (this.settings.advisor === undefined) this.settings.advisor = true;
     return this.settings;
   },
